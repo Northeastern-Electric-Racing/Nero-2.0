@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
 
 #include "app_environment.h"
+#include "controllers/buttons.h"
 #include "controllers/doomcontroller.h"
 #include "controllers/endurancecontroller.h"
 #include "controllers/flappybirdcontroller.h"
 #include "controllers/game2048controller.h"
 #include "controllers/headercontroller.h"
 #include "controllers/homecontroller.h"
-#include "controllers/navigationcontroller.h"
 #include "controllers/offviewcontroller.h"
 #include "controllers/snakecontroller.h"
 #include "controllers/speedcontroller.h"
+#include "controllers/vcu.h"
 #include "import_qml_components_plugins.h"
 #include "import_qml_plugins.h"
 #include "models/raspberry_model.h"
-#include "utils/screenshottool.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -28,21 +28,25 @@ int main(int argc, char *argv[]) {
   QGuiApplication::setApplicationName("NERO");
   QGuiApplication::setApplicationVersion("2.0");
 
-  QQmlApplicationEngine engine;
-
   Model *model = new RaspberryModel();
+  // WASM's wasm_bridge.cpp finds the model through the app's QObject tree
+  model->setParent(&app);
   model->connectToMQTT();
 
   HomeController homeController(model);
   HeaderController headerController(model);
   OffViewController offViewController(model);
-  NavigationController navigationController(model);
+  Vcu vcu(model);
+  Buttons buttons(model);
   FlappyBirdController flappyBirdController(model);
   SnakeController snakeController(model);
-  DoomController doomController(model);
+  DoomController doomController;
   Game2048Controller game2048Controller(model);
   EnduranceController enduranceController(model);
   SpeedController speedController(model);
+
+  // After the controllers, so QML is torn down first when EXIT quits
+  QQmlApplicationEngine engine;
 
   // Register DOOM's custom image provider with the QML engine.
   // Unlike other controllers which just expose properties/methods to QML,
@@ -59,8 +63,8 @@ int main(int argc, char *argv[]) {
                                            &headerController);
   engine.rootContext()->setContextProperty("offViewController",
                                            &offViewController);
-  engine.rootContext()->setContextProperty("navigationController",
-                                           &navigationController);
+  engine.rootContext()->setContextProperty("vcu", &vcu);
+  engine.rootContext()->setContextProperty("buttons", &buttons);
   engine.rootContext()->setContextProperty("flappyBirdController",
                                            &flappyBirdController);
   engine.rootContext()->setContextProperty("snakeController", &snakeController);
@@ -84,9 +88,6 @@ int main(int argc, char *argv[]) {
       &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
       []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
   engine.loadFromModule("content", "App");
-
-  // Dev screenshot harness, inert unless its env vars are set
-  ScreenshotTool screenshotTool(&engine, &navigationController);
 
   return app.exec();
 }
