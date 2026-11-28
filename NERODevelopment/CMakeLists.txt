@@ -191,6 +191,15 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
 include(${CMAKE_CURRENT_SOURCE_DIR}/insight)
 
+# Skip builds without hot reload, like the car's and WASM's, since their qmlcachegen also reads NEROApp's qrc list
+if(TARGET NEROApp_qmlpreview)
+    # Add the content and NERO pages to hot reload, which maps only NEROApp's own QML as NEROApp is a QML module
+    foreach(module IN ITEMS content NERO)
+        get_target_property(module_qrc_files ${module} _qt_generated_qrc_files)
+        set_property(TARGET NEROApp APPEND PROPERTY _qt_generated_qrc_files ${module_qrc_files})
+    endforeach()
+endif()
+
 # Installation
 include(GNUInstallDirs)
 install(TARGETS NEROApp
