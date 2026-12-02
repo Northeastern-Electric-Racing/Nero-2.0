@@ -126,7 +126,7 @@ Finally, save and run it.
 
 Automated QA and Claude drive a dev-only WebAssembly build; the car and desktop builds are unchanged. Tests and the view start the Docker mock (`compose.nero-dev.yml`) and feed its data into the app. Each test presses wheel buttons through its own stand-in VCU in the Docker mock (`dev-config/dev-vcu.mjs`) and injects only what neither the mock nor the VCU sends, such as a fault, through `window.nero.publish(topic, values)`. Cases live in `playwright/tests/screens.spec.ts`, one line each.
 
-The setup script installs Playwright and the Emscripten the Qt WebAssembly kit was built with, and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the Qt 6.12.0 WebAssembly (single-threaded) kit, Node 20+, Docker, and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
+The setup script installs Playwright and the Emscripten the Qt WebAssembly kit was built with, and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the WebAssembly (single-threaded) kit of the Qt version the build scripts name, Node 20+, Docker, and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
 
 ```bash
 npm test         # rebuild, compare against the baselines

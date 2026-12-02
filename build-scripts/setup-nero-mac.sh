@@ -44,12 +44,13 @@ grep -qF "$QT_PATH_LINE" "$SHELL_RC" 2>/dev/null || echo "$QT_PATH_LINE" >> "$SH
 # Build NERO
 "$SCRIPT_DIR/compile-qt-mac.sh"
 
-# Dev-only WASM build for Playwright
-if [ -d "$HOME/Qt/6.12.0/wasm_singlethread" ] && command -v npm &>/dev/null; then
+# Dev-only WASM build for Playwright, from the WASM kit the installer puts next to the desktop one
+QT_WASM="$(dirname "$QTDIR")/wasm_singlethread"
+if [ -d "$QT_WASM" ] && command -v npm &>/dev/null; then
     npm ci --prefix playwright
     "$SCRIPT_DIR/compile-qt-wasm.sh"
 else
-    echo "Skipping the Playwright WASM build: needs Qt 6.12.0 WebAssembly (single-threaded) and Node 20+"
+    echo "Skipping the Playwright WASM build: needs the Qt WebAssembly (single-threaded) kit at $QT_WASM and Node 20+"
 fi
 
 echo "Setup complete. Restart Qt Creator to pick up the new PATH."

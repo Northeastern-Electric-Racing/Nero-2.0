@@ -36,14 +36,15 @@ REM Build NERO
 call "%~dp0compile-qt-windows.bat"
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-REM Dev-only WASM build for Playwright; emsdk needs a real Python on Windows, not the Store alias
+REM Dev-only WASM build for Playwright, from the WASM kit next to the desktop one; emsdk needs a real Python, not the Store alias
+set QT_WASM=%QTDIR%\..\wasm_singlethread
 set WASM_READY=0
-where npm >nul 2>nul && python --version >nul 2>nul && if exist C:\Qt\6.12.0\wasm_singlethread\ set WASM_READY=1
+where npm >nul 2>nul && python --version >nul 2>nul && if exist %QT_WASM%\ set WASM_READY=1
 if %WASM_READY%==1 (
     call npm ci --prefix "%~dp0..\playwright" || exit /b 1
     call "%~dp0compile-qt-wasm.bat" || exit /b 1
 ) else (
-    echo "Skipping the Playwright WASM build: needs Qt 6.12.0 WebAssembly (single-threaded), Node 20+, and Python 3"
+    echo "Skipping the Playwright WASM build: needs the Qt WebAssembly (single-threaded) kit at %QT_WASM%, Node 20+, and Python 3"
 )
 
 echo "Setup complete. Restart Qt Creator to pick up the new PATH."
