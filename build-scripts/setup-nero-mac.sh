@@ -19,7 +19,7 @@ if [ "$MACOS_MAJOR" -ge 26 ] && [ -f "$AGL_FIX_FILE" ]; then
     fi
 fi
 
-# Fetch the Qt MQTT submodule
+# Fetch the Qt MQTT submodule, which is pinned to the tag of the kit's Qt version, so a Qt bump moves it too
 git submodule update --init deps/qtmqtt
 
 # Build and install Qt MQTT into the Qt kit

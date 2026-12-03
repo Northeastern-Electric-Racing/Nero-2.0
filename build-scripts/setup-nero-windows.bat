@@ -11,7 +11,7 @@ set PATH=%QTDIR%\bin;%MINGW%\bin;%CMAKE_PATH%;%NINJA_PATH%;%PATH%
 
 echo "PATH=%PATH%"
 
-REM Fetch the Qt MQTT submodule
+REM Fetch the Qt MQTT submodule, which is pinned to the tag of the kit's Qt version, so a Qt bump moves it too
 git submodule update --init deps/qtmqtt
 
 REM Build and install Qt MQTT into the Qt kit

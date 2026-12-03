@@ -16,6 +16,8 @@ It should generate the project
 
 Select the kit for your respective desktop and press build and run
 
+The car runs the Qt that Odysseus builds, 6.9.1 for now, which can be older than the kit the build scripts name, so use only what Qt 6.9 has until Odysseus moves.
+
 ## Development with Mock Telemetry
 
 ### Quick Start

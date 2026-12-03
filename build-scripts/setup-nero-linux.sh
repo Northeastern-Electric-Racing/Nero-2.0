@@ -9,7 +9,7 @@ QTDIR="$HOME/Qt/6.12.0/gcc_64"
 sudo apt update
 sudo apt install -y build-essential cmake ninja-build protobuf-compiler
 
-# Fetch the Qt MQTT submodule
+# Fetch the Qt MQTT submodule, which is pinned to the tag of the kit's Qt version, so a Qt bump moves it too
 git submodule update --init deps/qtmqtt
 
 # Build and install Qt MQTT into the Qt kit
