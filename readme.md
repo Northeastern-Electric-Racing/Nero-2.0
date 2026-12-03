@@ -76,13 +76,14 @@ Click OK to close all the windows.
 
 Type clang-format --version and press Enter. You should see the version information for clang-format if the installation was successful.
 ### Running Formats
+`qmlformat` is the Qt kit's, which the setup script puts on PATH.
 #### Mac/Linux Format C++ files
 ```bash
 git ls-files "*.cpp" "*.h" ":!deps/*" | xargs clang-format -i
 ```
 #### Mac/Linux Format QML files
 ```bash
-git ls-files "*.qml" ":!deps/*" | xargs ~/Qt/6.12.0/macos/bin/qmlformat -i
+git ls-files "*.qml" ":!deps/*" | xargs qmlformat -i
 ```
 #### Windows Format C++ files
 ```bash
@@ -90,7 +91,7 @@ for /f %f in ('git ls-files "*.cpp" "*.h" ":!deps/*"') do clang-format -i "%f"
 ```
 #### Windows Format QML files
 ```bash
-for /f %f in ('git ls-files "*.qml" ":!deps/*"') do C:\Qt\6.12.0\mingw_64\bin\qmlformat.exe -i "%f"
+for /f %f in ('git ls-files "*.qml" ":!deps/*"') do qmlformat -i "%f"
 ```
 
 ## Button Layout
