@@ -28,9 +28,9 @@ for %%c in (Release Debug) do (
     popd
 )
 
-REM Add Qt tools to PATH permanently
+REM Add Qt tools to the user PATH permanently, ahead of any older Qt kit an earlier setup added
 set ADD=%QTDIR%\bin;%MINGW%\bin;%CMAKE_PATH%;%NINJA_PATH%
-powershell -NoProfile -Command "$p=[Environment]::GetEnvironmentVariable('Path','User'); foreach($d in '%ADD%'.Split(';')){ if($d -and (($p -split ';') -notcontains $d)){ $p=$p.TrimEnd(';') + ';' + $d } }; [Environment]::SetEnvironmentVariable('Path',$p,'User')"
+powershell -NoProfile -Command "$p=[Environment]::GetEnvironmentVariable('Path','User'); $new=@('%ADD%'.Split(';') | Where-Object { $_ -and (($p -split ';') -notcontains $_) }); if($new){ $p=($new -join ';') + ';' + ([string]$p).TrimStart(';') }; [Environment]::SetEnvironmentVariable('Path',$p,'User')"
 
 REM Build NERO
 call "%~dp0compile-qt-windows.bat"
