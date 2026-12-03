@@ -29,8 +29,6 @@ int main(int argc, char *argv[]) {
   QGuiApplication::setApplicationName("NERO");
   QGuiApplication::setApplicationVersion("2.0");
 
-  QQmlApplicationEngine engine;
-
   Model *model = new RaspberryModel();
   // WASM's wasm_bridge.cpp finds the model through the app's QObject tree
   model->setParent(&app);
@@ -48,6 +46,9 @@ int main(int argc, char *argv[]) {
   EnduranceController enduranceController(model);
   SpeedController speedController(model);
   ProfileController profileController(model);
+
+  // After the controllers, so QML is torn down first when EXIT quits
+  QQmlApplicationEngine engine;
 
   // Register DOOM's custom image provider with the QML engine.
   // Unlike other controllers which just expose properties/methods to QML,
