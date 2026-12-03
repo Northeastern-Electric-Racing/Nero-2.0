@@ -10,6 +10,7 @@
 #include "controllers/headercontroller.h"
 #include "controllers/homecontroller.h"
 #include "controllers/offviewcontroller.h"
+#include "controllers/profilecontroller.h"
 #include "controllers/snakecontroller.h"
 #include "controllers/speedcontroller.h"
 #include "controllers/vcu.h"
@@ -44,6 +45,7 @@ int main(int argc, char *argv[]) {
   Game2048Controller game2048Controller(model);
   EnduranceController enduranceController(model);
   SpeedController speedController(model);
+  ProfileController profileController(model);
 
   // After the controllers, so QML is torn down first when EXIT quits
   QQmlApplicationEngine engine;
@@ -74,6 +76,8 @@ int main(int argc, char *argv[]) {
   engine.rootContext()->setContextProperty("enduranceController",
                                            &enduranceController);
   engine.rootContext()->setContextProperty("speedController", &speedController);
+  engine.rootContext()->setContextProperty("profileController",
+                                           &profileController);
 
   QObject::connect(&homeController, &HomeController::toggleFaultAlertsRequested,
                    &headerController, &HeaderController::toggleFaultAlerts);

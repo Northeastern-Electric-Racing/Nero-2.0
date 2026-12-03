@@ -49,6 +49,7 @@ qt6_add_qml_module(content
         HomeIcon.qml
         SubMenuIcon.qml
         DoomView.qml
+        ProfilePreview.qml
         VcuStateComponent.qml
         FaultDialog.qml
         MenuList.qml
@@ -76,6 +77,12 @@ qt_add_resources(content "content_assets"
         images/darkNeroLogo.png
         images/lightNeroLogo.png
         images/themes.png
+        images/profile.png
+        images/previews/performance.png
+        images/previews/endurance.png
+        images/previews/pit-drive.png
+        images/previews/flappy-bird.png
+        images/previews/games.png
         images/bots.jpg
         images/bspd.jpg
         images/cockpitBrb.jpg
