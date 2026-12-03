@@ -50,17 +50,17 @@ private:
   QString m_currentProfile = "SOFTWARE";
   const QMap<QString, QStringList> m_previewImages = {
       {"SOFTWARE",
-       {"/qt/qml/content/images/previews/software-home.png",
-        "/qt/qml/content/images/previews/software-off.png",
-        "/qt/qml/content/images/previews/software-pit.png"}},
+       {"/qt/qml/content/images/previews/games.png",
+        "/qt/qml/content/images/previews/endurance.png",
+        "/qt/qml/content/images/previews/performance.png"}},
       {"HARDWARE",
-       {"/qt/qml/content/images/previews/hardware-off.png",
-        "/qt/qml/content/images/previews/hardware-endurance.png",
-        "/qt/qml/content/images/previews/hardware-performance.png"}},
+       {"/qt/qml/content/images/previews/endurance.png",
+        "/qt/qml/content/images/previews/performance.png",
+        "/qt/qml/content/images/previews/pit-drive.png"}},
       {"DRIVER",
-       {"/qt/qml/content/images/previews/driver-pit.png",
-        "/qt/qml/content/images/previews/driver-performance.png",
-        "/qt/qml/content/images/previews/driver-endurance.png"}}};
+       {"/qt/qml/content/images/previews/performance.png",
+        "/qt/qml/content/images/previews/flappy-bird.png",
+        "/qt/qml/content/images/previews/endurance.png"}}};
   int m_highlighted = 0;
   int m_imageIndex = 0;
 };
