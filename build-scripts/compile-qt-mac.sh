@@ -2,7 +2,7 @@
 set -e
 cd "$(dirname "$0")/.."
 
-QTDIR="$HOME/Qt/6.12.0/macos"
+QTDIR="$HOME/Qt/6.12.1/macos"
 export PATH="$QTDIR/bin:$PATH"
 
 cd NERODevelopment

@@ -2,7 +2,7 @@
 set -e
 cd "$(dirname "$0")/.."
 
-QT_WASM="$HOME/Qt/6.12.0/wasm_singlethread"
+QT_WASM="$HOME/Qt/6.12.1/wasm_singlethread"
 # Use the Emscripten the Qt WASM kit was built with, which the kit records, since another version won't link
 EMSDK_VERSION=$(sed -n 's/^QT_EMCC_VERSION = \([0-9.]*\).*/\1/p' "$QT_WASM/mkspecs/qconfig.pri")
 [ -n "$EMSDK_VERSION" ] || { echo "No QT_EMCC_VERSION in $QT_WASM/mkspecs/qconfig.pri" >&2; exit 1; }

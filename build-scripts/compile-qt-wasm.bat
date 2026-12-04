@@ -4,7 +4,7 @@ cd /D "%~dp0.."
 for /d %%d in ("C:\Qt\Tools\mingw*_64") do set MINGW=%%~fd
 set PATH=%MINGW%\bin;C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;%PATH%
 
-set QT_WASM=C:\Qt\6.12.0\wasm_singlethread
+set QT_WASM=C:\Qt\6.12.1\wasm_singlethread
 REM Use the Emscripten the Qt WASM kit was built with, which the kit records, since another version won't link
 set EMSDK_VERSION=
 for /f "tokens=3" %%v in ('findstr /b "QT_EMCC_VERSION" "%QT_WASM%\mkspecs\qconfig.pri"') do set EMSDK_VERSION=%%v
