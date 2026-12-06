@@ -131,16 +131,42 @@ void SpeedController::rightButtonPressed() {
 }
 
 void SpeedController::update() {
-  setTractionControl(*m_model->getTractionControl());
-  setPackTemp(*m_model->getPackTemp());
-  setMotorTemp(*m_model->getMotorTemp());
-  setChargeState(*m_model->getStateOfCharge());
-  setCurrentSpeed(*m_model->getMph());
+  // Skip values that haven't arrived yet, since reading one aborts Debug builds
+  std::optional<float> tractionControl = m_model->getTractionControl();
+  std::optional<float> packTemp = m_model->getPackTemp();
+  std::optional<float> motorTemp = m_model->getMotorTemp();
+  std::optional<float> stateOfCharge = m_model->getStateOfCharge();
+  std::optional<float> speed = m_model->getMph();
+  std::optional<float> current = m_model->getCurrent();
+  std::optional<float> dischargeLimit = m_model->getDcl();
+  std::optional<float> regen = m_model->getRegenPower();
+
+  if (tractionControl) {
+    setTractionControl(*tractionControl);
+  }
+  if (packTemp) {
+    setPackTemp(*packTemp);
+  }
+  if (motorTemp) {
+    setMotorTemp(*motorTemp);
+  }
+  if (stateOfCharge) {
+    setChargeState(*stateOfCharge);
+  }
+  if (speed) {
+    setCurrentSpeed(*speed);
+  }
   setMaxSpeed(m_model->getMaxSpeed());
-  setCurrent(*m_model->getCurrent());
+  if (current) {
+    setCurrent(*current);
+  }
   setMaxCurrent(m_model->getMaxDraw());
-  setCurrentDischarge(*m_model->getDcl());
-  setRegen(*m_model->getRegenPower());
+  if (dischargeLimit) {
+    setCurrentDischarge(*dischargeLimit);
+  }
+  if (regen) {
+    setRegen(*regen);
+  }
 
   std::optional<float> maxRegen = m_model->getMaxRegenCapacity();
   if (maxRegen) {
