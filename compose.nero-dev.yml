@@ -11,7 +11,8 @@ services:
 
   calypso-mock:
     container_name: nero-calypso-mock
-    image: ghcr.io/northeastern-electric-racing/calypso:Develop
+    # Pinned until Calypso's images run on CPUs without AVX-512: newer Develop builds use -Ctarget-cpu=native
+    image: ghcr.io/northeastern-electric-racing/calypso@sha256:53d3407dfb331da27d797f43975efd026d52ecbba03f4e39e6dc5d3739d543fd
     depends_on:
       - siren-dev
     environment:

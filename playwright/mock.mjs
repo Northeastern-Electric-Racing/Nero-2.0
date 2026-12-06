@@ -5,6 +5,15 @@ const GAP_FILL = {
   "BMS/Pack/Voltage": [470],
   "BMS/Status/Balancing": [0],
   "VCU/CarState/state_rejection_error": [0],
+  // The pinned Calypso (compose.nero-dev.yml) predates these. When it goes back to :Develop, move the
+  // ones a case's look: note names into that case's steps, and drop the rest
+  "VCU/CarState/speed": [23],
+  "VCU/CarState/tsms": [1],
+  "VCU/CarState/not_in_reverse": [1],
+  "VCU/CarState/traction_control": [1],
+  "VCU/CarState/torque_limit_percentage": [80],
+  "VCU/CarState/regen_limit": [35],
+  "VCU/LV/voltage": [24.6],
 };
 
 // The native app's stand-in VCU topics; each page uses its own under its prefix instead
