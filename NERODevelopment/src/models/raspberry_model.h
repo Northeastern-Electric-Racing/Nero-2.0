@@ -29,8 +29,6 @@ public:
   std::optional<float> getCurrent() override;
   std::optional<float> getDCCurrent() override;
   std::optional<float> getMaxDCCurrentTarget() override;
-  std::optional<float> getBalancingCells() override;
-  std::optional<float> getPackVoltage() override;
   std::optional<float> getMaxCellTemp() override;
   std::optional<float> getMaxCellTempChipNumber() override;
   std::optional<float> getMaxCellTempCellNumber() override;

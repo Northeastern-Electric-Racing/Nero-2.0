@@ -5,8 +5,6 @@
 #define MOTORTEMP "DTI/Temps/Motor_Temperature"
 #define STATEOFCHARGE "BMS/Pack/SoC"
 #define CURRENT "DTI/Power/DC_Current"
-#define BALANCINGCELLS "BMS/Status/Balancing"
-#define PACKVOLTAGE "BMS/Pack/Voltage"
 #define MAXCELLTEMP "BMS/Cells/Temp_High_Value"
 #define MAXCELLTEMPCHIP "BMS/Cells/Temp_High_Chip"
 #define MAXCELLTEMPCELL "BMS/Cells/Temp_High_Cell"

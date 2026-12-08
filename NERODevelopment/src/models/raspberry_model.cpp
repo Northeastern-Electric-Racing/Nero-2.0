@@ -49,8 +49,6 @@ void RaspberryModel::connectToMQTT() {
       MOTORTEMP,
       STATEOFCHARGE,
       CURRENT,
-      BALANCINGCELLS,
-      PACKVOLTAGE,
       MAXCELLTEMP,
       MAXCELLTEMPCHIP,
       MAXCELLTEMPCELL,
@@ -263,10 +261,6 @@ std::optional<float> RaspberryModel::getCellDelta() {
                     : std::nullopt;
 }
 
-std::optional<float> RaspberryModel::getPackVoltage() {
-  return this->getById(PACKVOLTAGE);
-}
-
 std::optional<float> RaspberryModel::getBmsState() {
   return this->getById(BMSSTATE);
 }
@@ -301,10 +295,6 @@ std::optional<float> RaspberryModel::getGForceY() {
 
 std::optional<float> RaspberryModel::getGForceZ() {
   return this->getById(GFORCE, 2);
-}
-
-std::optional<float> RaspberryModel::getBalancingCells() {
-  return this->getById(BALANCINGCELLS);
 }
 
 std::optional<float> RaspberryModel::getSegment1Temp() {

@@ -2,8 +2,6 @@ import mqtt from "mqtt";
 
 // Calypso doesn't simulate these, so they are always injected
 const GAP_FILL = {
-  "BMS/Pack/Voltage": [470],
-  "BMS/Status/Balancing": [0],
   "VCU/CarState/state_rejection_error": [0],
   // The pinned Calypso (compose.nero-dev.yml) predates these. When it goes back to :Develop, move the
   // ones a case's look: note names into that case's steps, and drop the rest
