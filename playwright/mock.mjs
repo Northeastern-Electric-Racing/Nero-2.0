@@ -12,6 +12,10 @@ const GAP_FILL = {
   "VCU/CarState/torque_limit_percentage": [80],
   "VCU/CarState/regen_limit": [35],
   "VCU/LV/voltage": [24.6],
+  "VCU/eFuses/Shutdown/Enabled": [1],
+  "VCU/eFuses/Shutdown/Faulted": [0],
+  "VCU/eFuses/MC/Enabled": [1],
+  "VCU/eFuses/MC/Faulted": [0],
 };
 
 // The native app's stand-in VCU topics; each page uses its own under its prefix instead
