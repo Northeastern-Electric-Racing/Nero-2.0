@@ -173,8 +173,10 @@ std::optional<float> RaspberryModel::getMaxRegenCapacity() {
   return v ? std::optional<float>(std::round(*v)) : std::nullopt;
 }
 
+// The BMS sends a ratio, and pages show a whole percent
 std::optional<float> RaspberryModel::getStateOfCharge() {
-  return this->getById(STATEOFCHARGE);
+  std::optional<float> soc = this->getById(STATEOFCHARGE);
+  return soc ? std::optional<float>(std::round(*soc * 100)) : std::nullopt;
 }
 
 std::optional<float> RaspberryModel::getCurrent() {
@@ -321,8 +323,11 @@ std::optional<float> RaspberryModel::getFanPower() {
   return this->getById(FANPOWER);
 }
 
+// The VCU sends a ratio, and pages show a whole percent
 std::optional<float> RaspberryModel::getTorquePower() {
-  return this->getById(TORQUEPOWER);
+  std::optional<float> torque = this->getById(TORQUEPOWER);
+  return torque ? std::optional<float>(std::round(*torque * 100))
+                : std::nullopt;
 }
 
 std::optional<float> RaspberryModel::getRegenPower() {
