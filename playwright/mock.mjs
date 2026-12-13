@@ -17,6 +17,14 @@ const GAP_FILL = {
   "VCU/eFuses/Shutdown/Faulted": [0],
   "VCU/eFuses/MC/Enabled": [1],
   "VCU/eFuses/MC/Faulted": [0],
+  "VCU/Shutdown/BMS_GPIO": [1],
+  "VCU/Shutdown/IMD_GPIO": [1],
+  "VCU/Shutdown/BSPD_GPIO": [1],
+  "VCU/Shutdown/BOTS_GPIO": [1],
+  "VCU/Shutdown/INERTIA_SW_GPIO": [1],
+  "VCU/Shutdown/CKPT_GPIO": [1],
+  "VCU/Shutdown/HVD_GPIO": [1],
+  "VCU/Shutdown/HV_C_GPIO": [1],
 };
 
 // The native app's stand-in VCU topics; each page uses its own under its prefix instead

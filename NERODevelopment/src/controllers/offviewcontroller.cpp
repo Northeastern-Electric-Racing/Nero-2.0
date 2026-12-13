@@ -51,8 +51,8 @@ void OffViewController::update() {
           attributeName,
           static_cast<int>(this->mapFloatToAttributeStatus(*value)));
     } else {
-      setAttributeStatus(attributeName,
-                         static_cast<int>(AttributeStatus::GOOD));
+      // A step with no status yet shows OFF, since GOOD would hide missing data
+      setAttributeStatus(attributeName, static_cast<int>(AttributeStatus::OFF));
     }
   }
   // Skip values that haven't arrived yet, since reading one aborts Debug builds
