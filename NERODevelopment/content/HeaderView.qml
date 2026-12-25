@@ -7,8 +7,8 @@ Item {
     width: 800
     height: 100
 
-    property var criticalFaults: HeaderController.criticalFaults
-    property var nonCriticalFaults: HeaderController.nonCriticalFaults
+    property int criticalCount: HeaderController.criticalCount
+    property int warningCount: HeaderController.warningCount
     property string modeTitle: ""
     property real titleHorizontalCenterOffset: 0
 
@@ -18,18 +18,18 @@ Item {
         anchors.top: parent.top
         dimension: parent.height / 2
         anchors.leftMargin: nonCriticalWarning.width / 10
-        visible: nonCriticalFaults.length > 0
-        numWarnings: nonCriticalFaults.length
+        visible: header.warningCount > 0
+        numWarnings: header.warningCount
     }
 
     CriticalFaultIcon {
         id: criticalFaultIcon
-        visible: criticalFaults.length > 0
+        visible: header.criticalCount > 0
         anchors.left: nonCriticalWarning.right
         anchors.top: parent.top
         anchors.topMargin: criticalFaultIcon.height / 5
         dimension: parent.height / 2 * 0.9
-        numWarnings: criticalFaults.length
+        numWarnings: header.criticalCount
     }
 
     LabelText {
