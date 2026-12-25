@@ -87,10 +87,44 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
       [ENTER, ESC, LEFT, LEFT, LEFT, LEFT, LEFT, ENTER],
     ],
   },
-  // look: TSMS and traction control ON, 23 mph, regen 35A
-  performance: { steps: [open(PAGE.PERFORMANCE)], tolerance: LIVE_DATA },
+  // The Performance page's readings, as the mock's, after a faster, harder stretch that sets the run's peaks;
+  // the current is 2/3 of the discharge limit
+  // look: Performance top left, then green TS and TC lamps; 42 mph in a ring filled white from its top tick to 3 o'clock
+  // over Power 67 %; Pack 41°, Motor 62° and Controller 48° with 8 ticks filled and the 13th amber; Torque 80 % with
+  // 12 filled and none amber; along the bottom Top 61 mph, Max 280 A, Regen limit 40 A, DCL 320 A
+  performance: {
+    steps: [
+      { "VCU/CarState/speed": [61], "DTI/Power/DC_Current": [280] },
+      {
+        "VCU/CarState/speed": [42],
+        "DTI/Power/DC_Current": [214],
+        "BMS/Commands/Max_DC_Current_Target": [320],
+        "BMS/Status/Temp_Average": [41],
+        "DTI/Temps/Motor_Temperature": [62],
+        "DTI/Temps/Controller_Temperature": [48],
+        "VCU/CarState/regen_limit": [40],
+      },
+      open(PAGE.PERFORMANCE),
+    ],
+    tolerance: LIVE_DATA,
+  },
   // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
   endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
+  // Regenerating at 2/3 of CCL with traction control off, in light mode
+  // look: the light palette; a green ring from the top tick back to 9 o'clock over Regen 67 %; TS green and TC grey;
+  // Max 0 A, since regen isn't drawn
+  "performance-light": {
+    steps: [
+      {
+        "DTI/Power/DC_Current": [-30],
+        "BMS/Commands/Max_DC_Brake_Current_Target": [-45],
+        "VCU/CarState/traction_control": [0],
+      },
+      open(PAGE.THEMES),
+      [ENTER, ESC, LEFT, LEFT, LEFT, ENTER],
+    ],
+    tolerance: LIVE_DATA,
+  },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
   // The VCU sends a bitmask (Cerberus-2.0 u_statemachine.h); 12 is shutdown open (4) and brakes not engaged (8)
   // look: over the dimmed menu, a red-edged card: Can't enter Performance, Close the shutdown circuit, then hold the
