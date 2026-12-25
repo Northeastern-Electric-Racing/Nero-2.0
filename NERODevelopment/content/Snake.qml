@@ -171,6 +171,8 @@ Rectangle {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: snakeGame.enabled
         function onPressed(button) {
             SnakeController.press(button);
         }

@@ -604,6 +604,8 @@ Rectangle {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: game2048.enabled
         function onPressed(button) {
             Game2048Controller.press(button);
         }

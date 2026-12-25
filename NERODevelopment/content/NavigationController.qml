@@ -53,17 +53,6 @@ Item {
             [Qt.Key_Enter]: Buttons.Enter
         })
 
-    // Shows the active faults for 3 s, unless there are none or Right turned alerts off
-    function refreshFaultDialog(): void {
-        faultDialog.close();
-        autoCloseTimer.stop();
-        const count = HeaderController.criticalFaults.length + HeaderController.nonCriticalFaults.length;
-        if (!HeaderController.faultAlertsEnabled || count === 0)
-            return;
-        faultDialog.open();
-        autoCloseTimer.restart();
-    }
-
     Connections {
         target: Vcu
         function onOpened() {
@@ -205,6 +194,8 @@ Item {
     // A slot with entries, Themes, lists them where the carousel was
     Loader {
         anchors.centerIn: parent
+        // Takes no wheel buttons while the Faults popup covers it
+        enabled: !faults.visible
         active: navigation.expanded
         sourceComponent: MenuList {
             entries: navigation.current?.entries ?? []
@@ -258,34 +249,16 @@ Item {
 
     Loader {
         anchors.fill: parent
+        // Takes no wheel buttons while the Faults popup covers it
+        enabled: !faults.visible
         active: navigation.openPage !== ""
         source: active ? "/qt/qml/content/" + navigation.openPage : ""
     }
 
-    // Any change in the active faults or the alerts toggle pops the dialog afresh
-    Connections {
-        target: HeaderController
-        function onCriticalFaultsChanged() {
-            navigation.refreshFaultDialog();
-        }
-        function onNonCriticalFaultsChanged() {
-            navigation.refreshFaultDialog();
-        }
-        function onFaultAlertsEnabledChanged() {
-            navigation.refreshFaultDialog();
-        }
-    }
+    // Over everything, so a new critical fault shows whatever page is open
+    FaultsPopup {
+        id: faults
 
-    Timer {
-        id: autoCloseTimer
-        interval: 3000
-        onTriggered: faultDialog.close()
-    }
-
-    FaultDialog {
-        id: faultDialog
-        dimension: 300
-        criticalList: HeaderController.criticalFaults
-        nonCriticalList: HeaderController.nonCriticalFaults
+        anchors.fill: parent
     }
 }

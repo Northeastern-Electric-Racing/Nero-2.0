@@ -36,10 +36,6 @@ class HeaderController : public QObject {
   QML_ELEMENT
   QML_SINGLETON
   QML_UNCREATABLE("Set by main.cpp")
-  Q_PROPERTY(QList<QString> criticalFaults READ criticalFaults WRITE
-                 setCriticalFaults NOTIFY criticalFaultsChanged FINAL)
-  Q_PROPERTY(QList<QString> nonCriticalFaults READ nonCriticalFaults WRITE
-                 setNonCriticalFaults NOTIFY nonCriticalFaultsChanged FINAL)
   Q_PROPERTY(bool faultAlertsEnabled READ faultAlertsEnabled NOTIFY
                  faultAlertsEnabledChanged FINAL)
   Q_PROPERTY(QList<Fault> faults READ faults NOTIFY faultsChanged FINAL)
@@ -52,8 +48,6 @@ class HeaderController : public QObject {
 
 public:
   explicit HeaderController(Model *model, QObject *parent = nullptr);
-  QList<QString> criticalFaults() const;
-  QList<QString> nonCriticalFaults() const;
   bool faultAlertsEnabled() const;
   // The active faults, critical first, then newest first
   QList<Fault> faults() const { return m_faults; }
@@ -66,8 +60,6 @@ public:
   bool stateOfChargeKnown() const { return m_stateOfCharge.has_value(); }
 
 signals:
-  void criticalFaultsChanged(QList<QString>);
-  void nonCriticalFaultsChanged(QList<QString>);
   void faultAlertsEnabledChanged(bool);
   void faultsChanged();
   // A critical fault went active, for the Faults popup to open at
@@ -75,8 +67,6 @@ signals:
   void stateOfChargeChanged();
 
 public slots:
-  void setCriticalFaults(QList<QString>);
-  void setNonCriticalFaults(QList<QString>);
   void currentDataDidChange();
   void toggleFaultAlerts();
 
@@ -85,8 +75,6 @@ private:
 
   Model *m_model;
   QList<Fault> m_faults;
-  QList<QString> m_criticalFaults;
-  QList<QString> m_nonCriticalFaults;
   bool m_faultAlertsEnabled = true;
   std::optional<float> m_stateOfCharge;
 };

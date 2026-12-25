@@ -39,7 +39,6 @@ qt6_add_qml_module(content
         LabeledComponent.qml
         SubMenuIcon.qml
         DoomView.qml
-        FaultDialog.qml
         MenuList.qml
         KeyHint.qml
         RefusalCard.qml

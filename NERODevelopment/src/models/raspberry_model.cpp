@@ -348,37 +348,6 @@ QList<QString> RaspberryModel::getBmsFault() {
 
 void RaspberryModel::updateCurrentData() { emit this->onCurrentDataChange(); }
 
-QList<QString> RaspberryModel::getCriticalFaults() {
-  QRegularExpression regex("^(BMS/Faults/Critical/.*|VCU/Faults/Critical/.*)$");
-
-  QList<QString> faults;
-
-  for (auto it = this->currentData.begin(); it != this->currentData.end();
-       ++it) {
-    if (regex.match(it.key()).hasMatch() && it.value().values[0] == 1) {
-      faults.append(it.key());
-    }
-  }
-
-  return faults;
-}
-
-QList<QString> RaspberryModel::getNonCriticalFaults() {
-  QRegularExpression regex(
-      "^(BMS/Faults/Non-Critical/.*|VCU/Faults/Non-Critical/.*)$");
-
-  QList<QString> faults;
-
-  for (auto it = this->currentData.begin(); it != this->currentData.end();
-       ++it) {
-    if (regex.match(it.key()).hasMatch() && it.value().values[0] == 1) {
-      faults.append(it.key());
-    }
-  }
-
-  return faults;
-}
-
 int RaspberryModel::totalNumberOfOnesIn(float value) {
   int total = 0;
   std::string binary = std::bitset<8>(static_cast<int>(value)).to_string();

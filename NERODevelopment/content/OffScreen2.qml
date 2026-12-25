@@ -42,6 +42,8 @@ Rectangle {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: offScreen.enabled
         function onPressed(button) {
             OffViewController.press(button);
         }

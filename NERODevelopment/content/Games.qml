@@ -47,10 +47,11 @@ Rectangle {
     color: Theme.background
 
     // Left and Right choose, wrapping at both ends as the home menu does, and Enter plays; a game being played takes
-    // the buttons, and Esc leaves it and the page for the home menu, as the VCU goes home
+    // the buttons, as does the Faults popup while it covers the page, and Esc leaves it and the page for the home
+    // menu, as the VCU goes home
     Connections {
         target: Buttons
-        enabled: page.playing === ""
+        enabled: page.enabled && page.playing === ""
         function onPressed(button) {
             if (button === Buttons.Left || button === Buttons.Right)
                 page.selected = (page.selected + (button === Buttons.Right ? 1 : page.games.length - 1)) % page.games.length;

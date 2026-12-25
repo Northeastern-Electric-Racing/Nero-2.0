@@ -26,6 +26,8 @@ Column {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: list.enabled
         function onPressed(button) {
             const step = {
                 [Buttons.UpRegen]: -1,

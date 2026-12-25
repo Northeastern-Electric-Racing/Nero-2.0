@@ -46,29 +46,7 @@ void HeaderController::onTopic(const QString &topic, float value) {
     emit criticalFaultRaised(topic);
 }
 
-QList<QString> HeaderController::criticalFaults() const {
-  return m_criticalFaults;
-}
-void HeaderController::setCriticalFaults(QList<QString> criticalFaults) {
-  if (m_criticalFaults.length() != criticalFaults.length()) {
-    m_criticalFaults = criticalFaults;
-    emit criticalFaultsChanged(criticalFaults);
-  }
-}
-
-QList<QString> HeaderController::nonCriticalFaults() const {
-  return m_nonCriticalFaults;
-}
-void HeaderController::setNonCriticalFaults(QList<QString> nonCriticalFaults) {
-  if (m_nonCriticalFaults.length() != nonCriticalFaults.length()) {
-    m_nonCriticalFaults = nonCriticalFaults;
-    emit nonCriticalFaultsChanged(nonCriticalFaults);
-  }
-}
-
 void HeaderController::currentDataDidChange() {
-  setCriticalFaults(m_model->getCriticalFaults());
-  setNonCriticalFaults(m_model->getNonCriticalFaults());
   // Keep the last value heard, so a message on another topic doesn't blank it
   const std::optional<float> stateOfCharge = m_model->getStateOfCharge();
   if (stateOfCharge && stateOfCharge != m_stateOfCharge) {
