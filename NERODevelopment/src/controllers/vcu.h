@@ -20,6 +20,7 @@ class Vcu : public QObject {
   Q_PROPERTY(bool tsOn READ tsOn NOTIFY tsOnChanged)
   Q_PROPERTY(QString functionalStateLabel READ functionalStateLabel NOTIFY
                  functionalStateChanged)
+  Q_PROPERTY(bool abnormal READ abnormal NOTIFY functionalStateChanged FINAL)
   Q_PROPERTY(bool stateRejectionActive READ stateRejectionActive NOTIFY
                  stateRejectionChanged)
   Q_PROPERTY(QString stateRejectionAdvice READ stateRejectionAdvice NOTIFY
@@ -35,6 +36,12 @@ public:
   bool tsOn() const { return m_tsOn; }
   QString functionalStateLabel() const {
     return functionalStateText(m_functionalState);
+  }
+  // No VCU, a state this build doesn't know, or Faulted: states the driver
+  // must see even over a page that names itself
+  bool abnormal() const {
+    return !carStateLookup(FUNCTIONAL_STATE_LABELS, m_functionalState) ||
+           m_functionalState == static_cast<int>(FunctionalState::Faulted);
   }
   bool stateRejectionActive() const {
     return stateRejectionIsActive(m_stateRejection);
