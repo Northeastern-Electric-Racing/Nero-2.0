@@ -61,6 +61,13 @@ QtObject {
     // The corner radius of the mock's chips and key caps
     readonly property int chipRadius: 10
 
+    // The new look's motion: what slides or grows in eases out over enterDuration, and a colour change takes quickDuration
+    readonly property int enterDuration: 220
+    readonly property int quickDuration: 150
+    readonly property int enterEasing: Easing.OutCubic
+    // How far a sliding name starts off to its side
+    readonly property int enterShift: 40
+
     // Core foregrounds
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
     readonly property color accentForeground: "#47A7FF"

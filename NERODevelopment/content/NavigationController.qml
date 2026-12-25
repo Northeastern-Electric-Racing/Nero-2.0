@@ -116,10 +116,51 @@ Item {
 
     // The selected slot large in the middle, its neighbours at the sides, and where it is in the menu
     Item {
+        id: carousel
         anchors.fill: parent
         visible: !navigation.showingPage && !navigation.expanded
 
+        // The slot shown before the VCU's last move, to tell which side the new one comes from
+        property int previousIndex: 0
+
+        Connections {
+            target: Vcu
+            function onNavIndexChanged() {
+                const count = navigation.pages.length;
+                const step = (Vcu.navIndex - carousel.previousIndex + count) % count;
+                carousel.previousIndex = Vcu.navIndex;
+                // One step either way, wrapping included, slides in from that side; a jump only fades in
+                slideIn.from = 160 + (step === 1 ? Theme.enterShift : step === count - 1 ? -Theme.enterShift : 0);
+                slideIn.restart();
+            }
+        }
+
+        // Not Animators: restarted within a frame of starting, as by a burst of changes, they stop partway
+        ParallelAnimation {
+            id: slideIn
+
+            property real from: 160
+
+            NumberAnimation {
+                target: selected
+                property: "x"
+                from: slideIn.from
+                to: 160
+                duration: Theme.enterDuration
+                easing.type: Theme.enterEasing
+            }
+            NumberAnimation {
+                target: selected
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Theme.enterDuration
+                easing.type: Theme.enterEasing
+            }
+        }
+
         Text {
+            id: selected
             x: 160
             y: 176
             width: 480
