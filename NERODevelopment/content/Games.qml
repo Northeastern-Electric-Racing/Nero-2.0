@@ -101,6 +101,13 @@ Rectangle {
                     border.width: index === page.selected ? Theme.tileOutline : 0
                     border.color: Theme.ink
 
+                    // The outline thins off the old tile as it thickens on the new, so the choice moves rather than jumps
+                    Behavior on border.width {
+                        NumberAnimation {
+                            duration: Theme.quickDuration
+                        }
+                    }
+
                     Shape {
                         anchors.centerIn: parent
                         width: 56
