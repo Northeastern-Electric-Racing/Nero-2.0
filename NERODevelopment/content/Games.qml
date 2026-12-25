@@ -5,27 +5,31 @@ import QtQuick.Shapes
 import Main
 import NERO
 
-// The page slot 5 opens: the games as a row of icon tiles that Left and Right choose between, under a status bar
-// titled Games
+// The page slot 5 opens: the games as a row of icon tiles that Left and Right choose between, and the chosen one's
+// name and best score under them, under a status bar titled Games
 Rectangle {
     id: page
 
-    // In the mock's order, each with the page that plays it and its 56 px icon as the mock's SVG path, holes wound
-    // the other way, so the icon is drawn in ink and follows the theme
+    // In the mock's order, each with the page that plays it, its best score (Doom keeps none), and its 56 px icon as
+    // the mock's SVG path, holes wound the other way, so the icon is drawn in ink and follows the theme. The best is
+    // read through a function, so only the line showing it rebinds when a game ends
     readonly property var games: [
         {
             name: "Flappy Bird",
             page: "FlappyBird.qml",
+            best: () => FlappyBirdController.bestScore,
             icon: "M4.7 29.2A18.7 17.5 0 1 1 42 29.2A18.7 17.5 0 1 1 4.7 29.2ZM40.1 23.3H48.5A2.8 2.8 0 0 1 51.3 26.1V29.9A2.8 2.8 0 0 1 48.5 32.7H40.1A2.8 2.8 0 0 1 37.3 29.9V26.1A2.8 2.8 0 0 1 40.1 23.3ZM28 22.2A3.5 3.5 0 1 0 35 22.2A3.5 3.5 0 1 0 28 22.2ZM9.3 33.8A9.3 5.8 0 1 0 28 33.8A9.3 5.8 0 1 0 9.3 33.8Z"
         },
         {
             name: "Snake",
             page: "Snake.qml",
+            best: () => SnakeController.bestScore,
             icon: "M6.1 37.3H11.7A1.4 1.4 0 0 1 13.1 38.7V44.3A1.4 1.4 0 0 1 11.7 45.7H6.1A1.4 1.4 0 0 1 4.7 44.3V38.7A1.4 1.4 0 0 1 6.1 37.3ZM15.4 37.3H21A1.4 1.4 0 0 1 22.4 38.7V44.3A1.4 1.4 0 0 1 21 45.7H15.4A1.4 1.4 0 0 1 14 44.3V38.7A1.4 1.4 0 0 1 15.4 37.3ZM24.7 37.3H30.3A1.4 1.4 0 0 1 31.7 38.7V44.3A1.4 1.4 0 0 1 30.3 45.7H24.7A1.4 1.4 0 0 1 23.3 44.3V38.7A1.4 1.4 0 0 1 24.7 37.3ZM24.7 28H30.3A1.4 1.4 0 0 1 31.7 29.4V35A1.4 1.4 0 0 1 30.3 36.4H24.7A1.4 1.4 0 0 1 23.3 35V29.4A1.4 1.4 0 0 1 24.7 28ZM24.7 18.7H30.3A1.4 1.4 0 0 1 31.7 20.1V25.7A1.4 1.4 0 0 1 30.3 27.1H24.7A1.4 1.4 0 0 1 23.3 25.7V20.1A1.4 1.4 0 0 1 24.7 18.7ZM34.1 18.7H39.7A1.4 1.4 0 0 1 41.1 20.1V25.7A1.4 1.4 0 0 1 39.7 27.1H34.1A1.4 1.4 0 0 1 32.7 25.7V20.1A1.4 1.4 0 0 1 34.1 18.7ZM44.5 18.7H47.9A2.5 2.5 0 0 1 50.4 21.2V24.5A2.5 2.5 0 0 1 47.9 27.1H44.5A2.5 2.5 0 0 1 42 24.5V21.2A2.5 2.5 0 0 1 44.5 18.7Z"
         },
         {
             name: "2048",
             page: "Game2048.qml",
+            best: () => Game2048Controller.bestScore,
             icon: "M7.5 4.7H22.9A2.8 2.8 0 0 1 25.7 7.5V22.9A2.8 2.8 0 0 1 22.9 25.7H7.5A2.8 2.8 0 0 1 4.7 22.9V7.5A2.8 2.8 0 0 1 7.5 4.7ZM33.1 4.7H48.5A2.8 2.8 0 0 1 51.3 7.5V22.9A2.8 2.8 0 0 1 48.5 25.7H33.1A2.8 2.8 0 0 1 30.3 22.9V7.5A2.8 2.8 0 0 1 33.1 4.7ZM7.5 30.3H22.9A2.8 2.8 0 0 1 25.7 33.1V48.5A2.8 2.8 0 0 1 22.9 51.3H7.5A2.8 2.8 0 0 1 4.7 48.5V33.1A2.8 2.8 0 0 1 7.5 30.3ZM33.1 30.3H48.5A2.8 2.8 0 0 1 51.3 33.1V48.5A2.8 2.8 0 0 1 48.5 51.3H33.1A2.8 2.8 0 0 1 30.3 48.5V33.1A2.8 2.8 0 0 1 33.1 30.3Z"
         },
         {
@@ -35,6 +39,7 @@ Rectangle {
         }
     ]
     property int selected: 0
+    readonly property var game: games[selected]
 
     anchors.fill: parent
     color: Theme.background
@@ -102,6 +107,27 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Text {
+        x: 160
+        y: 236
+        width: 480
+        horizontalAlignment: Text.AlignHCenter
+        text: page.game.name
+        color: Theme.ink
+        font: Theme.value
+    }
+    // The mock's "– –" until a best is kept
+    Text {
+        x: 160
+        y: 314
+        width: 480
+        horizontalAlignment: Text.AlignHCenter
+        visible: page.game.best !== undefined
+        text: "Best " + (page.game.best?.() || "– –")
+        color: Theme.dim
+        font: Theme.labelLight
     }
 
     Row {
