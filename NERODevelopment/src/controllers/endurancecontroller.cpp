@@ -103,6 +103,14 @@ void EnduranceController::setMaxDCCurrentTarget(int target) {
   }
 }
 
+float EnduranceController::powerShare() const { return m_powerShare; }
+void EnduranceController::setPowerShare(float share) {
+  if (share != m_powerShare) {
+    m_powerShare = share;
+    emit powerShareChanged(share);
+  }
+}
+
 void EnduranceController::currentDataDidChange() {
   std::optional<float> torque = m_model->getTorquePower();
   std::optional<float> regen = m_model->getRegenPower();
@@ -147,6 +155,8 @@ void EnduranceController::currentDataDidChange() {
       percent = 0;
     setPowerDrawPercent(percent);
   }
+
+  setPowerShare(m_model->getPowerShare());
 }
 
 int EnduranceController::currentTime() const { return m_currentTime; }
