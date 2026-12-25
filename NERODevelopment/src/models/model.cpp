@@ -21,12 +21,11 @@ void Model::updateStoredValues() {
       m_fastestTime = time.value();
     }
   }
+  // The most current drawn from the pack this run; regen's negative current
+  // isn't drawn
   std::optional<float> draw = this->getCurrent();
-  if (draw) {
-    float absDraw = std::fabs(draw.value());
-    if (absDraw > m_maxDraw) {
-      m_maxDraw = absDraw;
-    }
+  if (draw && *draw > m_maxDraw) {
+    m_maxDraw = *draw;
   }
 }
 
