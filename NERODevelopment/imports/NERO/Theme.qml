@@ -108,9 +108,6 @@ QtObject {
     readonly property color lastRunBackground: isDark ? "#FFFFFF" : "#000000"
     readonly property color fastestRunBackground: "#AD00FF"
 
-    // Direction
-    readonly property color directionBackground: "#55AAFF"
-
     // Icon backgrounds
     readonly property color iconHighlightedBackground: isDark ? "#6E6E6E" : "#DCDCDC"
     readonly property color iconBackground: isDark ? "#191919" : "#1919190A"

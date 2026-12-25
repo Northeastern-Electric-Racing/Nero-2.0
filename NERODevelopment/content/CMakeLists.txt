@@ -14,7 +14,6 @@ qt6_add_qml_module(content
         Pit.qml
         ValueText.qml
         LabelText.qml
-        DirectionView.qml
 
         ThermometerValueComponent.qml
         BatteryValueComponent.qml

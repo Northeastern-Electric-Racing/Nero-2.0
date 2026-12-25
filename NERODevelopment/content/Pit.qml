@@ -2,9 +2,12 @@ import QtQuick
 import Main
 import NERO
 
-// The page slots 1 and 2 open: speed in a ring that fills with power or regen, under the status bar
+// The page slots 1 and 2 open: speed in a ring that fills with power or regen, and the direction, under the
+// status bar
 Rectangle {
     id: pit
+
+    readonly property bool reverse: !HomeController.direction
 
     anchors.fill: parent
     color: Theme.background
@@ -33,6 +36,29 @@ Rectangle {
             anchors.baselineOffset: 155
             value: HomeController.speed
             unit: "mph"
+        }
+    }
+
+    // Right of the ring, where the mock places it
+    Column {
+        x: 506
+        y: 122
+        spacing: 19
+
+        // The gear the VCU is in lit, reverse in amber as a caution
+        Row {
+            spacing: 28
+
+            Text {
+                text: "R"
+                color: pit.reverse ? Theme.warn : Theme.dim
+                font: Theme.valueRegular
+            }
+            Text {
+                text: "D"
+                color: pit.reverse ? Theme.dim : Theme.ink
+                font: Theme.valueRegular
+            }
         }
     }
 }
