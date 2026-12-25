@@ -2,7 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, under the status bar
+// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, and the lap timer beside
+// it, under the status bar
 Rectangle {
     anchors.fill: parent
     color: Theme.background
@@ -33,5 +34,14 @@ Rectangle {
             value: EnduranceController.speed
             unit: "mph"
         }
+    }
+
+    // Right of the ring, where the mock places it; Enter starts it and then laps
+    LapTimer {
+        x: 506
+        y: 134
+        current: EnduranceController.currentTime
+        last: EnduranceController.lastTime
+        best: EnduranceController.fastestTime
     }
 }
