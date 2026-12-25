@@ -8,7 +8,11 @@ EnduranceController::EnduranceController(Model *model, QObject *parent)
           &EnduranceController::currentDataDidChange);
   connect(m_updateTimer, &QTimer::timeout, this,
           &EnduranceController::updateCurrentTime);
-  m_updateTimer->setInterval(1);
+  // Each tenth, the finest digit the page shows. Precise, since a coarse tick
+  // can land just before the tenth it's for and hold the digit back a whole
+  // tenth
+  m_updateTimer->setTimerType(Qt::PreciseTimer);
+  m_updateTimer->setInterval(100);
 }
 
 int EnduranceController::torqueLimit() const { return m_torqueLimit; }
@@ -217,7 +221,9 @@ void EnduranceController::enterButtonPressed() {
              << " Fastest time:" << m_fastestTime;
 
     setLastTime(runTime);
-    setCurrentTime(runTime);
+    // The new lap reads 0 at once, rather than the finished lap until the next
+    // tick a tenth later
+    setCurrentTime(0);
 
     if (runTime < fastestTime() || fastestTime() == 0) {
       setFastestTime(runTime);
