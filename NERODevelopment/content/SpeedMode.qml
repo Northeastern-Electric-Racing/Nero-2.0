@@ -2,8 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, under the status bar
-// with a TC lamp
+// The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, and the temperatures
+// and torque limit, under the status bar with a TC lamp
 Rectangle {
     id: performance
 
@@ -44,6 +44,36 @@ Rectangle {
             anchors.baselineOffset: 147
             value: SpeedController.currentSpeed
             unit: "mph"
+        }
+    }
+
+    // Right of the ring, where the mock places it
+    Column {
+        x: 506
+        y: 98
+        spacing: 19
+
+        PackTempBar {
+            value: SpeedController.packTemp
+        }
+        MotorTempBar {
+            value: SpeedController.motorTemp
+        }
+        // Nero picks this scale and limit, since the car publishes none
+        TickBar {
+            label: "Controller"
+            value: SpeedController.inverterTemp
+            text: Math.round(value) + "°"
+            from: 0
+            to: 90
+            limit: 70
+        }
+        TickBar {
+            label: "Torque"
+            value: SpeedController.torqueLimit
+            text: value + " %"
+            from: 0
+            to: 100
         }
     }
 }
