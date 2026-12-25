@@ -119,7 +119,6 @@ Item {
         id: statusBar
         width: parent.width
         visible: !navigation.showingPage
-        title: Vcu.functionalStateLabel
     }
 
     // The selected slot large in the middle, its neighbours at the sides, and where it is in the menu
