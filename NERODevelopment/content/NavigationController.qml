@@ -68,6 +68,17 @@ Item {
         });
     }
 
+    // Shows the active faults for 3 s, unless there are none or Right turned alerts off
+    function refreshFaultDialog(): void {
+        faultDialog.close();
+        autoCloseTimer.stop();
+        const count = HeaderController.criticalFaults.length + HeaderController.nonCriticalFaults.length;
+        if (!HeaderController.faultAlertsEnabled || count === 0)
+            return;
+        faultDialog.open();
+        autoCloseTimer.restart();
+    }
+
     Connections {
         target: Vcu
         function onNavIndexChanged() {
@@ -90,7 +101,6 @@ Item {
 
     HeaderView {
         id: header
-        ownsDialog: true
     }
 
     LabelText {
@@ -232,5 +242,32 @@ Item {
         anchors.fill: parent
         active: navigation.openPage !== ""
         source: active ? "/qt/qml/content/" + navigation.openPage : ""
+    }
+
+    // Any change in the active faults or the alerts toggle pops the dialog afresh
+    Connections {
+        target: HeaderController
+        function onCriticalFaultsChanged() {
+            navigation.refreshFaultDialog();
+        }
+        function onNonCriticalFaultsChanged() {
+            navigation.refreshFaultDialog();
+        }
+        function onFaultAlertsEnabledChanged() {
+            navigation.refreshFaultDialog();
+        }
+    }
+
+    Timer {
+        id: autoCloseTimer
+        interval: 3000
+        onTriggered: faultDialog.close()
+    }
+
+    FaultDialog {
+        id: faultDialog
+        dimension: 300
+        criticalList: HeaderController.criticalFaults
+        nonCriticalList: HeaderController.nonCriticalFaults
     }
 }
