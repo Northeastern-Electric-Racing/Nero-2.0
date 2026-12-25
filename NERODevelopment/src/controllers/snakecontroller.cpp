@@ -1,7 +1,14 @@
 #include "snakecontroller.h"
+#include "../utils/high_scores.h"
+
+static const QString kHighScoreKey = "scores/snake";
 
 SnakeController::SnakeController(Model *model, QObject *parent)
-    : ButtonController{model, parent} {}
+    : ButtonController{model, parent} {
+  m_bestScore = HighScores::load(kHighScoreKey);
+}
+
+int SnakeController::bestScore() const { return m_bestScore; }
 
 bool SnakeController::didStart() const { return m_didStart; }
 void SnakeController::setDidStart(bool didStart) {
@@ -60,4 +67,12 @@ void SnakeController::resetGame() {
 void SnakeController::saveScore(int score) {
   QString topic = "SNAKE/SCORE";
   this->m_model->sendMessage(topic, score);
+
+  // Kept on the dash too, as Flappy Bird and 2048 keep theirs, for the Games
+  // page
+  if (score <= m_bestScore)
+    return;
+  m_bestScore = score;
+  HighScores::save(kHighScoreKey, score);
+  emit bestScoreChanged();
 }
