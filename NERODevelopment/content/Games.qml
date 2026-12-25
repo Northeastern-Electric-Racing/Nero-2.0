@@ -5,8 +5,8 @@ import QtQuick.Shapes
 import Main
 import NERO
 
-// The page slot 5 opens: the games as a row of icon tiles that Left and Right choose between, and the chosen one's
-// name and best score under them, under a status bar titled Games
+// The page slot 5 opens: the games as a row of icon tiles that Left and Right choose between, the chosen one's name
+// and best score under them, and Enter playing it over the page, under a status bar titled Games
 Rectangle {
     id: page
 
@@ -40,108 +40,131 @@ Rectangle {
     ]
     property int selected: 0
     readonly property var game: games[selected]
+    // The page of the game being played, empty while choosing
+    property string playing: ""
 
     anchors.fill: parent
     color: Theme.background
 
-    // Left and Right choose, wrapping at both ends as the home menu does
+    // Left and Right choose, wrapping at both ends as the home menu does, and Enter plays; a game being played takes
+    // the buttons, and Esc leaves it and the page for the home menu, as the VCU goes home
     Connections {
         target: Buttons
+        enabled: page.playing === ""
         function onPressed(button) {
             if (button === Buttons.Left || button === Buttons.Right)
                 page.selected = (page.selected + (button === Buttons.Right ? 1 : page.games.length - 1)) % page.games.length;
+            else if (button === Buttons.Enter)
+                page.playing = page.game.page;
         }
     }
 
-    StatusBar {
-        width: parent.width
-        title: "Games"
-    }
+    // Hidden under a game, which needn't paint every pixel
+    Item {
+        anchors.fill: parent
+        visible: page.playing === ""
 
-    Text {
-        x: 560
-        y: 60
-        width: 200
-        horizontalAlignment: Text.AlignRight
-        text: (page.selected + 1) + " / " + page.games.length
-        color: Theme.dim
-        font: Theme.labelLight
-    }
+        StatusBar {
+            width: parent.width
+            title: "Games"
+        }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 104
-        spacing: 48
+        Text {
+            x: 560
+            y: 60
+            width: 200
+            horizontalAlignment: Text.AlignRight
+            text: (page.selected + 1) + " / " + page.games.length
+            color: Theme.dim
+            font: Theme.labelLight
+        }
 
-        Repeater {
-            model: page.games
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 104
+            spacing: 48
 
-            // A game's icon on a tile, outlined in ink while chosen
-            Rectangle {
-                id: tile
+            Repeater {
+                model: page.games
 
-                required property var modelData
-                required property int index
+                // A game's icon on a tile, outlined in ink while chosen
+                Rectangle {
+                    id: tile
 
-                width: 112
-                height: 112
-                radius: Theme.tileRadius
-                color: Theme.background
-                border.width: index === page.selected ? Theme.tileOutline : 0
-                border.color: Theme.ink
+                    required property var modelData
+                    required property int index
 
-                Shape {
-                    anchors.centerIn: parent
-                    width: 56
-                    height: 56
-                    preferredRendererType: Shape.CurveRenderer
+                    width: 112
+                    height: 112
+                    radius: Theme.tileRadius
+                    color: Theme.background
+                    border.width: index === page.selected ? Theme.tileOutline : 0
+                    border.color: Theme.ink
 
-                    ShapePath {
-                        fillColor: Theme.ink
-                        strokeColor: "transparent"
-                        fillRule: ShapePath.WindingFill
-                        PathSvg {
-                            path: tile.modelData.icon
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 56
+                        height: 56
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            fillColor: Theme.ink
+                            strokeColor: "transparent"
+                            fillRule: ShapePath.WindingFill
+                            PathSvg {
+                                path: tile.modelData.icon
+                            }
                         }
                     }
                 }
             }
         }
-    }
 
-    Text {
-        x: 160
-        y: 236
-        width: 480
-        horizontalAlignment: Text.AlignHCenter
-        text: page.game.name
-        color: Theme.ink
-        font: Theme.value
-    }
-    // The mock's "– –" until a best is kept
-    Text {
-        x: 160
-        y: 314
-        width: 480
-        horizontalAlignment: Text.AlignHCenter
-        visible: page.game.best !== undefined
-        text: "Best " + (page.game.best?.() || "– –")
-        color: Theme.dim
-        font: Theme.labelLight
-    }
-
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 416
-        spacing: 36
-
-        KeyHint {
-            key: "arrows"
-            action: "Choose"
+        Text {
+            x: 160
+            y: 236
+            width: 480
+            horizontalAlignment: Text.AlignHCenter
+            text: page.game.name
+            color: Theme.ink
+            font: Theme.value
         }
-        KeyHint {
-            key: "ESC"
-            action: "Back"
+        // The mock's "– –" until a best is kept
+        Text {
+            x: 160
+            y: 314
+            width: 480
+            horizontalAlignment: Text.AlignHCenter
+            visible: page.game.best !== undefined
+            text: "Best " + (page.game.best?.() || "– –")
+            color: Theme.dim
+            font: Theme.labelLight
         }
+
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 416
+            spacing: 36
+
+            KeyHint {
+                key: "arrows"
+                action: "Choose"
+            }
+            KeyHint {
+                key: "ENTER"
+                action: "Play"
+            }
+            KeyHint {
+                key: "ESC"
+                action: "Back"
+            }
+        }
+    }
+
+    // The game being played, over the page until Esc sends the VCU home, which unloads Games and the game with it.
+    // Its file name resolves beside this file, in the content module
+    Loader {
+        anchors.fill: parent
+        source: page.playing
     }
 }
