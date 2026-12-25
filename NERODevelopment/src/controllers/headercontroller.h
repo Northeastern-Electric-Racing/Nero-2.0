@@ -20,17 +20,27 @@ class HeaderController : public QObject {
                  setNonCriticalFaults NOTIFY nonCriticalFaultsChanged FINAL)
   Q_PROPERTY(bool faultAlertsEnabled READ faultAlertsEnabled NOTIFY
                  faultAlertsEnabledChanged FINAL)
+  Q_PROPERTY(
+      int stateOfCharge READ stateOfCharge NOTIFY stateOfChargeChanged FINAL)
+  Q_PROPERTY(bool stateOfChargeKnown READ stateOfChargeKnown NOTIFY
+                 stateOfChargeChanged FINAL)
 
 public:
   explicit HeaderController(Model *model, QObject *parent = nullptr);
   QList<QString> criticalFaults() const;
   QList<QString> nonCriticalFaults() const;
   bool faultAlertsEnabled() const;
+  // Whole percent, 0 until the BMS first sends it
+  int stateOfCharge() const {
+    return static_cast<int>(m_stateOfCharge.value_or(0));
+  }
+  bool stateOfChargeKnown() const { return m_stateOfCharge.has_value(); }
 
 signals:
   void criticalFaultsChanged(QList<QString>);
   void nonCriticalFaultsChanged(QList<QString>);
   void faultAlertsEnabledChanged(bool);
+  void stateOfChargeChanged();
 
 public slots:
   void setCriticalFaults(QList<QString>);
@@ -43,6 +53,7 @@ private:
   QList<QString> m_criticalFaults;
   QList<QString> m_nonCriticalFaults;
   bool m_faultAlertsEnabled = true;
+  std::optional<float> m_stateOfCharge;
 };
 
 #endif // HEADERCONTROLLER_H
