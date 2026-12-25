@@ -240,13 +240,42 @@ Item {
 
     // A state change the VCU refused from its menu covers the menu with what was refused and what to do, until the VCU clears it
     Rectangle {
+        id: refusal
         y: header.height
         width: parent.width
         height: parent.height - header.height
         visible: Vcu.homeMenu && Vcu.stateRejectionActive
         color: Theme.background
 
+        // Fades in as the card grows to size, so a refusal arrives instead of flashing; it leaves at once
+        onVisibleChanged: {
+            if (visible)
+                refusalIn.restart();
+        }
+
+        ParallelAnimation {
+            id: refusalIn
+
+            NumberAnimation {
+                target: refusal
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Theme.enterDuration
+                easing.type: Theme.enterEasing
+            }
+            NumberAnimation {
+                target: card
+                property: "scale"
+                from: Theme.enterScale
+                to: 1
+                duration: Theme.enterDuration
+                easing.type: Theme.enterEasing
+            }
+        }
+
         RefusalCard {
+            id: card
             anchors.centerIn: parent
             title: "Can't enter " + (navigation.current?.title ?? "that page")
             action: Vcu.stateRejectionAdvice

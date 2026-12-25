@@ -67,6 +67,8 @@ QtObject {
     readonly property int enterEasing: Easing.OutCubic
     // How far a sliding name starts off to its side
     readonly property int enterShift: 40
+    // The scale a card grows in from
+    readonly property real enterScale: 0.94
 
     // Core foregrounds
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
