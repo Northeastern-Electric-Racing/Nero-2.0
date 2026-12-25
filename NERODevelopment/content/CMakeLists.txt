@@ -60,6 +60,9 @@ qt_add_resources(content "content_assets"
     FILES
         fonts/fonts.txt
         fonts/Roboto-Black.ttf
+        fonts/Inter-Light.ttf
+        fonts/Inter-Regular.ttf
+        fonts/Inter-Medium.ttf
         images/bg.png
         images/pipe.png
         images/flappy-bird.png
