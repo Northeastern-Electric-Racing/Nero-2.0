@@ -58,6 +58,9 @@ QtObject {
             weight: Font.Light
         })
 
+    // The corner radius of the mock's chips and key caps
+    readonly property int chipRadius: 10
+
     // Core foregrounds
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
     readonly property color accentForeground: "#47A7FF"

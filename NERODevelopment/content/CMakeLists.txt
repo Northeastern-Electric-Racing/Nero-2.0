@@ -49,6 +49,7 @@ qt6_add_qml_module(content
         VcuStateComponent.qml
         FaultDialog.qml
         MenuList.qml
+        KeyHint.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file
