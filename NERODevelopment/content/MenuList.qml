@@ -12,8 +12,6 @@ Column {
     signal chosen(var entry)
 
     spacing: 10
-    // A new set of entries starts from its first, so a stale index never points past its end
-    onEntriesChanged: selected = 0
 
     Repeater {
         model: list.entries
