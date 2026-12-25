@@ -74,7 +74,7 @@ Rectangle {
             text: value.toFixed(1) + " V"
             from: 18
             to: 28
-            limit: 21.5
+            limit: Limits.lowVoltage
             warnsBelow: true
         }
     }

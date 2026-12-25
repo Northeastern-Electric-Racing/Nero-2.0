@@ -66,7 +66,7 @@ Rectangle {
             text: Math.round(value) + "°"
             from: 0
             to: 90
-            limit: 70
+            limit: Limits.controllerTemp
         }
         TickBar {
             label: "Torque"
