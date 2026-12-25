@@ -14,8 +14,7 @@ Item {
     readonly property bool stateKnown: Vcu.functionalStateKnown
     readonly property bool stateFaulted: Vcu.functionalStateFaulted
     readonly property bool rejected: Vcu.stateRejectionActive
-    property string notice: ""
-    readonly property var rejectionReasons: notice ? Vcu.stateRejectionReasons.concat(notice) : Vcu.stateRejectionReasons
+    readonly property var rejectionReasons: Vcu.stateRejectionReasons
 
     readonly property int reasonFontSize: 14
     readonly property int reasonLineCount: 2
@@ -74,6 +73,6 @@ Item {
         text: root.reasonText
         font.pixelSize: root.reasonFontSize
         color: root.cautionColor
-        visible: root.rejected || root.notice !== ""
+        visible: root.rejected
     }
 }

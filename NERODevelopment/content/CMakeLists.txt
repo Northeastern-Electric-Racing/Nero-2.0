@@ -21,7 +21,6 @@ qt6_add_qml_module(content
         Spacer.qml
         DescriptionModal.qml
         NavigationController.qml
-        HomeMenuItem.qml
         FlappyBird.qml
         HeaderView.qml
         CriticalFaultIcon.qml
@@ -43,7 +42,6 @@ qt6_add_qml_module(content
         SnakeBody.qml
         SnakeFood.qml
         LabeledComponent.qml
-        HomeIcon.qml
         SubMenuIcon.qml
         DoomView.qml
         VcuStateComponent.qml
@@ -67,16 +65,8 @@ qt_add_resources(content "content_assets"
         images/bg.png
         images/pipe.png
         images/flappy-bird.png
-        images/flag.png
-        images/hare.png
-        images/turtle.png
-        images/zzz.png
-        images/game.png
-        images/kevin.jpg
-        images/exit.png
         images/darkNeroLogo.png
         images/lightNeroLogo.png
-        images/themes.png
         images/bots.jpg
         images/bspd.jpg
         images/cockpitBrb.jpg

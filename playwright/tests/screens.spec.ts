@@ -27,8 +27,9 @@ const MENU = 0.01;
 const LIVE_DATA = 0.12;
 
 const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
+  // look: Performance large between Reverse and Endurance, 4 / 8
   home: { steps: [select(PAGE.PERFORMANCE)] },
-  // Left at OFF wraps to EXIT, like the firmware
+  // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
   "home-wrap": { steps: [[LEFT]] },
   // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
@@ -55,7 +56,7 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   // Leaving a game and reopening GAMES shows the list, not the game
   "game-cleared": { steps: [open(PAGE.GAMES), [ENTER, ESC, ENTER]] },
   "themes-light": { steps: [open(PAGE.THEMES), [ENTER, ESC]] },
-  // A nero_index firmware has but NERO doesn't: the menu stays up with a notice
+  // look: a nero_index firmware has but NERO doesn't keeps the menu up, reading No page 9
   "unknown-page": { steps: [{ "VCU/CarState/nero_index": [9], "VCU/CarState/home_mode": [0] }] },
   // After missed frames, the next frame opens the slot it names (OFF), not the one heard last (EXIT)
   "exit-after-missed-frames": {

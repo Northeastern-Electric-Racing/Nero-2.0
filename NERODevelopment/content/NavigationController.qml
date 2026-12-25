@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Main
 import NERO
 
@@ -13,19 +12,16 @@ Item {
     height: 480
     width: 800
 
-    property int boxSize: Math.min(height / 3, width / 6)
-    property int itemSpacing: 15
-
     // One row per VCU nero_index (Cerberus-2.0 nero_menu_t). A page opens full screen, entries expand
-    // the tile, and quit closes NERO.
+    // in the carousel's place, and quit closes NERO.
     readonly property var pages: [
-        { index: 0, title: "OFF", icon: "zzz.png", page: "OffScreen2.qml" },
-        { index: 1, title: "PIT - DRIVE", icon: "flag.png", page: "Pit.qml" },
-        { index: 2, title: "PIT - KEVIN", icon: "kevin.jpg", page: "Pit.qml" },
-        { index: 3, title: "PERFORMANCE", icon: "hare.png", page: "SpeedMode.qml" },
-        { index: 4, title: "ENDURANCE", icon: "turtle.png", page: "EnduranceScreen.qml" },
+        { index: 0, title: "Off", page: "OffScreen2.qml" },
+        { index: 1, title: "Pit", page: "Pit.qml" },
+        { index: 2, title: "Reverse", page: "Pit.qml" },
+        { index: 3, title: "Performance", page: "SpeedMode.qml" },
+        { index: 4, title: "Endurance", page: "EnduranceScreen.qml" },
         {
-            index: 5, title: "GAMES", icon: "game.png", entries: [
+            index: 5, title: "Games", entries: [
                 { title: "FLAPPY BIRD", page: "FlappyBird.qml" },
                 { title: "SNAKE", page: "Snake.qml" },
                 { title: "2048", page: "Game2048.qml" },
@@ -33,12 +29,12 @@ Item {
             ]
         },
         {
-            index: 6, title: "THEMES", icon: "themes.png", entries: [
+            index: 6, title: "Themes", entries: [
                 { title: "LIGHT", theme: "light" },
                 { title: "DARK", theme: "dark" }
             ]
         },
-        { index: 7, title: "EXIT", icon: "exit.png", quit: true }
+        { index: 7, title: "Exit", quit: true }
     ]
     readonly property var current: pages.find(p => p.index === Vcu.navIndex)
 
@@ -46,6 +42,12 @@ Item {
     readonly property string openPage: Vcu.homeMenu || current === undefined ? "" : (current.page ?? entryPage)
     readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined && entryPage === ""
     readonly property bool showingPage: openPage !== ""
+
+    // A slot's title, wrapping past either end as the VCU does
+    function titleAt(index: int): string {
+        const slot = (index + pages.length) % pages.length;
+        return pages.find(p => p.index === slot)?.title ?? "";
+    }
 
     readonly property var keyButtons: ({
             [Qt.Key_Escape]: Buttons.Esc,
@@ -110,65 +112,78 @@ Item {
             rightMargin: parent.width * 0.05
         }
         visible: !navigation.showingPage
-        // An index firmware has but this table doesn't yet keeps the menu up
-        notice: navigation.current === undefined ? "NO PAGE " + Vcu.navIndex : ""
     }
 
-    ColumnLayout {
-        id: navContainer
-        anchors {
-            top: header.bottom
-            bottom: parent.bottom
-            left: parent.left
-            right: parent.right
-            margins: parent.width * 0.02
-            bottomMargin: parent.height * 0.1
+    // The selected slot large in the middle, its neighbours at the sides, and where it is in the menu
+    Item {
+        anchors.fill: parent
+        visible: !navigation.showingPage && !navigation.expanded
+
+        Text {
+            x: 160
+            y: 176
+            width: 480
+            horizontalAlignment: Text.AlignHCenter
+            // An index firmware has but this table doesn't yet keeps the menu up
+            text: navigation.current?.title ?? "No page " + Vcu.navIndex
+            color: Theme.ink
+            font: Theme.value
         }
-        visible: !navigation.showingPage
-        spacing: itemSpacing
 
-        property int maxPerRow: Math.max(1, Math.floor((width + itemSpacing) / (navigation.boxSize + itemSpacing)))
+        Text {
+            x: 40
+            y: 196
+            visible: navigation.current !== undefined
+            text: "‹  " + navigation.titleAt(Vcu.navIndex - 1)
+            color: Theme.dim
+            font: Theme.labelLight
+        }
 
-        Repeater {
-            model: Math.ceil(navigation.pages.length / navContainer.maxPerRow)
+        Text {
+            x: 560
+            y: 196
+            width: 200
+            horizontalAlignment: Text.AlignRight
+            visible: navigation.current !== undefined
+            text: navigation.titleAt(Vcu.navIndex + 1) + "  ›"
+            color: Theme.dim
+            font: Theme.labelLight
+        }
 
-            RowLayout {
-                id: row
-                required property int index
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignHCenter
-                spacing: itemSpacing
+        Text {
+            x: 160
+            y: 268
+            width: 480
+            horizontalAlignment: Text.AlignHCenter
+            visible: navigation.current !== undefined
+            text: (Vcu.navIndex + 1) + " / " + navigation.pages.length
+            color: Theme.dim
+            font: Theme.labelLight
+        }
 
-                Repeater {
-                    model: navigation.pages.slice(row.index * navContainer.maxPerRow, (row.index + 1) * navContainer.maxPerRow)
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 416
+            spacing: 36
 
-                    Item {
-                        id: tile
-                        required property var modelData
-                        readonly property bool open: navigation.expanded && Vcu.navIndex === modelData.index
-                        Layout.preferredWidth: navigation.boxSize
-                        Layout.preferredHeight: navigation.boxSize
-
-                        HomeIcon {
-                            anchors.fill: parent
-                            visible: !tile.open
-                            highlighted: Vcu.navIndex === tile.modelData.index
-                            text: tile.modelData.title
-                            source: "/qt/qml/content/images/" + tile.modelData.icon
-                        }
-
-                        Loader {
-                            anchors.centerIn: parent
-                            active: tile.open
-                            sourceComponent: MenuList {
-                                entries: tile.modelData.entries
-                                onChosen: entry => entry.page ? navigation.openLater(entry.page) : Theme.setTheme(entry.theme)
-                            }
-                        }
-                    }
-                }
+            KeyHint {
+                key: "arrows"
+                action: "Choose"
             }
+            KeyHint {
+                key: "ENTER"
+                action: "Open"
+            }
+        }
+    }
+
+    // A slot with entries lists them where the carousel was, until one is chosen
+    Loader {
+        anchors.centerIn: parent
+        active: navigation.expanded
+        sourceComponent: MenuList {
+            entries: navigation.current?.entries ?? []
+            onChosen: entry => entry.page ? navigation.openLater(entry.page) : Theme.setTheme(entry.theme)
         }
     }
 
