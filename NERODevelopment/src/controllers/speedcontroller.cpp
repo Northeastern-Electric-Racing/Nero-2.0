@@ -126,6 +126,14 @@ void SpeedController::setMaxDCCurrentTarget(int target) {
   }
 }
 
+float SpeedController::powerShare() const { return m_powerShare; }
+void SpeedController::setPowerShare(float share) {
+  if (share != m_powerShare) {
+    m_powerShare = share;
+    emit powerShareChanged(share);
+  }
+}
+
 void SpeedController::rightButtonPressed() {
   emit toggleFaultAlertsRequested();
 }
@@ -172,6 +180,7 @@ void SpeedController::update() {
   if (maxRegen) {
     setMaxRegenCapacity(*maxRegen);
   }
+  setPowerShare(m_model->getPowerShare());
 
   std::optional<float> dcCurrent = m_model->getDCCurrent();
   std::optional<float> maxDCTarget = m_model->getMaxDCCurrentTarget();

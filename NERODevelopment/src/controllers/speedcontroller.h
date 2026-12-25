@@ -39,6 +39,8 @@ class SpeedController : public ButtonController {
                  setPowerDrawPercent NOTIFY powerDrawPercentChanged)
   Q_PROPERTY(int maxDCCurrentTarget READ maxDCCurrentTarget WRITE
                  setMaxDCCurrentTarget NOTIFY maxDCCurrentTargetChanged)
+  // The motor's draw as a signed share of the BMS's limit on it, -1 to 1
+  Q_PROPERTY(float powerShare READ powerShare NOTIFY powerShareChanged FINAL)
 
 public:
   explicit SpeedController(Model *model, QObject *parent = nullptr);
@@ -58,6 +60,7 @@ public:
   float maxRegenCapacity() const;
   int powerDrawPercent() const;
   int maxDCCurrentTarget() const;
+  float powerShare() const;
 
 signals:
   void tractionControlChanged(bool);
@@ -75,6 +78,7 @@ signals:
   void maxRegenCapacityChanged(float);
   void powerDrawPercentChanged(int);
   void maxDCCurrentTargetChanged(int);
+  void powerShareChanged(float);
   void toggleFaultAlertsRequested();
 
 public slots:
@@ -98,6 +102,8 @@ public slots:
   void update();
 
 private:
+  void setPowerShare(float);
+
   bool m_tractionControl = false;
   float m_packTemp = 0;
   float m_motorTemp = 0;
@@ -112,6 +118,7 @@ private:
   float m_maxRegenCapacity = 0;
   int m_powerDrawPercent = 0;
   int m_maxDCCurrentTarget = 0;
+  float m_powerShare = 0;
 };
 
 #endif // SPEEDCONTROLLER_H
