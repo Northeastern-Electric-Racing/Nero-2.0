@@ -59,7 +59,6 @@ signals:
   void powerShareChanged(float);
   void inverterTempChanged(float);
   void lowVoltageChanged(float);
-  void toggleFaultAlertsRequested();
 
 public slots:
   void setMotorTemp(int);
@@ -71,7 +70,6 @@ public slots:
   void setLastTime(int);
 
   void enterButtonPressed() override;
-  void rightButtonPressed() override;
   void updateCurrentTime();
 
 private:

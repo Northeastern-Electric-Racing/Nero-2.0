@@ -54,12 +54,3 @@ void HeaderController::currentDataDidChange() {
     emit stateOfChargeChanged();
   }
 }
-
-bool HeaderController::faultAlertsEnabled() const {
-  return m_faultAlertsEnabled;
-}
-
-void HeaderController::toggleFaultAlerts() {
-  m_faultAlertsEnabled = !m_faultAlertsEnabled;
-  emit faultAlertsEnabledChanged(m_faultAlertsEnabled);
-}

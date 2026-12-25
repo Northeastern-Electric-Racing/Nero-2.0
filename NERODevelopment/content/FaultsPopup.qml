@@ -6,11 +6,14 @@ import Main
 import NERO
 
 // The active faults over whatever is open, short names on the left, critical first and newest first, and the chosen
-// one's severity, board, age, advice and topic on the right. A new critical fault opens it at that fault
+// one's severity, board, age, advice and topic on the right. A new critical fault opens it at that fault, and until
+// the VCU has a button for it, so does Right on a drive page, at the first
 Rectangle {
     id: popup
 
     readonly property list<fault> faults: HeaderController.faults
+    // True on a drive page, which has no use of its own for Right
+    property bool opensOnRight
     // The chosen fault, kept by topic so one arriving or clearing above it doesn't move the choice
     property string chosenTopic
     readonly property int chosen: Math.max(0, faults.findIndex(fault => fault.topic === chosenTopic))
@@ -55,8 +58,12 @@ Rectangle {
     // Left and Right move through the faults, wrapping as everywhere else, and Esc closes it
     Connections {
         target: Buttons
-        enabled: popup.visible
         function onPressed(button) {
+            if (!popup.visible) {
+                if (button === Buttons.Right && popup.opensOnRight && popup.faults.length > 0)
+                    popup.show(popup.faults[0].topic);
+                return;
+            }
             const step = {
                 [Buttons.Left]: -1,
                 [Buttons.Right]: 1

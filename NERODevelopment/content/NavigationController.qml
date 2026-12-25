@@ -13,21 +13,61 @@ Item {
     width: 800
 
     // One row per VCU nero_index (Cerberus-2.0 nero_menu_t). A page opens full screen, entries expand
-    // in the carousel's place, and quit closes NERO.
+    // in the carousel's place, and quit closes NERO. Drive pages have no use for Right, so it opens the faults there.
     readonly property var pages: [
-        { index: 0, title: "Off", page: "OffScreen2.qml" },
-        { index: 1, title: "Pit", page: "Pit.qml" },
-        { index: 2, title: "Reverse", page: "Pit.qml" },
-        { index: 3, title: "Performance", page: "SpeedMode.qml" },
-        { index: 4, title: "Endurance", page: "EnduranceScreen.qml" },
-        { index: 5, title: "Games", page: "Games.qml" },
         {
-            index: 6, title: "Themes", entries: [
-                { title: "LIGHT", theme: "light" },
-                { title: "DARK", theme: "dark" }
+            index: 0,
+            title: "Off",
+            page: "OffScreen2.qml"
+        },
+        {
+            index: 1,
+            title: "Pit",
+            page: "Pit.qml",
+            drive: true
+        },
+        {
+            index: 2,
+            title: "Reverse",
+            page: "Pit.qml",
+            drive: true
+        },
+        {
+            index: 3,
+            title: "Performance",
+            page: "SpeedMode.qml",
+            drive: true
+        },
+        {
+            index: 4,
+            title: "Endurance",
+            page: "EnduranceScreen.qml",
+            drive: true
+        },
+        {
+            index: 5,
+            title: "Games",
+            page: "Games.qml"
+        },
+        {
+            index: 6,
+            title: "Themes",
+            entries: [
+                {
+                    title: "LIGHT",
+                    theme: "light"
+                },
+                {
+                    title: "DARK",
+                    theme: "dark"
+                }
             ]
         },
-        { index: 7, title: "Exit", quit: true }
+        {
+            index: 7,
+            title: "Exit",
+            quit: true
+        }
     ]
     readonly property var current: pages.find(p => p.index === Vcu.navIndex)
 
@@ -260,5 +300,6 @@ Item {
         id: faults
 
         anchors.fill: parent
+        opensOnRight: !Vcu.homeMenu && navigation.current?.drive === true
     }
 }

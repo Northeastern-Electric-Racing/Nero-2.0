@@ -36,8 +36,6 @@ class HeaderController : public QObject {
   QML_ELEMENT
   QML_SINGLETON
   QML_UNCREATABLE("Set by main.cpp")
-  Q_PROPERTY(bool faultAlertsEnabled READ faultAlertsEnabled NOTIFY
-                 faultAlertsEnabledChanged FINAL)
   Q_PROPERTY(QList<Fault> faults READ faults NOTIFY faultsChanged FINAL)
   Q_PROPERTY(int criticalCount READ criticalCount NOTIFY faultsChanged FINAL)
   Q_PROPERTY(int warningCount READ warningCount NOTIFY faultsChanged FINAL)
@@ -48,7 +46,6 @@ class HeaderController : public QObject {
 
 public:
   explicit HeaderController(Model *model, QObject *parent = nullptr);
-  bool faultAlertsEnabled() const;
   // The active faults, critical first, then newest first
   QList<Fault> faults() const { return m_faults; }
   int criticalCount() const;
@@ -60,7 +57,6 @@ public:
   bool stateOfChargeKnown() const { return m_stateOfCharge.has_value(); }
 
 signals:
-  void faultAlertsEnabledChanged(bool);
   void faultsChanged();
   // A critical fault went active, for the Faults popup to open at
   void criticalFaultRaised(const QString &topic);
@@ -68,14 +64,12 @@ signals:
 
 public slots:
   void currentDataDidChange();
-  void toggleFaultAlerts();
 
 private:
   void onTopic(const QString &topic, float value);
 
   Model *m_model;
   QList<Fault> m_faults;
-  bool m_faultAlertsEnabled = true;
   std::optional<float> m_stateOfCharge;
 };
 
