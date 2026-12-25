@@ -62,12 +62,8 @@ Rectangle {
             to: 90
             limit: Limits.controllerTemp
         }
-        TickBar {
-            label: "Torque"
+        TorqueBar {
             value: SpeedController.torqueLimit
-            text: value + " %"
-            from: 0
-            to: 100
         }
     }
 
