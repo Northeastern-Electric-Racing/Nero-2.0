@@ -116,11 +116,6 @@ QtObject {
     readonly property color offCarForeground: "#ff0101"
     readonly property color onGLVMSForeground: "#1cff00"
 
-    // Run timer backgrounds
-    readonly property color currentRunBackground: "#47A7FF"
-    readonly property color lastRunBackground: isDark ? "#FFFFFF" : "#000000"
-    readonly property color fastestRunBackground: "#AD00FF"
-
     // Icon backgrounds
     readonly property color iconHighlightedBackground: isDark ? "#6E6E6E" : "#DCDCDC"
     readonly property color iconBackground: isDark ? "#191919" : "#1919190A"
@@ -151,7 +146,6 @@ QtObject {
     // Accent colors
     readonly property color accentBlue: "blue"
     readonly property color accentGreen: "#14F504"
-    readonly property color accentPurple: "purple"
 
     // Microphone
     readonly property color primaryMicrophone: "#00AA00"
