@@ -8,7 +8,7 @@ import NERO
 // The active faults over whatever is open, short names on the left, critical first and newest first, and the chosen
 // one's severity, board, age, advice and topic on the right. A new critical fault opens it at that fault, and until
 // the VCU has a button for it, so does Right on a drive page, at the first
-Rectangle {
+Item {
     id: popup
 
     readonly property list<fault> faults: HeaderController.faults
@@ -27,7 +27,12 @@ Rectangle {
     function show(topic: string): void {
         chosenTopic = topic;
         now = Date.now();
+        if (visible)
+            return;
+        // The body fades and grows in under a status bar that replaces the page's at once, as the refusal card does
+        // under the menu's
         visible = true;
+        entrance.restart();
     }
 
     // How long ago a fault went active, as m:ss, to the nearest second: a tick can land a millisecond early, and
@@ -38,7 +43,6 @@ Rectangle {
     }
 
     visible: false
-    color: Theme.background
     // Nothing left to show closes it, so a fault arriving later doesn't reopen it unasked. A chosen fault that clears
     // hands the choice to the first, which the list then shows, so a later arrival doesn't move it
     onFaultsChanged: {
@@ -72,6 +76,27 @@ Rectangle {
                 popup.chosenTopic = popup.faults[(popup.chosen + step + popup.faults.length) % popup.faults.length].topic;
             else if (button === Buttons.Esc)
                 popup.visible = false;
+        }
+    }
+
+    ParallelAnimation {
+        id: entrance
+
+        NumberAnimation {
+            target: body
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.enterDuration
+            easing.type: Theme.enterEasing
+        }
+        NumberAnimation {
+            target: body
+            property: "scale"
+            from: Theme.enterScale
+            to: 1
+            duration: Theme.enterDuration
+            easing.type: Theme.enterEasing
         }
     }
 
@@ -125,131 +150,146 @@ Rectangle {
         }
     }
 
-    StatusBar {
-        width: parent.width
-        title: "Faults"
-    }
+    // Everything under the status bar, on the background that hides the page
+    Rectangle {
+        id: body
 
-    Text {
-        x: 40
-        y: 60
-        text: `${popup.chosen + 1} / ${popup.faults.length}`
-        color: Theme.dim
-        font: Theme.labelLight
-    }
+        anchors.fill: parent
+        color: Theme.background
 
-    // The faults' short names, scrolled so the chosen row sits third once past the top, and in view to the end
-    Item {
-        x: 40
-        y: 96
-        width: 340
-        height: 287
-        clip: true
+        Text {
+            x: 40
+            y: 60
+            text: `${popup.chosen + 1} / ${popup.faults.length}`
+            color: Theme.dim
+            font: Theme.labelLight
+        }
 
+        // The faults' short names, scrolled so the chosen row sits third once past the top, and in view to the end
         Item {
-            id: rows
-            width: parent.width
-            y: -popup.rowPitch * Math.max(0, Math.min(popup.chosen - 2, popup.faults.length - popup.rowsShown))
+            x: 40
+            y: 96
+            width: 340
+            height: 287
+            clip: true
 
-            // The chosen row's surface and ink outline, under the rows' text
-            Rectangle {
-                y: popup.chosen * popup.rowPitch
+            Item {
+                id: rows
                 width: parent.width
-                height: 51
-                radius: Theme.chipRadius
-                color: Theme.surface
-                border.width: 3
-                border.color: Theme.ink
-            }
+                y: -popup.rowPitch * Math.max(0, Math.min(popup.chosen - 2, popup.faults.length - popup.rowsShown))
 
-            Repeater {
-                model: popup.faults
-
-                Item {
-                    id: row
-
-                    required property fault modelData
-                    required property int index
-
-                    y: index * popup.rowPitch
-                    width: rows.width
+                // The chosen row's surface and ink outline, under the rows' text
+                Rectangle {
+                    y: popup.chosen * popup.rowPitch
+                    width: parent.width
                     height: 51
+                    radius: Theme.chipRadius
+                    color: Theme.surface
+                    border.width: 3
+                    border.color: Theme.ink
+                }
 
-                    Marker {
-                        x: 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        critical: row.modelData.critical
-                    }
-                    Text {
-                        x: 50
-                        width: row.width - x - 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: row.modelData.name
-                        elide: Text.ElideRight
-                        color: Theme.ink
-                        font: Theme.bodyLight
+                Repeater {
+                    model: popup.faults
+
+                    Item {
+                        id: row
+
+                        required property fault modelData
+                        required property int index
+
+                        y: index * popup.rowPitch
+                        width: rows.width
+                        height: 51
+
+                        Marker {
+                            x: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            critical: row.modelData.critical
+                        }
+                        Text {
+                            x: 50
+                            width: row.width - x - 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: row.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.ink
+                            font: Theme.bodyLight
+                        }
                     }
                 }
             }
         }
-    }
 
-    Rectangle {
-        x: 400
-        y: 96
-        width: 1
-        height: 287
-        color: Theme.line
-    }
+        Rectangle {
+            x: 400
+            y: 96
+            width: 1
+            height: 287
+            color: Theme.line
+        }
 
-    // The chosen fault: its severity, board and age, then its name, what to do, and the topic it came on
-    Column {
-        x: 420
-        y: 100
-        width: 340
-        spacing: 16
-
+        // The chosen fault: its severity, board and age, then its name, what to do, and the topic it came on
         Column {
-            spacing: 8
+            x: 420
+            y: 100
+            width: 340
+            spacing: 16
 
+            Column {
+                spacing: 8
+
+                Detail {
+                    text: popup.current ? `${popup.current.critical ? "Critical" : "Warning"} · ${popup.current.board} · ${popup.age(popup.current.since)}` : ""
+                    color: popup.current?.critical ? Theme.critText : Theme.warn
+                    font: Theme.labelLight
+                }
+                Detail {
+                    text: popup.current?.name ?? ""
+                    color: Theme.ink
+                    font: Theme.titleLight
+                }
+            }
+            // Advice by severity: the mock's for a critical fault, and Nero's for a warning
             Detail {
-                text: popup.current ? `${popup.current.critical ? "Critical" : "Warning"} · ${popup.current.board} · ${popup.age(popup.current.since)}` : ""
-                color: popup.current?.critical ? Theme.critText : Theme.warn
+                text: popup.current?.critical ? "Pull off and stop, then switch TS off." : "Finish the run, then have it checked."
+                color: Theme.ink
                 font: Theme.labelLight
             }
+            // The topic's last segment starts its own line, as the mock's does, and a zero-width space after each
+            // underscore lets a long one wrap at its words
             Detail {
-                text: popup.current?.name ?? ""
-                color: Theme.ink
-                font: Theme.titleLight
+                text: popup.current?.topic.replace(/\/(?=[^/]*$)/, "/\n").replace(/_/g, "_\u200B") ?? ""
+                color: Theme.dim
+                font: Theme.labelLight
             }
         }
-        // Advice by severity: the mock's for a critical fault, and Nero's for a warning
-        Detail {
-            text: popup.current?.critical ? "Pull off and stop, then switch TS off." : "Finish the run, then have it checked."
-            color: Theme.ink
-            font: Theme.labelLight
-        }
-        // The topic's last segment starts its own line, as the mock's does, and a zero-width space after each
-        // underscore lets a long one wrap at its words
-        Detail {
-            text: popup.current?.topic.replace(/\/(?=[^/]*$)/, "/\n").replace(/_/g, "_\u200B") ?? ""
-            color: Theme.dim
-            font: Theme.labelLight
+
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 416
+            spacing: 36
+
+            KeyHint {
+                key: "arrows"
+                action: "Previous / next"
+            }
+            KeyHint {
+                key: "ESC"
+                action: "Back"
+            }
         }
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 416
-        spacing: 36
+    // The status bar on its own backdrop, over the body as it grows
+    Rectangle {
+        width: parent.width
+        height: 48
+        color: Theme.background
 
-        KeyHint {
-            key: "arrows"
-            action: "Previous / next"
-        }
-        KeyHint {
-            key: "ESC"
-            action: "Back"
+        StatusBar {
+            width: parent.width
+            title: "Faults"
         }
     }
 }
