@@ -7,8 +7,20 @@ QtObject {
     property string currentTheme: "dark"
     readonly property bool isDark: currentTheme === "dark"
 
+    // The new look's palette, named after the Figma mock's variables; light mode mirrors the zinc greys for bright sun
+    readonly property color background: isDark ? "#0A0A0B" : "#FFFFFF"
+    readonly property color surface: isDark ? "#18181B" : "#F4F4F5"
+    readonly property color ink: isDark ? "#F4F4F5" : "#18181B"
+    readonly property color dim: isDark ? "#A1A1AA" : "#52525B"
+    readonly property color line: isDark ? "#3F3F46" : "#D4D4D8"
+    readonly property color ok: "#22C55E"
+    readonly property color warn: "#FBBF24"
+    readonly property color crit: "#DC2626"
+    // Ink on an amber or red fill, the same in both modes since the fills are
+    readonly property color warnInk: "#111111"
+    readonly property color critInk: "#FFFFFF"
+
     // Core foregrounds
-    readonly property color background: isDark ? "#000000" : "#FFFFFF"
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
     readonly property color accentForeground: "#47A7FF"
     readonly property color inverseForeground: isDark ? "#000000" : "#FFFFFF"
