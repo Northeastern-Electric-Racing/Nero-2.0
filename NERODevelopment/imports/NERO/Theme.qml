@@ -26,7 +26,7 @@ QtObject {
     readonly property color warnInk: "#111111"
     readonly property color critInk: "#FFFFFF"
 
-    // The new look's text styles, the mock's four sizes in Inter, Light where the mock thins them
+    // The new look's text styles, the mock's sizes in Inter, Light where the mock thins them
     readonly property string fontFamily: "Inter"
     readonly property font label: ({
             family: fontFamily,
@@ -62,6 +62,24 @@ QtObject {
             family: fontFamily,
             pixelSize: 56,
             weight: Font.Light
+        })
+    readonly property font valueRegular: ({
+            family: fontFamily,
+            pixelSize: 56,
+            weight: Font.Normal
+        })
+    // A page's one headline number, such as speed
+    readonly property font hero: ({
+            family: fontFamily,
+            pixelSize: 112,
+            weight: Font.Light
+        })
+    // The unit under a headline number, tracked out 8% as the mock's
+    readonly property font unit: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Normal,
+            letterSpacing: 1.92
         })
 
     // The corner radius of the mock's chips and key caps
