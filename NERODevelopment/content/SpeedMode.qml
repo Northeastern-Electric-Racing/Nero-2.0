@@ -3,6 +3,7 @@ import Main
 import NERO
 
 // The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, under the status bar
+// with a TC lamp
 Rectangle {
     id: performance
 
@@ -22,6 +23,11 @@ Rectangle {
 
     StatusBar {
         width: parent.width
+
+        Lamp {
+            text: "TC"
+            tone: SpeedController.tractionControl ? Theme.ok : Theme.dim
+        }
     }
 
     // The ring left of centre, where the mock places it
