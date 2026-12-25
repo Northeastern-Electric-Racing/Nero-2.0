@@ -28,6 +28,8 @@ class Vcu : public QObject {
                  stateRejectionChanged)
   Q_PROPERTY(bool stateRejectionActive READ stateRejectionActive NOTIFY
                  stateRejectionChanged)
+  Q_PROPERTY(QString stateRejectionAdvice READ stateRejectionAdvice NOTIFY
+                 stateRejectionChanged)
 
 public:
   explicit Vcu(Model *model, QObject *parent = nullptr);
@@ -51,6 +53,9 @@ public:
   }
   bool stateRejectionActive() const {
     return stateRejectionIsActive(m_stateRejection);
+  }
+  QString stateRejectionAdvice() const {
+    return ::stateRejectionAdvice(m_stateRejection);
   }
 
 signals:
