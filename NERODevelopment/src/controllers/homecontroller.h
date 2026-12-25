@@ -23,8 +23,6 @@ class HomeController : public ButtonController {
                  packTempChanged FINAL)
   Q_PROPERTY(float motorTemp READ motorTemp WRITE setMotorTemp NOTIFY
                  motorTempChanged FINAL)
-  Q_PROPERTY(int stateOfCharge READ stateOfCharge WRITE setStateOfCharge NOTIFY
-                 stateOfChargeChanged FINAL)
   Q_PROPERTY(float lowVoltage READ lowVoltage WRITE setLowVoltage NOTIFY
                  lowVoltageChanged FINAL)
   // The motor's draw as a signed share of the BMS's limit on it, -1 to 1
@@ -37,7 +35,6 @@ public:
   bool direction() const;
   float packTemp() const;
   float motorTemp() const;
-  int stateOfCharge() const;
   float lowVoltage() const;
   float powerShare() const;
 
@@ -47,7 +44,6 @@ signals:
   void directionChanged(bool);
   void packTempChanged(float);
   void motorTempChanged(float);
-  void stateOfChargeChanged(int);
   void lowVoltageChanged(float);
   void powerShareChanged(float);
   void toggleFaultAlertsRequested();
@@ -59,7 +55,6 @@ public slots:
   void setPackTemp(float);
   void setMotorTemp(float);
   void currentDataDidChange();
-  void setStateOfCharge(int);
   void setLowVoltage(float);
   void rightButtonPressed() override;
 
@@ -71,7 +66,6 @@ private:
   bool m_direction;
   float m_packTemp;
   float m_motorTemp;
-  int m_stateOfCharge;
   float m_lowVoltage;
   float m_powerShare = 0;
 };

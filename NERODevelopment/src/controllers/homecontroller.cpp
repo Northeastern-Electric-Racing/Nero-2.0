@@ -5,8 +5,7 @@
 
 HomeController::HomeController(Model *model, QObject *parent)
     : ButtonController{model, parent}, m_speed(0), m_status(false),
-      m_direction(true), m_packTemp(0.0), m_motorTemp(0.0),
-      m_stateOfCharge(0.0) {
+      m_direction(true), m_packTemp(0.0), m_motorTemp(0.0) {
   connect(m_model, &Model::onCurrentDataChange, this,
           &HomeController::currentDataDidChange);
 }
@@ -56,15 +55,6 @@ void HomeController::setMotorTemp(float motorTemp) {
   }
 }
 
-int HomeController::stateOfCharge() const { return m_stateOfCharge; }
-
-void HomeController::setStateOfCharge(int charge) {
-  if (charge != m_stateOfCharge) {
-    m_stateOfCharge = charge;
-    emit stateOfChargeChanged(charge);
-  }
-}
-
 float HomeController::lowVoltage() const { return m_lowVoltage; }
 
 void HomeController::setLowVoltage(float voltage) {
@@ -89,7 +79,6 @@ void HomeController::currentDataDidChange() {
   setPackTemp(m_model->getPackTemp().value_or(0));
   setMotorTemp(m_model->getMotorTemp().value_or(0));
   setDirection(m_model->getDir().value_or(1));
-  setStateOfCharge(m_model->getStateOfCharge().value_or(0));
   setSpeed(m_model->getMph().value_or(0));
   setStatus(m_model->getStatus().value_or(0));
   setLowVoltage(m_model->getLowVoltage().value_or(0));
