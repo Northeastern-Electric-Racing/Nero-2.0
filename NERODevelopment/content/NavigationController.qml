@@ -238,6 +238,21 @@ Item {
         }
     }
 
+    // A state change the VCU refused from its menu covers the menu with what was refused and what to do, until the VCU clears it
+    Rectangle {
+        y: header.height
+        width: parent.width
+        height: parent.height - header.height
+        visible: Vcu.homeMenu && Vcu.stateRejectionActive
+        color: Theme.background
+
+        RefusalCard {
+            anchors.centerIn: parent
+            title: "Can't enter " + (navigation.current?.title ?? "that page")
+            action: Vcu.stateRejectionAdvice
+        }
+    }
+
     Loader {
         anchors.fill: parent
         active: navigation.openPage !== ""

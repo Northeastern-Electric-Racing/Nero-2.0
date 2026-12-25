@@ -40,8 +40,25 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
   endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
-  // Firmware sends a bitmask; 12 is shutdown open and brakes not engaged
-  "vcu-rejected": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [12] }] },
+  // Firmware sends a bitmask (Odyssey-Definitions vcu.json); 24 is shutdown open (8) and brakes not engaged (16)
+  // look: a red-edged card: Can't enter Performance, Close the shutdown circuit, then hold the brake and press ENTER
+  "vcu-rejected": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [24] }] },
+  // look: one step: Hold the brake, then press ENTER
+  "vcu-rejected-brake": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [16] }] },
+  // Accelerator pressed (128), shutdown open and brakes not engaged
+  // look: a taller card: Release the accelerator, then close the shutdown circuit, then hold the brake and press ENTER
+  "vcu-rejected-three-steps": {
+    steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [152] }],
+  },
+  // look: Drive is disabled alone, with no steps, since retrying can't lift it
+  "vcu-rejected-drive-disabled": {
+    steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [4] }],
+  },
+  // look: Can't enter Reverse, Reverse is disabled alone
+  "vcu-rejected-reverse": { steps: [[RIGHT, RIGHT], { "VCU/CarState/state_rejection_error": [1] }] },
+  // Moving (64) with shutdown closed (32)
+  // look: Can't enter Games, Stop the car, then open the shutdown circuit and press ENTER
+  "vcu-rejected-games": { steps: [select(PAGE.GAMES), { "VCU/CarState/state_rejection_error": [96] }] },
   "critical-fault": {
     steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }],
     tolerance: LIVE_DATA,
