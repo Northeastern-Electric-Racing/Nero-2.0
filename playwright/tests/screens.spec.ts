@@ -108,8 +108,44 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
     ],
     tolerance: LIVE_DATA,
   },
-  // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
-  endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
+  // The Endurance page's readings, as the mock's: regenerating at 2/5 of CCL, after two quick Enters time a lap
+  // look: Endurance top left, then a green TS; 42 mph in a ring filled green from its top tick back to 10 o'clock over
+  // Regen 40 %; the running lap under a few seconds over Last and Best, both 0:00.0 for a lap under a tenth, Best in
+  // green; Torque 80 % with 12 filled ticks; green lamps along the bottom for Motor 62°, Pack 52°, Controller 48° and
+  // LV 24.6 V
+  endurance: {
+    steps: [
+      {
+        "VCU/CarState/speed": [42],
+        "DTI/Power/DC_Current": [-20],
+        "BMS/Commands/Max_DC_Brake_Current_Target": [-50],
+        "DTI/Temps/Motor_Temperature": [62],
+        "BMS/Status/Temp_Average": [52],
+        "DTI/Temps/Controller_Temperature": [48],
+      },
+      open(PAGE.ENDURANCE),
+      [ENTER, ENTER],
+    ],
+    tolerance: LIVE_DATA,
+  },
+  // A hot pack and a low LV battery in light mode, before a lap is timed
+  // look: the light palette; a ring filled from its top tick to 3 o'clock over Power 67 %; the running lap at 0:00.0
+  // over "– –" for Last and Best; Pack 65° and LV 21.4 V lamps amber, Motor 62° and Controller 48° green
+  "endurance-light": {
+    steps: [
+      {
+        "DTI/Power/DC_Current": [214],
+        "BMS/Commands/Max_DC_Current_Target": [320],
+        "DTI/Temps/Motor_Temperature": [62],
+        "BMS/Status/Temp_Average": [65],
+        "DTI/Temps/Controller_Temperature": [48],
+        "VCU/LV/voltage": [21.4],
+      },
+      open(PAGE.THEMES),
+      [ENTER, ESC, LEFT, LEFT, ENTER],
+    ],
+    tolerance: LIVE_DATA,
+  },
   // Regenerating at 2/3 of CCL with traction control off, in light mode
   // look: the light palette; a green ring from the top tick back to 9 o'clock over Regen 67 %; TS green and TC grey;
   // Max 0 A, since regen isn't drawn
