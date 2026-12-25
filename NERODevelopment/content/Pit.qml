@@ -2,8 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slots 1 and 2 open: speed in a ring that fills with power or regen, and the direction, under the
-// status bar
+// The page slots 1 and 2 open: speed in a ring that fills with power or regen, the direction, and the
+// temperatures and LV against their limits, under the status bar
 Rectangle {
     id: pit
 
@@ -59,6 +59,33 @@ Rectangle {
                 color: pit.reverse ? Theme.dim : Theme.ink
                 font: Theme.valueRegular
             }
+        }
+
+        // Nero picks these scales and limits, since the car publishes none
+        TickBar {
+            label: "Motor"
+            value: HomeController.motorTemp
+            text: Math.round(value) + "°"
+            from: 0
+            to: 120
+            limit: 90
+        }
+        TickBar {
+            label: "Pack"
+            value: HomeController.packTemp
+            text: Math.round(value) + "°"
+            from: 0
+            to: 80
+            limit: 60
+        }
+        TickBar {
+            label: "LV"
+            value: HomeController.lowVoltage
+            text: value.toFixed(1) + " V"
+            from: 18
+            to: 28
+            limit: 21.5
+            warnsBelow: true
         }
     }
 }
