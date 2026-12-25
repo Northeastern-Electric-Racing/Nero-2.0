@@ -27,6 +27,8 @@ class HomeController : public ButtonController {
                  stateOfChargeChanged FINAL)
   Q_PROPERTY(float lowVoltage READ lowVoltage WRITE setLowVoltage NOTIFY
                  lowVoltageChanged FINAL)
+  // The motor's draw as a signed share of the BMS's limit on it, -1 to 1
+  Q_PROPERTY(float powerShare READ powerShare NOTIFY powerShareChanged FINAL)
 
 public:
   explicit HomeController(Model *model, QObject *parent = nullptr);
@@ -37,6 +39,7 @@ public:
   float motorTemp() const;
   int stateOfCharge() const;
   float lowVoltage() const;
+  float powerShare() const;
 
 signals:
   void speedChanged(int);
@@ -46,6 +49,7 @@ signals:
   void motorTempChanged(float);
   void stateOfChargeChanged(int);
   void lowVoltageChanged(float);
+  void powerShareChanged(float);
   void toggleFaultAlertsRequested();
 
 public slots:
@@ -60,6 +64,8 @@ public slots:
   void rightButtonPressed() override;
 
 private:
+  void setPowerShare(float);
+
   int m_speed;
   bool m_status;
   bool m_direction;
@@ -67,6 +73,7 @@ private:
   float m_motorTemp;
   int m_stateOfCharge;
   float m_lowVoltage;
+  float m_powerShare = 0;
 };
 
 #endif // HOMECONTROLLER_H
