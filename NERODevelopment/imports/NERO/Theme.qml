@@ -39,6 +39,13 @@ QtObject {
             pixelSize: 24,
             weight: Font.Light
         })
+    // A reference value's label, tracked out 4% as the mock's
+    readonly property font labelSpaced: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Normal,
+            letterSpacing: 0.96
+        })
     readonly property font body: ({
             family: fontFamily,
             pixelSize: 26,
@@ -48,6 +55,11 @@ QtObject {
             family: fontFamily,
             pixelSize: 26,
             weight: Font.Light
+        })
+    readonly property font bodyRegular: ({
+            family: fontFamily,
+            pixelSize: 26,
+            weight: Font.Normal
         })
     readonly property font title: ({
             family: fontFamily,
