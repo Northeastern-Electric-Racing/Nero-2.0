@@ -8,12 +8,12 @@ import Main
 Rectangle {
     id: pit
     anchors.fill: parent
-    property int stateOfChargePercentage: homeController.stateOfCharge
-    property real lvVoltage: homeController.lowVoltage
-    property int packTempValue: homeController.packTemp
-    property int motorTempValue: homeController.motorTemp
-    property int currentSpeed: homeController.speed
-    property bool forward: homeController.direction
+    property int stateOfChargePercentage: HomeController.stateOfCharge
+    property real lvVoltage: HomeController.lowVoltage
+    property int packTempValue: HomeController.packTemp
+    property int motorTempValue: HomeController.motorTemp
+    property int currentSpeed: HomeController.speed
+    property bool forward: HomeController.direction
 
     property int maxSpeed: 5
     property int horizontalMargin: parent.width / 40
@@ -30,7 +30,7 @@ Rectangle {
     Connections {
         target: Buttons
         function onPressed(button) {
-            homeController.press(button);
+            HomeController.press(button);
         }
     }
 

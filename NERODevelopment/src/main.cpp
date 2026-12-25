@@ -62,21 +62,23 @@ int main(int argc, char *argv[]) {
   // qmllint and qmlcachegen check its use, before loadFromModule reads one
   engine.setExternalSingletonInstance("Main", "Vcu", &vcu);
   engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
+  engine.setExternalSingletonInstance("Main", "HeaderController",
+                                      &headerController);
+  engine.setExternalSingletonInstance("Main", "HomeController",
+                                      &homeController);
+  engine.setExternalSingletonInstance("Main", "OffViewController",
+                                      &offViewController);
+  engine.setExternalSingletonInstance("Main", "SpeedController",
+                                      &speedController);
+  engine.setExternalSingletonInstance("Main", "EnduranceController",
+                                      &enduranceController);
 
-  engine.rootContext()->setContextProperty("homeController", &homeController);
-  engine.rootContext()->setContextProperty("headerController",
-                                           &headerController);
-  engine.rootContext()->setContextProperty("offViewController",
-                                           &offViewController);
   engine.rootContext()->setContextProperty("flappyBirdController",
                                            &flappyBirdController);
   engine.rootContext()->setContextProperty("snakeController", &snakeController);
   engine.rootContext()->setContextProperty("doomController", &doomController);
   engine.rootContext()->setContextProperty("game2048Controller",
                                            &game2048Controller);
-  engine.rootContext()->setContextProperty("enduranceController",
-                                           &enduranceController);
-  engine.rootContext()->setContextProperty("speedController", &speedController);
 
   QObject::connect(&homeController, &HomeController::toggleFaultAlertsRequested,
                    &headerController, &HeaderController::toggleFaultAlerts);

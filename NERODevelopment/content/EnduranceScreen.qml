@@ -9,17 +9,17 @@ import Main
 Item {
     id: endurance
     anchors.fill: parent
-    property int torqueLimit: enduranceController.currentMaxTorque
-    property int numRegen: enduranceController.currentRegenStrength
-    property int hvSOC: enduranceController.stateOfCharge
-    property int motorTemp: enduranceController.motorTemp
-    property int packTemp: enduranceController.packTemp
-    property int speed: enduranceController.speed
-    property int timerValue: enduranceController.currentTime
-    property int lastRunTime: enduranceController.lastTime
-    property int fastestRunTime: enduranceController.fastestTime
-    property int powerDrawPercent: enduranceController.powerDrawPercent
-    property int regenPercentage: enduranceController.currentRegenPercentage
+    property int torqueLimit: EnduranceController.currentMaxTorque
+    property int numRegen: EnduranceController.currentRegenStrength
+    property int hvSOC: EnduranceController.stateOfCharge
+    property int motorTemp: EnduranceController.motorTemp
+    property int packTemp: EnduranceController.packTemp
+    property int speed: EnduranceController.speed
+    property int timerValue: EnduranceController.currentTime
+    property int lastRunTime: EnduranceController.lastTime
+    property int fastestRunTime: EnduranceController.fastestTime
+    property int powerDrawPercent: EnduranceController.powerDrawPercent
+    property int regenPercentage: EnduranceController.currentRegenPercentage
     property int xMargin: width / 20
     property int yMargin: height / 20
     property int verticalSpacing: height / 40
@@ -36,7 +36,7 @@ Item {
     Connections {
         target: Buttons
         function onPressed(button) {
-            enduranceController.press(button);
+            EnduranceController.press(button);
         }
     }
 

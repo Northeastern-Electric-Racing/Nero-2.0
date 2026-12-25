@@ -9,16 +9,16 @@ Item {
     id: speedMode
     anchors.fill: parent
 
-    property bool tractionControlStatus: speedController.tractionControl
-    property int packTemp: speedController.packTemp
-    property int motorTemp: speedController.motorTemp
-    property int maxSpeed: speedController.maxSpeed
-    property int currentSpeed: speedController.currentSpeed
-    property int maxDraw: speedController.maxCurrent
-    property int dcl: speedController.currentDischarge
-    property double regen: speedController.regen
-    property int regenPercentage: speedController.regenPercentage
-    property int powerDrawPercent: speedController.powerDrawPercent
+    property bool tractionControlStatus: SpeedController.tractionControl
+    property int packTemp: SpeedController.packTemp
+    property int motorTemp: SpeedController.motorTemp
+    property int maxSpeed: SpeedController.maxSpeed
+    property int currentSpeed: SpeedController.currentSpeed
+    property int maxDraw: SpeedController.maxCurrent
+    property int dcl: SpeedController.currentDischarge
+    property double regen: SpeedController.regen
+    property int regenPercentage: SpeedController.regenPercentage
+    property int powerDrawPercent: SpeedController.powerDrawPercent
 
     property int xMargin: width / 20
     property int yMargin: height / 20
@@ -31,7 +31,7 @@ Item {
     Connections {
         target: Buttons
         function onPressed(button) {
-            speedController.press(button);
+            SpeedController.press(button);
         }
     }
 

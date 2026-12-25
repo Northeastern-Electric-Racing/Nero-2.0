@@ -4,9 +4,13 @@
 #include "../models/model.h"
 #include "buttoncontroller.h"
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 class SpeedController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(bool tractionControl READ tractionControl WRITE setTractionControl
                  NOTIFY tractionControlChanged)
   Q_PROPERTY(

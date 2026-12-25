@@ -1,15 +1,16 @@
 import QtQuick
 import QtQuick.Controls
 import NERO
+import Main
 
 Item {
     id: header
     width: 800
     height: 100
 
-    property var criticalFaults: headerController.criticalFaults
-    property var nonCriticalFaults: headerController.nonCriticalFaults
-    property bool faultAlertsEnabled: headerController.faultAlertsEnabled
+    property var criticalFaults: HeaderController.criticalFaults
+    property var nonCriticalFaults: HeaderController.nonCriticalFaults
+    property bool faultAlertsEnabled: HeaderController.faultAlertsEnabled
     property bool ownsDialog: false
     property string modeTitle: ""
     property real titleHorizontalCenterOffset: 0
