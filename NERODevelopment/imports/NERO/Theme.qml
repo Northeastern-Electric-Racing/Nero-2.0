@@ -20,6 +20,44 @@ QtObject {
     readonly property color warnInk: "#111111"
     readonly property color critInk: "#FFFFFF"
 
+    // The new look's text styles, the mock's four sizes in Inter, Light where the mock thins them
+    readonly property string fontFamily: "Inter"
+    readonly property font label: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Normal
+        })
+    readonly property font labelLight: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Light
+        })
+    readonly property font body: ({
+            family: fontFamily,
+            pixelSize: 26,
+            weight: Font.Medium
+        })
+    readonly property font bodyLight: ({
+            family: fontFamily,
+            pixelSize: 26,
+            weight: Font.Light
+        })
+    readonly property font title: ({
+            family: fontFamily,
+            pixelSize: 32,
+            weight: Font.Medium
+        })
+    readonly property font titleLight: ({
+            family: fontFamily,
+            pixelSize: 32,
+            weight: Font.Light
+        })
+    readonly property font value: ({
+            family: fontFamily,
+            pixelSize: 56,
+            weight: Font.Light
+        })
+
     // Core foregrounds
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
     readonly property color accentForeground: "#47A7FF"
