@@ -9,10 +9,8 @@
 #include <cstddef>
 #include <optional>
 
-#define CAR_STATE_ABSENT_LABEL "NO VCU"
-#define CAR_STATE_INVALID_LABEL "INVALID"
-#define CAR_STATE_UNKNOWN_REASON_LABEL "UNKNOWN REASON"
-#define STATE_REJECTION_KNOWN_BITS 0x7F
+#define CAR_STATE_ABSENT_LABEL "No VCU"
+#define CAR_STATE_INVALID_LABEL "Invalid"
 
 enum class FunctionalState : int {
   Ready = 0,
@@ -39,26 +37,14 @@ struct CarStateLabel {
   const char *label;
 };
 
+// Named as the home menu names the pages, so Efficiency reads Endurance
 inline constexpr std::array<CarStateLabel, 6> FUNCTIONAL_STATE_LABELS = {
-    {{static_cast<int>(FunctionalState::Ready), "READY"},
-     {static_cast<int>(FunctionalState::Pit), "PIT"},
-     {static_cast<int>(FunctionalState::Reverse), "REVERSE"},
-     {static_cast<int>(FunctionalState::Performance), "PERFORMANCE"},
-     {static_cast<int>(FunctionalState::Efficiency), "EFFICIENCY"},
-     {static_cast<int>(FunctionalState::Faulted), "FAULTED"}}};
-
-inline constexpr std::array<CarStateLabel, 7> STATE_REJECTION_LABELS = {
-    {{static_cast<int>(StateRejectionError::ReverseDisabled), "NO REV"},
-     {static_cast<int>(StateRejectionError::DriveFromFault), "CLR FAULT"},
-     {static_cast<int>(StateRejectionError::EnterDriveShutdownOpen), "SD OPEN"},
-     {static_cast<int>(StateRejectionError::EnterDriveBrakesNotEngaged),
-      "NO BRAKE"},
-     {static_cast<int>(StateRejectionError::EnterGamesShutdownClosed),
-      "SD CLOSED"},
-     {static_cast<int>(StateRejectionError::EnterGamesWhileMoving),
-      "CAR MOVING"},
-     {static_cast<int>(StateRejectionError::ChangeStateAccelPressed),
-      "REL ACCEL"}}};
+    {{static_cast<int>(FunctionalState::Ready), "Ready"},
+     {static_cast<int>(FunctionalState::Pit), "Pit"},
+     {static_cast<int>(FunctionalState::Reverse), "Reverse"},
+     {static_cast<int>(FunctionalState::Performance), "Performance"},
+     {static_cast<int>(FunctionalState::Efficiency), "Endurance"},
+     {static_cast<int>(FunctionalState::Faulted), "Faulted"}}};
 
 struct RejectionAction {
   StateRejectionError reason;
@@ -106,29 +92,6 @@ inline QString functionalStateText(std::optional<int> wire) {
     return QStringLiteral(CAR_STATE_ABSENT_LABEL);
   return carStateLookup(FUNCTIONAL_STATE_LABELS, wire)
       .value_or(QStringLiteral(CAR_STATE_INVALID_LABEL));
-}
-
-inline bool functionalStateIsKnown(std::optional<int> wire) {
-  return carStateLookup(FUNCTIONAL_STATE_LABELS, wire).has_value();
-}
-
-inline bool functionalStateIsFaulted(std::optional<int> wire) {
-  if (!wire.has_value() || !functionalStateIsKnown(wire))
-    return false;
-  return *wire == static_cast<int>(FunctionalState::Faulted);
-}
-
-inline QList<QString> stateRejectionTexts(std::optional<int> wire) {
-  QList<QString> reasons;
-  if (!wire.has_value() || *wire == 0)
-    return reasons;
-  for (const CarStateLabel &entry : STATE_REJECTION_LABELS) {
-    if (*wire & entry.value)
-      reasons.append(QString::fromUtf8(entry.label));
-  }
-  if (*wire & ~STATE_REJECTION_KNOWN_BITS)
-    reasons.append(QStringLiteral(CAR_STATE_UNKNOWN_REASON_LABEL));
-  return reasons;
 }
 
 // One line of what to do, like "Release the accelerator, then hold the brake

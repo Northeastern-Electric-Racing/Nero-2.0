@@ -99,29 +99,11 @@ Item {
             Buttons.press(button);
     }
 
-    HeaderView {
-        id: header
-    }
-
-    LabelText {
-        id: tsmsIndicator
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: parent.height * 0.1
-        text: Vcu.tsOn ? "TSMS - ON" : "TSMS - OFF"
-        color: Vcu.tsOn ? Theme.goodStatus : Theme.criticalStatus
-    }
-
-    VcuStateComponent {
-        id: vcuStateComponent
-        anchors {
-            top: parent.top
-            topMargin: parent.height * 0.01
-            left: parent.left
-            leftMargin: parent.width * 0.61
-            right: parent.right
-            rightMargin: parent.width * 0.05
-        }
+    StatusBar {
+        id: statusBar
+        width: parent.width
         visible: !navigation.showingPage
+        title: Vcu.functionalStateLabel
     }
 
     // The selected slot large in the middle, its neighbours at the sides, and where it is in the menu
@@ -241,9 +223,9 @@ Item {
     // A state change the VCU refused from its menu covers the menu with what was refused and what to do, until the VCU clears it
     Rectangle {
         id: refusal
-        y: header.height
+        y: statusBar.height
         width: parent.width
-        height: parent.height - header.height
+        height: parent.height - statusBar.height
         visible: Vcu.homeMenu && Vcu.stateRejectionActive
         color: Theme.background
 

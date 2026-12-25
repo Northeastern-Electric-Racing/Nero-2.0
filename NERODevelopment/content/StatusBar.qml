@@ -1,0 +1,177 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Shapes
+import Main
+import NERO
+
+// The bar across the top of the home menu: the VCU's state, active faults, TS and the state of charge
+Item {
+    id: bar
+
+    required property string title
+    readonly property int criticalCount: HeaderController.criticalFaults.length
+    readonly property int warningCount: HeaderController.nonCriticalFaults.length
+    readonly property bool chargeKnown: HeaderController.stateOfChargeKnown
+    readonly property int charge: HeaderController.stateOfCharge
+    // The mock's "Low" battery turns amber; 20% is where a run should end
+    readonly property bool chargeLow: chargeKnown && charge <= 20
+
+    // A fault count on a coloured chip, after the icon given as its child
+    component FaultChip: Rectangle {
+        id: chip
+
+        required property int count
+        required property color ink
+        default property alias icon: iconSlot.data
+
+        visible: count > 0
+        width: content.width + 24
+        height: content.height + 8
+        radius: Theme.chipRadius
+
+        Row {
+            id: content
+            anchors.centerIn: parent
+            spacing: 8
+
+            Item {
+                id: iconSlot
+                anchors.verticalCenter: parent.verticalCenter
+                width: childrenRect.width
+                height: childrenRect.height
+            }
+            Text {
+                text: chip.count
+                color: chip.ink
+                font: Theme.body
+            }
+        }
+    }
+
+    height: 48
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 24
+        anchors.rightMargin: 24
+        spacing: 24
+
+        Text {
+            text: bar.title
+            color: Theme.dim
+            font: Theme.label
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+
+        // Fault counts, critical as a red chip with a dot and non-critical as an amber one with a triangle
+        Row {
+            spacing: 10
+            visible: bar.criticalCount > 0 || bar.warningCount > 0
+
+            FaultChip {
+                count: bar.criticalCount
+                color: Theme.crit
+                ink: Theme.critInk
+
+                Rectangle {
+                    width: 14.4
+                    height: 14.4
+                    radius: width / 2
+                    color: Theme.critInk
+                }
+            }
+
+            FaultChip {
+                count: bar.warningCount
+                color: Theme.warn
+                ink: Theme.warnInk
+
+                // The mock's triangle, from its SVG path, inset as in its 18 px box
+                Item {
+                    width: 18
+                    height: 15.66
+
+                    Shape {
+                        x: 1.2
+                        width: 15.59
+                        height: 11.75
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            fillColor: Theme.warnInk
+                            strokeColor: "transparent"
+                            PathSvg {
+                                path: "M7.79423 0L15.5885 11.745H0L7.79423 0Z"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Lamp {
+            text: "TS"
+            tone: Vcu.tsOn ? Theme.ok : Theme.dim
+        }
+
+        // State of charge as a battery that fills with it, then the percent; – – before the BMS sends it
+        Row {
+            spacing: 10
+
+            Item {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 50
+                height: 26
+
+                Rectangle {
+                    width: 46
+                    height: 26
+                    radius: Theme.chipRadius
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.line
+                }
+                Rectangle {
+                    x: 46
+                    y: 8
+                    width: 4
+                    height: 10
+                    radius: 2
+                    color: Theme.line
+                }
+                Rectangle {
+                    x: 4
+                    y: 4
+                    visible: bar.chargeKnown
+                    width: 38 * Math.max(0, Math.min(bar.charge, 100)) / 100
+                    height: 18
+                    radius: Theme.chipRadius
+                    color: bar.chargeLow ? Theme.warn : Theme.ink
+                }
+            }
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Text {
+                    id: chargeValue
+                    text: bar.chargeKnown ? bar.charge : "– –"
+                    color: !bar.chargeKnown ? Theme.dim : bar.chargeLow ? Theme.warn : Theme.ink
+                    font: Theme.titleLight
+                }
+                Text {
+                    anchors.baseline: chargeValue.baseline
+                    text: "%"
+                    color: Theme.dim
+                    font: Theme.bodyLight
+                }
+            }
+        }
+    }
+}

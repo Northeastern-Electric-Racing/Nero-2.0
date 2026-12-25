@@ -27,10 +27,20 @@ const MENU = 0.01;
 const LIVE_DATA = 0.12;
 
 const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
-  // look: Performance large between Reverse and Endurance, 4 / 8
+  // look: Performance large between Reverse and Endurance, 4 / 8; Ready, a green TS and 57% along the top
   home: { steps: [select(PAGE.PERFORMANCE)] },
   // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
   "home-wrap": { steps: [[LEFT]] },
+  // look: a red chip with 1 and an amber one with 2 left of TS, under the fault dialog
+  "home-faults": {
+    steps: [
+      {
+        "BMS/Faults/Critical/Cell_Voltage_High": [1],
+        "BMS/Faults/Non-Critical/Low_Cell_Voltage": [1],
+        "VCU/Faults/Non-Critical/Brake_Light": [1],
+      },
+    ],
+  },
   // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
   // look: 23 mph in D, HV SOC 57%, LV 24V
@@ -72,7 +82,12 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   "games-left": { steps: [open(PAGE.GAMES), [LEFT]] },
   // Leaving a game and reopening GAMES shows the list, not the game
   "game-cleared": { steps: [open(PAGE.GAMES), [ENTER, ESC, ENTER]] },
+  // look: the light palette: Themes between Games and Exit in dark ink on white, 7 / 8, under a light status bar
   "themes-light": { steps: [open(PAGE.THEMES), [ENTER, ESC]] },
+  // look: the card in the light palette: a pale red-edged card on white, Can't enter Performance and its two steps
+  "vcu-rejected-light": {
+    steps: [open(PAGE.THEMES), [ENTER, ESC, LEFT, LEFT, LEFT], { "VCU/CarState/state_rejection_error": [24] }],
+  },
   // look: a nero_index firmware has but NERO doesn't keeps the menu up, reading No page 9
   "unknown-page": { steps: [{ "VCU/CarState/nero_index": [9], "VCU/CarState/home_mode": [0] }] },
   // After missed frames, the next frame opens the slot it names (OFF), not the one heard last (EXIT)
@@ -121,7 +136,7 @@ test("exit-at-startup", async ({ page, mock }) => {
   await expect.poll(() => closed(page)).toBe(true);
 });
 
-// The state label falls back to NO VCU once car state stops
+// The state label falls back to No VCU once car state stops
 test("vcu-lost", async ({ page, mock }) => {
   await mock.press(...select(PAGE.PERFORMANCE));
   await mock.freeze();

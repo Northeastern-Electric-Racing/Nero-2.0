@@ -20,12 +20,6 @@ class Vcu : public QObject {
   Q_PROPERTY(bool tsOn READ tsOn NOTIFY tsOnChanged)
   Q_PROPERTY(QString functionalStateLabel READ functionalStateLabel NOTIFY
                  functionalStateChanged)
-  Q_PROPERTY(bool functionalStateKnown READ functionalStateKnown NOTIFY
-                 functionalStateChanged)
-  Q_PROPERTY(bool functionalStateFaulted READ functionalStateFaulted NOTIFY
-                 functionalStateChanged)
-  Q_PROPERTY(QStringList stateRejectionReasons READ stateRejectionReasons NOTIFY
-                 stateRejectionChanged)
   Q_PROPERTY(bool stateRejectionActive READ stateRejectionActive NOTIFY
                  stateRejectionChanged)
   Q_PROPERTY(QString stateRejectionAdvice READ stateRejectionAdvice NOTIFY
@@ -41,15 +35,6 @@ public:
   bool tsOn() const { return m_tsOn; }
   QString functionalStateLabel() const {
     return functionalStateText(m_functionalState);
-  }
-  bool functionalStateKnown() const {
-    return functionalStateIsKnown(m_functionalState);
-  }
-  bool functionalStateFaulted() const {
-    return functionalStateIsFaulted(m_functionalState);
-  }
-  QStringList stateRejectionReasons() const {
-    return stateRejectionTexts(m_stateRejection);
   }
   bool stateRejectionActive() const {
     return stateRejectionIsActive(m_stateRejection);
