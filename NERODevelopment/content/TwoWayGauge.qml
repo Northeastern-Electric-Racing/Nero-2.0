@@ -9,8 +9,11 @@ Item {
 
     // -1 to 1
     property real share: 0
-    // What the share means, read out under the ring's centre; none by default
-    property string readout
+    // Whether to read the share out under the ring's centre, as Power or Regen and its percent
+    property bool showsReadout: false
+    // The share as the ring shows it, in the readout's whole percent, whose sign picks its word, so the number moves
+    // with the fill and current jittering around 0 reads Power 0 %
+    readonly property int percent: Math.round(share * 100)
 
     // The ring's 270° from bottom left over the top to bottom right, so its middle is the tick
     component Arc: ShapePath {
@@ -56,10 +59,11 @@ Item {
 
     // The readout in the ring's opening, where the mock sets it
     Text {
+        visible: gauge.showsReadout
         y: 222
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: gauge.readout
+        text: (gauge.percent < 0 ? "Regen " : "Power ") + Math.abs(gauge.percent) + " %"
         color: Theme.ink
         font: Theme.bodyRegular
     }
