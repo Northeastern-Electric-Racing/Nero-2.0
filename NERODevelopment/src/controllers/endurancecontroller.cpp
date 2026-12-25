@@ -111,6 +111,22 @@ void EnduranceController::setPowerShare(float share) {
   }
 }
 
+float EnduranceController::inverterTemp() const { return m_inverterTemp; }
+void EnduranceController::setInverterTemp(float temp) {
+  if (temp != m_inverterTemp) {
+    m_inverterTemp = temp;
+    emit inverterTempChanged(temp);
+  }
+}
+
+float EnduranceController::lowVoltage() const { return m_lowVoltage; }
+void EnduranceController::setLowVoltage(float voltage) {
+  if (voltage != m_lowVoltage) {
+    m_lowVoltage = voltage;
+    emit lowVoltageChanged(voltage);
+  }
+}
+
 void EnduranceController::currentDataDidChange() {
   std::optional<float> torque = m_model->getTorquePower();
   std::optional<float> regen = m_model->getRegenPower();
@@ -157,6 +173,15 @@ void EnduranceController::currentDataDidChange() {
   }
 
   setPowerShare(m_model->getPowerShare());
+
+  std::optional<float> inverterTemp = m_model->getInverterTemp();
+  if (inverterTemp) {
+    setInverterTemp(*inverterTemp);
+  }
+  std::optional<float> lowVoltage = m_model->getLowVoltage();
+  if (lowVoltage) {
+    setLowVoltage(*lowVoltage);
+  }
 }
 
 int EnduranceController::currentTime() const { return m_currentTime; }

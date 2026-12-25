@@ -44,6 +44,9 @@ class EnduranceController : public ButtonController {
                  setMaxRegenCapacity NOTIFY maxRegenCapacityChanged)
   // The motor's draw as a signed share of the BMS's limit on it, -1 to 1
   Q_PROPERTY(float powerShare READ powerShare NOTIFY powerShareChanged FINAL)
+  Q_PROPERTY(
+      float inverterTemp READ inverterTemp NOTIFY inverterTempChanged FINAL)
+  Q_PROPERTY(float lowVoltage READ lowVoltage NOTIFY lowVoltageChanged FINAL)
 
 public:
   explicit EnduranceController(Model *model, QObject *parent = nullptr);
@@ -61,6 +64,8 @@ public:
   float currentRegenPercentage() const;
   float maxRegenCapacity() const;
   float powerShare() const;
+  float inverterTemp() const;
+  float lowVoltage() const;
 
 signals:
   void currentMaxTorqueChanged(int);
@@ -77,6 +82,8 @@ signals:
   void currentRegenPercentageChanged(float);
   void maxRegenCapacityChanged(float);
   void powerShareChanged(float);
+  void inverterTempChanged(float);
+  void lowVoltageChanged(float);
   void toggleFaultAlertsRequested();
 
 public slots:
@@ -100,6 +107,8 @@ public slots:
 
 private:
   void setPowerShare(float);
+  void setInverterTemp(float);
+  void setLowVoltage(float);
 
   int m_currentMaxTorque = 0;     // torque percentage [0,100]
   int m_currentRegenStrength = 0; // regen strength [1,3]
@@ -114,6 +123,8 @@ private:
   int m_maxDCCurrentTarget = 0;
   float m_maxRegenCapacity = 0;
   float m_powerShare = 0;
+  float m_inverterTemp = 0;
+  float m_lowVoltage = 0;
   bool m_timerRunning = false;
   QElapsedTimer m_timer;
   QTimer *m_updateTimer;
