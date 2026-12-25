@@ -54,6 +54,7 @@ qt6_add_qml_module(content
         TorqueBar.qml
         LapTimer.qml
         Games.qml
+        FaultsPopup.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file
