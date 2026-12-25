@@ -23,6 +23,8 @@ QtObject {
     readonly property color ok: isDark ? "#22C55E" : "#16A34A"
     readonly property color warn: isDark ? "#FBBF24" : "#B45309"
     readonly property color crit: "#DC2626"
+    // A critical fault's text: the mock's lighter red on dark, and crit itself on white, where it reads at 4.8:1
+    readonly property color critText: isDark ? "#F87171" : "#DC2626"
     // Ink on an amber or red fill: dark on the bright amber, and white on the deep amber and the red
     readonly property color warnInk: isDark ? "#111111" : "#FFFFFF"
     readonly property color critInk: "#FFFFFF"
