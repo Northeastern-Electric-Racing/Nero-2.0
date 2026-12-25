@@ -2,8 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, and the temperatures
-// and torque limit, under the status bar with a TC lamp
+// The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, the temperatures and
+// torque limit, and the run's reference values along the bottom, under the status bar with a TC lamp
 Rectangle {
     id: performance
 
@@ -74,6 +74,34 @@ Rectangle {
             text: value + " %"
             from: 0
             to: 100
+        }
+    }
+
+    // The run's reference values, centred along the bottom edge
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 416
+        spacing: 36
+
+        ValueSlot {
+            label: "Top"
+            value: SpeedController.maxSpeed
+            unit: "mph"
+        }
+        ValueSlot {
+            label: "Max"
+            value: Math.round(SpeedController.maxCurrent)
+            unit: "A"
+        }
+        ValueSlot {
+            label: "Regen limit"
+            value: Math.round(SpeedController.regen)
+            unit: "A"
+        }
+        ValueSlot {
+            label: "DCL"
+            value: Math.round(SpeedController.currentDischarge)
+            unit: "A"
         }
     }
 }
