@@ -2,8 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, and the lap timer beside
-// it, under the status bar
+// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, and the lap timer and
+// torque limit beside it, under the status bar
 Rectangle {
     anchors.fill: parent
     color: Theme.background
@@ -43,5 +43,11 @@ Rectangle {
         current: EnduranceController.currentTime
         last: EnduranceController.lastTime
         best: EnduranceController.fastestTime
+    }
+    // Under the lap timer, where the mock places it
+    TorqueBar {
+        x: 506
+        y: 277
+        value: EnduranceController.torqueLimit
     }
 }
