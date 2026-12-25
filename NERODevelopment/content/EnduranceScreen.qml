@@ -9,7 +9,7 @@ import Main
 Item {
     id: endurance
     anchors.fill: parent
-    property int torqueLimit: EnduranceController.currentMaxTorque
+    property int torqueLimit: EnduranceController.torqueLimit
     property int numRegen: EnduranceController.currentRegenStrength
     property int hvSOC: EnduranceController.stateOfCharge
     property int motorTemp: EnduranceController.motorTemp

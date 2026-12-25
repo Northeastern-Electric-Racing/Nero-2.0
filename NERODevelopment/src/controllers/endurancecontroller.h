@@ -16,8 +16,8 @@ class EnduranceController : public ButtonController {
   QML_ELEMENT
   QML_SINGLETON
   QML_UNCREATABLE("Set by main.cpp")
-  Q_PROPERTY(int currentMaxTorque READ currentMaxTorque WRITE
-                 setCurrentMaxTorque NOTIFY currentMaxTorqueChanged FINAL)
+  // The VCU's torque limit as a whole percent
+  Q_PROPERTY(int torqueLimit READ torqueLimit NOTIFY torqueLimitChanged FINAL)
   Q_PROPERTY(
       int currentRegenStrength READ currentRegenStrength WRITE
           setCurrentRegenStrength NOTIFY currentRegenStrengthChanged FINAL)
@@ -50,7 +50,7 @@ class EnduranceController : public ButtonController {
 
 public:
   explicit EnduranceController(Model *model, QObject *parent = nullptr);
-  int currentMaxTorque() const;
+  int torqueLimit() const;
   int currentRegenStrength() const;
   int stateOfCharge() const;
   int motorTemp() const;
@@ -68,7 +68,7 @@ public:
   float lowVoltage() const;
 
 signals:
-  void currentMaxTorqueChanged(int);
+  void torqueLimitChanged(int);
   void currentRegenStrengthChanged(int);
   void stateOfChargeChanged(int);
   void motorTempChanged(int);
@@ -87,7 +87,6 @@ signals:
   void toggleFaultAlertsRequested();
 
 public slots:
-  void setCurrentMaxTorque(int);
   void setCurrentRegenStrength(int);
   void setStateOfCharge(int);
   void setMotorTemp(int);
@@ -106,11 +105,12 @@ public slots:
   void updateCurrentTime();
 
 private:
+  void setTorqueLimit(int);
   void setPowerShare(float);
   void setInverterTemp(float);
   void setLowVoltage(float);
 
-  int m_currentMaxTorque = 0;     // torque percentage [0,100]
+  int m_torqueLimit = 0;
   int m_currentRegenStrength = 0; // regen strength [1,3]
   int m_stateOfCharge = 0;        // charge percentage [0,100]
   int m_motorTemp = 0;            // Celsius
