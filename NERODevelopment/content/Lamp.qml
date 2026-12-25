@@ -16,6 +16,13 @@ Row {
         height: 18
         radius: width / 2
         color: lamp.tone
+
+        // Eases between on and off, so a lamp changing catches the eye without blinking
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.quickDuration
+            }
+        }
     }
 
     Text {
