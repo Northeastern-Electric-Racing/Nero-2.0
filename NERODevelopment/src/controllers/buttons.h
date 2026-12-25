@@ -11,7 +11,8 @@
 class Buttons : public QObject {
   Q_OBJECT
   QML_ELEMENT
-  QML_UNCREATABLE("Use the buttons context property")
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
 
 public:
   // Same order as button_t in Cerberus-2.0 Core/Inc/u_buttons.h. These are the

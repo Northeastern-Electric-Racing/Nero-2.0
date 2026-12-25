@@ -1,4 +1,5 @@
 import QtQuick
+import Main
 
 Rectangle {
     id: game2048
@@ -602,7 +603,7 @@ Rectangle {
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             game2048Controller.press(button);
         }

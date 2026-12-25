@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import NERO
+import Main
 
 Rectangle {
     id: pit
@@ -27,7 +28,7 @@ Rectangle {
     width: 800
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             homeController.press(button);
         }

@@ -188,7 +188,7 @@ Item {
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             flappyBirdController.press(button);
             if (button === Buttons.Enter)

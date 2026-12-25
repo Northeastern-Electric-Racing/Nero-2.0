@@ -58,13 +58,16 @@ int main(int argc, char *argv[]) {
   // engine can resolve "image://doom/..." when DoomView.qml is loaded.
   engine.addImageProvider("doom", doomController.createImageProvider());
 
+  // Give QML each controller as a typed singleton of the Main module, so
+  // qmllint and qmlcachegen check its use, before loadFromModule reads one
+  engine.setExternalSingletonInstance("Main", "Vcu", &vcu);
+  engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
+
   engine.rootContext()->setContextProperty("homeController", &homeController);
   engine.rootContext()->setContextProperty("headerController",
                                            &headerController);
   engine.rootContext()->setContextProperty("offViewController",
                                            &offViewController);
-  engine.rootContext()->setContextProperty("vcu", &vcu);
-  engine.rootContext()->setContextProperty("buttons", &buttons);
   engine.rootContext()->setContextProperty("flappyBirdController",
                                            &flappyBirdController);
   engine.rootContext()->setContextProperty("snakeController", &snakeController);

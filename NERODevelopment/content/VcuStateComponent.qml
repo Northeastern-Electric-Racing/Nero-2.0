@@ -1,5 +1,6 @@
 import QtQuick
 import NERO
+import Main
 
 Item {
     id: root
@@ -9,12 +10,12 @@ Item {
     readonly property color cautionColor: Theme.cautionStatus
     readonly property color faultColor: Theme.criticalStatus
 
-    readonly property string stateLabel: vcu.functionalStateLabel
-    readonly property bool stateKnown: vcu.functionalStateKnown
-    readonly property bool stateFaulted: vcu.functionalStateFaulted
-    readonly property bool rejected: vcu.stateRejectionActive
+    readonly property string stateLabel: Vcu.functionalStateLabel
+    readonly property bool stateKnown: Vcu.functionalStateKnown
+    readonly property bool stateFaulted: Vcu.functionalStateFaulted
+    readonly property bool rejected: Vcu.stateRejectionActive
     property string notice: ""
-    readonly property var rejectionReasons: notice ? vcu.stateRejectionReasons.concat(notice) : vcu.stateRejectionReasons
+    readonly property var rejectionReasons: notice ? Vcu.stateRejectionReasons.concat(notice) : Vcu.stateRejectionReasons
 
     readonly property int reasonFontSize: 14
     readonly property int reasonLineCount: 2

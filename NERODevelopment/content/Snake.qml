@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Main
 
 Rectangle {
     id: snakeGame
@@ -169,7 +170,7 @@ Rectangle {
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             snakeController.press(button);
         }

@@ -4,6 +4,7 @@ import QtQuick.Particles
 import QtQuick.Layouts
 
 import NERO
+import Main
 
 Item {
     id: endurance
@@ -33,7 +34,7 @@ Item {
     height: 480
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             enduranceController.press(button);
         }

@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import Main
 
 Item {
     id: doomView
@@ -46,7 +47,7 @@ Item {
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             doomController.press(button);
         }

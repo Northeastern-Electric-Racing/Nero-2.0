@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import NERO
+import Main
 
 Rectangle {
     id: offScreen
@@ -40,7 +41,7 @@ Rectangle {
     property int radialUnitFontSize: valueFontSize / 3
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             offViewController.press(button);
         }

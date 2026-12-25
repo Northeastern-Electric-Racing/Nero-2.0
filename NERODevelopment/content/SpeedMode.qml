@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import NERO
+import Main
 
 Item {
     id: speedMode
@@ -28,7 +29,7 @@ Item {
     property int radialUnitFontSize: valueFontSize / 4
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             speedController.press(button);
         }
