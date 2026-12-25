@@ -15,6 +15,10 @@ QtObject {
     readonly property color line: isDark ? "#3F3F46" : "#D4D4D8"
     // Dims the page under a popover
     readonly property color scrim: isDark ? "#B3000000" : "#66000000"
+    // The unfilled part of a gauge's ring or a tick bar
+    readonly property color track: isDark ? "#2A2A2E" : "#D4D4D8"
+    // A gauge's fill while regenerating, a bluer green than ok's
+    readonly property color regen: "#34D399"
     readonly property color ok: "#22C55E"
     readonly property color warn: "#FBBF24"
     readonly property color crit: "#DC2626"
