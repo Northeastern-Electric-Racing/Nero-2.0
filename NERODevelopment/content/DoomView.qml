@@ -7,7 +7,7 @@ Item {
     anchors.fill: parent
     visible: true
 
-    Component.onCompleted: doomController.startGame()
+    Component.onCompleted: DoomController.startGame()
 
     Rectangle {
         anchors.fill: parent
@@ -31,7 +31,7 @@ Item {
             return 400 * scale;
         }
 
-        source: doomController.running ? "image://doom/frame?" + doomController.frameCounter : ""
+        source: DoomController.running ? "image://doom/frame?" + DoomController.frameCounter : ""
 
         // nearest-neighbor scaling preserves DOOM's original pixel art look
         smooth: false
@@ -43,16 +43,16 @@ Item {
         // instead of calling DoomImageProvider::requestImage() for the latest frame.
         cache: false
 
-        visible: doomController.running
+        visible: DoomController.running
     }
 
     Connections {
         target: Buttons
         function onPressed(button) {
-            doomController.press(button);
+            DoomController.press(button);
         }
     }
 
     // Also while DOOM is still loading, when running is false
-    Component.onDestruction: doomController.stopGame()
+    Component.onDestruction: DoomController.stopGame()
 }

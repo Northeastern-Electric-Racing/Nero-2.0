@@ -18,7 +18,6 @@
 #include "models/raspberry_model.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 
 int main(int argc, char *argv[]) {
   set_qt_environment();
@@ -72,13 +71,14 @@ int main(int argc, char *argv[]) {
                                       &speedController);
   engine.setExternalSingletonInstance("Main", "EnduranceController",
                                       &enduranceController);
-
-  engine.rootContext()->setContextProperty("flappyBirdController",
-                                           &flappyBirdController);
-  engine.rootContext()->setContextProperty("snakeController", &snakeController);
-  engine.rootContext()->setContextProperty("doomController", &doomController);
-  engine.rootContext()->setContextProperty("game2048Controller",
-                                           &game2048Controller);
+  engine.setExternalSingletonInstance("Main", "FlappyBirdController",
+                                      &flappyBirdController);
+  engine.setExternalSingletonInstance("Main", "SnakeController",
+                                      &snakeController);
+  engine.setExternalSingletonInstance("Main", "Game2048Controller",
+                                      &game2048Controller);
+  engine.setExternalSingletonInstance("Main", "DoomController",
+                                      &doomController);
 
   QObject::connect(&homeController, &HomeController::toggleFaultAlertsRequested,
                    &headerController, &HeaderController::toggleFaultAlerts);

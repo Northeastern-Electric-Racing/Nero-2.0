@@ -27,7 +27,7 @@ Item {
     property double birdDrop: 1
     property double speed: 3
     property int frameRate: 25
-    property bool didJump: flappyBirdController.didJump
+    property bool didJump: FlappyBirdController.didJump
     property string birdFrame1: "/qt/qml/content/images/yellowbird-downflap.png"
     property string birdFrame2: "/qt/qml/content/images/yellowbird-midflap.png"
     property string birdFrame3: "/qt/qml/content/images/yellowbird-upflap.png"
@@ -86,7 +86,7 @@ Item {
         onTriggered: {
             if (flappyBird.gameOver) {
                 if (!flappyBird.didSaveScore) {
-                    flappyBirdController.saveScore(flappyBird.score);
+                    FlappyBirdController.saveScore(flappyBird.score);
                     flappyBird.didSaveScore = true;
                 }
                 return;
@@ -190,7 +190,7 @@ Item {
     Connections {
         target: Buttons
         function onPressed(button) {
-            flappyBirdController.press(button);
+            FlappyBirdController.press(button);
             if (button === Buttons.Enter)
                 birdFlapAnimation.running = true;
         }
@@ -262,7 +262,7 @@ Item {
 
     Text {
         id: bestScoreText
-        text: "Best: " + flappyBirdController.bestScore
+        text: "Best: " + FlappyBirdController.bestScore
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.top: scoreText.bottom

@@ -36,6 +36,7 @@
 #include <QQuickImageProvider>
 #include <QThread>
 #include <QTimer>
+#include <QtQml/qqmlregistration.h>
 #include <atomic>
 
 #include "buttons.h"
@@ -104,6 +105,9 @@ private:
  */
 class DoomController : public QObject {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
 
   Q_PROPERTY(bool running READ running NOTIFY runningChanged)
   Q_PROPERTY(int frameCounter READ frameCounter NOTIFY frameCounterChanged)

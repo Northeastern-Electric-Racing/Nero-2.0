@@ -4,9 +4,13 @@
 #include "buttoncontroller.h"
 #include <QObject>
 #include <QVariantList>
+#include <QtQml/qqmlregistration.h>
 
 class Game2048Controller : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(bool gameOver READ gameOver WRITE setGameOver NOTIFY
                  gameOverChanged FINAL)
   Q_PROPERTY(int score READ score WRITE setScore NOTIFY scoreChanged FINAL)

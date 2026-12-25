@@ -16,7 +16,7 @@ Rectangle {
     property int tileSize: 20
     property int gridWidth: Math.floor(width / tileSize)
     property int gridHeight: Math.floor(height / tileSize)
-    property bool didStart: snakeController.didStart
+    property bool didStart: SnakeController.didStart
     property var snakeBody: []
 
     QtObject {
@@ -25,11 +25,11 @@ Rectangle {
         property int y: Math.floor(gridHeight / 2)
     }
 
-    property int direction: snakeController.direction
-    property bool gameOver: snakeController.gameOver
+    property int direction: SnakeController.direction
+    property bool gameOver: SnakeController.gameOver
     property int score: 0
 
-    Component.onCompleted: snakeController.resetGame()
+    Component.onCompleted: SnakeController.resetGame()
 
     onDidStartChanged: {
         console.log(direction);
@@ -49,7 +49,7 @@ Rectangle {
                 y: centerY
             }
         ];
-        snakeController.setGameOver(false);
+        SnakeController.setGameOver(false);
         score = 0;
         food.x = Math.floor(gridWidth / 3 * 2);
         food.y = centerY;
@@ -91,7 +91,7 @@ Rectangle {
     function updateGame() {
         if (gameOver) {
             gameTimer.stop();
-            snakeController.saveScore(score);
+            SnakeController.saveScore(score);
             return;
         }
 
@@ -120,7 +120,7 @@ Rectangle {
         }
 
         if (checkCollision(head.x, head.y)) {
-            snakeController.setGameOver(true);
+            SnakeController.setGameOver(true);
             return;
         }
 
@@ -172,7 +172,7 @@ Rectangle {
     Connections {
         target: Buttons
         function onPressed(button) {
-            snakeController.press(button);
+            SnakeController.press(button);
         }
     }
 
