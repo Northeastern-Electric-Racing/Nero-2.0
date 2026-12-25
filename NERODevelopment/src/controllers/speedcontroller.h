@@ -41,6 +41,10 @@ class SpeedController : public ButtonController {
                  setMaxDCCurrentTarget NOTIFY maxDCCurrentTargetChanged)
   // The motor's draw as a signed share of the BMS's limit on it, -1 to 1
   Q_PROPERTY(float powerShare READ powerShare NOTIFY powerShareChanged FINAL)
+  Q_PROPERTY(
+      float inverterTemp READ inverterTemp NOTIFY inverterTempChanged FINAL)
+  // The VCU's torque limit as a whole percent
+  Q_PROPERTY(int torqueLimit READ torqueLimit NOTIFY torqueLimitChanged FINAL)
 
 public:
   explicit SpeedController(Model *model, QObject *parent = nullptr);
@@ -61,6 +65,8 @@ public:
   int powerDrawPercent() const;
   int maxDCCurrentTarget() const;
   float powerShare() const;
+  float inverterTemp() const;
+  int torqueLimit() const;
 
 signals:
   void tractionControlChanged(bool);
@@ -79,6 +85,8 @@ signals:
   void powerDrawPercentChanged(int);
   void maxDCCurrentTargetChanged(int);
   void powerShareChanged(float);
+  void inverterTempChanged(float);
+  void torqueLimitChanged(int);
   void toggleFaultAlertsRequested();
 
 public slots:
@@ -103,6 +111,8 @@ public slots:
 
 private:
   void setPowerShare(float);
+  void setInverterTemp(float);
+  void setTorqueLimit(int);
 
   bool m_tractionControl = false;
   float m_packTemp = 0;
@@ -119,6 +129,8 @@ private:
   int m_powerDrawPercent = 0;
   int m_maxDCCurrentTarget = 0;
   float m_powerShare = 0;
+  float m_inverterTemp = 0;
+  int m_torqueLimit = 0;
 };
 
 #endif // SPEEDCONTROLLER_H

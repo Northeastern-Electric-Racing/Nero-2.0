@@ -134,6 +134,22 @@ void SpeedController::setPowerShare(float share) {
   }
 }
 
+float SpeedController::inverterTemp() const { return m_inverterTemp; }
+void SpeedController::setInverterTemp(float temp) {
+  if (temp != m_inverterTemp) {
+    m_inverterTemp = temp;
+    emit inverterTempChanged(temp);
+  }
+}
+
+int SpeedController::torqueLimit() const { return m_torqueLimit; }
+void SpeedController::setTorqueLimit(int percent) {
+  if (percent != m_torqueLimit) {
+    m_torqueLimit = percent;
+    emit torqueLimitChanged(percent);
+  }
+}
+
 void SpeedController::rightButtonPressed() {
   emit toggleFaultAlertsRequested();
 }
@@ -181,6 +197,15 @@ void SpeedController::update() {
     setMaxRegenCapacity(*maxRegen);
   }
   setPowerShare(m_model->getPowerShare());
+
+  std::optional<float> inverterTemp = m_model->getInverterTemp();
+  if (inverterTemp) {
+    setInverterTemp(*inverterTemp);
+  }
+  std::optional<float> torqueLimit = m_model->getTorquePower();
+  if (torqueLimit) {
+    setTorqueLimit(*torqueLimit);
+  }
 
   std::optional<float> dcCurrent = m_model->getDCCurrent();
   std::optional<float> maxDCTarget = m_model->getMaxDCCurrentTarget();
