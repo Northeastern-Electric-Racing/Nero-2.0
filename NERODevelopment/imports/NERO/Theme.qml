@@ -17,13 +17,14 @@ QtObject {
     readonly property color scrim: isDark ? "#B3000000" : "#66000000"
     // The unfilled part of a gauge's ring or a tick bar
     readonly property color track: isDark ? "#2A2A2E" : "#D4D4D8"
-    // A gauge's fill while regenerating, a bluer green than ok's
-    readonly property color regen: "#34D399"
-    readonly property color ok: "#22C55E"
-    readonly property color warn: "#FBBF24"
+    // A gauge's fill while regenerating: a bluer green than ok's, deepened in light mode as ok is
+    readonly property color regen: isDark ? "#34D399" : "#059669"
+    // Green and amber deepen in light mode, where the mock's would fade into white
+    readonly property color ok: isDark ? "#22C55E" : "#16A34A"
+    readonly property color warn: isDark ? "#FBBF24" : "#B45309"
     readonly property color crit: "#DC2626"
-    // Ink on an amber or red fill, the same in both modes since the fills are
-    readonly property color warnInk: "#111111"
+    // Ink on an amber or red fill: dark on the bright amber, and white on the deep amber and the red
+    readonly property color warnInk: isDark ? "#111111" : "#FFFFFF"
     readonly property color critInk: "#FFFFFF"
 
     // The new look's text styles, the mock's sizes in Inter, Light where the mock thins them
