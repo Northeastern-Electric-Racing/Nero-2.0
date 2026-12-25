@@ -2,8 +2,8 @@ import QtQuick
 import Main
 import NERO
 
-// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, and the lap timer and
-// torque limit beside it, under the status bar
+// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, the lap timer and torque
+// limit beside it, and the temperatures and LV as lamps along the bottom, under the status bar
 Rectangle {
     anchors.fill: parent
     color: Theme.background
@@ -49,5 +49,29 @@ Rectangle {
         x: 506
         y: 277
         value: EnduranceController.torqueLimit
+    }
+
+    // Along the bottom edge as the mock spaces them, each amber past the limit its bar shows on Pit and Performance
+    Row {
+        x: 40
+        y: 415
+        spacing: 25
+
+        Lamp {
+            text: "Motor " + EnduranceController.motorTemp + "°"
+            tone: EnduranceController.motorTemp > Limits.motorTemp ? Theme.warn : Theme.ok
+        }
+        Lamp {
+            text: "Pack " + EnduranceController.packTemp + "°"
+            tone: EnduranceController.packTemp > Limits.packTemp ? Theme.warn : Theme.ok
+        }
+        Lamp {
+            text: "Controller " + EnduranceController.inverterTemp + "°"
+            tone: EnduranceController.inverterTemp > Limits.controllerTemp ? Theme.warn : Theme.ok
+        }
+        Lamp {
+            text: "LV " + EnduranceController.lowVoltage.toFixed(1) + " V"
+            tone: EnduranceController.lowVoltage < Limits.lowVoltage ? Theme.warn : Theme.ok
+        }
     }
 }
