@@ -2,7 +2,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 import { connectMock } from "../mock.mjs";
 
 // Top-level menu slots, and wheel button ids from readme "Button Layout"
-const PAGE = { OFF: 0, PIT_DRIVE: 1, PERFORMANCE: 3, ENDURANCE: 4, GAMES: 5, THEMES: 6, EXIT: 7 };
+const PAGE = { OFF: 0, PIT: 1, REVERSE: 2, PERFORMANCE: 3, ENDURANCE: 4, GAMES: 5, THEMES: 6, EXIT: 7 };
 const [ESC, LEFT, UP, DOWN, ENTER, RIGHT] = [0, 1, 3, 4, 5, 6];
 
 // A step presses wheel buttons through the page's stand-in VCU, or injects topics no VCU sends
@@ -43,8 +43,50 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   },
   // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
-  // look: 23 mph in D, HV SOC 57%, LV 24V
-  "pit-drive": { steps: [open(PAGE.PIT_DRIVE)], tolerance: LIVE_DATA },
+  // The Pit page's readings, as the mock's: the current is 2/3 of the discharge limit
+  // look: Pit top left; 3 mph in a ring filled white from its top tick to 3 o'clock; D lit and R grey;
+  // Motor 62° and Pack 41° with 8 of 16 ticks filled and the 13th amber, LV 24.6 V with 10 filled and the 6th amber
+  pit: {
+    steps: [
+      {
+        "VCU/CarState/speed": [3],
+        "DTI/Power/DC_Current": [100],
+        "BMS/Commands/Max_DC_Current_Target": [150],
+        "DTI/Temps/Motor_Temperature": [62],
+        "BMS/Status/Temp_Average": [41],
+      },
+      open(PAGE.PIT),
+    ],
+  },
+  // Regenerating at 2/3 of the regen limit
+  // look: Reverse top left; 2 mph in a ring filled green from its top tick back to 9 o'clock; R amber and D grey
+  "pit-reverse": {
+    steps: [
+      {
+        "VCU/CarState/speed": [2],
+        "DTI/Power/DC_Current": [-30],
+        "BMS/Commands/Max_DC_Brake_Current_Target": [-45],
+        "DTI/Temps/Motor_Temperature": [62],
+        "BMS/Status/Temp_Average": [41],
+      },
+      open(PAGE.REVERSE),
+    ],
+  },
+  // A hot motor and a low LV battery, past their limits
+  // look: the light palette; 23 mph in an empty ring; Motor 95° in amber over 12 filled amber ticks, the 13th amber too;
+  // Pack 41° as on pit; LV 21.4 V in amber over 5 filled amber ticks, the 6th amber too
+  "pit-light": {
+    steps: [
+      {
+        "DTI/Temps/Motor_Temperature": [95],
+        "BMS/Status/Temp_Average": [41],
+        "VCU/LV/voltage": [21.4],
+        "DTI/Power/DC_Current": [0],
+      },
+      open(PAGE.THEMES),
+      [ENTER, ESC, LEFT, LEFT, LEFT, LEFT, LEFT, ENTER],
+    ],
+  },
   // look: TSMS and traction control ON, 23 mph, regen 35A
   performance: { steps: [open(PAGE.PERFORMANCE)], tolerance: LIVE_DATA },
   // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
