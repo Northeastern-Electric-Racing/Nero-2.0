@@ -177,10 +177,28 @@ Item {
                 id: rows
                 width: parent.width
                 y: -popup.rowPitch * Math.max(0, Math.min(popup.chosen - 2, popup.faults.length - popup.rowsShown))
+                // The list scrolls as the outline slides, so the two arrive together; hidden, both jump, so reopening
+                // doesn't slide from where it closed
+                Behavior on y {
+                    enabled: popup.visible
 
-                // The chosen row's surface and ink outline, under the rows' text
+                    YAnimator {
+                        duration: Theme.enterDuration
+                        easing.type: Theme.enterEasing
+                    }
+                }
+
+                // The chosen row's surface and ink outline, under the rows' text, sliding from row to row
                 Rectangle {
                     y: popup.chosen * popup.rowPitch
+                    Behavior on y {
+                        enabled: popup.visible
+
+                        YAnimator {
+                            duration: Theme.enterDuration
+                            easing.type: Theme.enterEasing
+                        }
+                    }
                     width: parent.width
                     height: 51
                     radius: Theme.chipRadius
