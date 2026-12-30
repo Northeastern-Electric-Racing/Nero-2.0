@@ -2,7 +2,7 @@
 #define VCU_H
 
 #include "../constants/vcu_state_labels.h"
-#include "../models/model.h"
+#include "../models/telemetry.h"
 #include <QObject>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
@@ -27,7 +27,7 @@ class Vcu : public QObject {
                  stateRejectionChanged)
 
 public:
-  explicit Vcu(Model *model, QObject *parent = nullptr);
+  explicit Vcu(Telemetry *telemetry, QObject *parent = nullptr);
 
   int navIndex() const { return m_navIndex.value_or(0); }
   // The VCU sends home_mode before nero_index, so on the first car state a

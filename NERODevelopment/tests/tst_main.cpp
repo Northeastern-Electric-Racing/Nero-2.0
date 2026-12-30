@@ -1,5 +1,6 @@
 #include "../src/controllers/homecontroller.h"
 #include "../src/controllers/offviewcontroller.h"
+#include "../src/controllers/vcu.h"
 #include "../src/models/raspberry_model.h"
 #include "../src/models/telemetry.h"
 #include "../src/utils/data_type_names.h"
@@ -53,6 +54,19 @@ private slots:
     QCOMPARE(sent.count(), 1);
     QCOMPARE(sent.first().at(0).toString(), QString(BUTTONID));
     QCOMPARE(sent.first().at(1).toFloat(), 5.0f);
+  }
+
+  // The mirror follows the VCU's own topics with no model between them
+  void vcuMirrorsWhatTheVcuSends() {
+    Telemetry telemetry;
+    Vcu vcu(&telemetry);
+    QVERIFY(vcu.homeMenu());
+    telemetry.deliver(HOMEBUTTON, 0);
+    telemetry.deliver(MODEINDEX, 3);
+    telemetry.deliver(TSMS, 1);
+    QVERIFY(!vcu.homeMenu());
+    QCOMPARE(vcu.navIndex(), 3);
+    QVERIFY(vcu.tsOn());
   }
 
   // A reading reaches its page rounded, and announces the change once
