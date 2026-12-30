@@ -189,6 +189,16 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
 include(${CMAKE_CURRENT_SOURCE_DIR}/insight)
 
+# tst_main feeds the Main library's objects with no app, broker or window; it builds wherever
+# Qt Test is installed, which a car image may leave out
+find_package(Qt6 QUIET OPTIONAL_COMPONENTS Test)
+if(TARGET Qt6::Test AND NOT EMSCRIPTEN)
+    enable_testing()
+    qt_add_executable(tst_main tests/tst_main.cpp)
+    target_link_libraries(tst_main PRIVATE Main Qt6::Test)
+    add_test(NAME tst_main COMMAND tst_main)
+endif()
+
 # Installation
 include(GNUInstallDirs)
 install(TARGETS NEROApp
