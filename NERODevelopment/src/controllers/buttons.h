@@ -1,7 +1,7 @@
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
-#include "../models/model.h"
+#include "../models/telemetry.h"
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
@@ -33,7 +33,7 @@ public:
   };
   Q_ENUM(Button)
 
-  explicit Buttons(Model *model, QObject *parent = nullptr);
+  explicit Buttons(Telemetry *telemetry, QObject *parent = nullptr);
 
   Q_INVOKABLE void press(Buttons::Button button);
 
@@ -41,7 +41,7 @@ signals:
   void pressed(Buttons::Button button);
 
 private:
-  Model *m_model;
+  Telemetry *m_telemetry;
 };
 
 #endif // BUTTONS_H

@@ -37,7 +37,7 @@ int main(int argc, char *argv[]) {
   HeaderController headerController(model);
   OffViewController offViewController(model);
   Vcu vcu(&telemetry);
-  Buttons buttons(model);
+  Buttons buttons(&telemetry);
   FlappyBirdController flappyBirdController(model);
   SnakeController snakeController(model);
   DoomController doomController;

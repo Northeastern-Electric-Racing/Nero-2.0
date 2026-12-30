@@ -1,3 +1,4 @@
+#include "../src/controllers/buttons.h"
 #include "../src/controllers/homecontroller.h"
 #include "../src/controllers/offviewcontroller.h"
 #include "../src/controllers/vcu.h"
@@ -67,6 +68,20 @@ private slots:
     QVERIFY(!vcu.homeMenu());
     QCOMPARE(vcu.navIndex(), 3);
     QVERIFY(vcu.tsOn());
+  }
+
+  // A press from the wheel is announced, and one from the keyboard goes out
+  void buttonsHearAndSendPresses() {
+    Telemetry telemetry;
+    Buttons buttons(&telemetry);
+    QSignalSpy pressed(&buttons, &Buttons::pressed);
+    QSignalSpy sent(&telemetry, &Telemetry::sent);
+    telemetry.deliver(BUTTONID, Buttons::Enter);
+    telemetry.deliver(BUTTONID, 99);
+    QCOMPARE(pressed.count(), 1);
+    buttons.press(Buttons::Right);
+    QCOMPARE(sent.count(), 1);
+    QCOMPARE(sent.first().at(1).toFloat(), float(Buttons::Right));
   }
 
   // A reading reaches its page rounded, and announces the change once
