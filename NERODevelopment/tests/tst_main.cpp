@@ -1,4 +1,5 @@
 #include "../src/controllers/homecontroller.h"
+#include "../src/controllers/offviewcontroller.h"
 #include "../src/models/raspberry_model.h"
 #include "../src/utils/data_type_names.h"
 #include <QSignalSpy>
@@ -37,6 +38,25 @@ private slots:
     QCOMPARE(home.lowVoltage(), 0.0f);
     receive(model, LVVOLTAGE, {12.5f});
     QCOMPARE(home.lowVoltage(), 12.5f);
+  }
+
+  // The Off page's selection stops on its last shutdown step
+  void offPageSelectionStopsAtLastStep() {
+    RaspberryModel model;
+    OffViewController offPage(&model);
+    receive(model, MPH, {0});
+    const int lastStep = offPage.attributeStatus().count() - 1;
+    QCOMPARE(lastStep, 10);
+    for (int press = 0; press < 20; ++press)
+      offPage.downButtonPressed();
+    QCOMPARE(offPage.selectedFlowIndex(), lastStep);
+    // A right press moves half the steps on, and not past the last one
+    OffViewController fromSecondStep(&model);
+    receive(model, MPH, {0});
+    fromSecondStep.downButtonPressed();
+    for (int press = 0; press < 3; ++press)
+      fromSecondStep.rightButtonPressed();
+    QCOMPARE(fromSecondStep.selectedFlowIndex(), 6);
   }
 
   // A message with no values leaves its reading missing and announces no value
