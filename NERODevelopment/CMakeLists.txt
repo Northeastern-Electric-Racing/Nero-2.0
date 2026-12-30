@@ -185,6 +185,9 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/doom/DOOM1.WAD)
     message(STATUS "DOOM: WAD file copied to build directory")
 endif()
 
+# One import root for every QML module, so qmlcachegen resolves a page's import of another module
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+
 # include the qml config
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
