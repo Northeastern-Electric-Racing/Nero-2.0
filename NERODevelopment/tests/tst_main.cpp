@@ -1,4 +1,5 @@
 #include "../src/controllers/buttons.h"
+#include "../src/controllers/headercontroller.h"
 #include "../src/controllers/homecontroller.h"
 #include "../src/controllers/offviewcontroller.h"
 #include "../src/controllers/vcu.h"
@@ -82,6 +83,23 @@ private slots:
     buttons.press(Buttons::Right);
     QCOMPARE(sent.count(), 1);
     QCOMPARE(sent.first().at(1).toFloat(), float(Buttons::Right));
+  }
+
+  // A fault lists under its family's severity, clears at 0, and the BMS's
+  // summary topic is not a fault
+  void faultsListByFamily() {
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
+    HeaderController header(&model, &telemetry);
+    QSignalSpy raised(&header, &HeaderController::criticalFaultRaised);
+    telemetry.deliver("BMS/Faults/Critical/Pack_too_hot", 1);
+    telemetry.deliver("VCU/Faults/Non-Critical/BSPD_PREFAULT", 1);
+    telemetry.deliver("BMS/Faults/Critically_Faulted", 1);
+    QCOMPARE(raised.count(), 1);
+    QCOMPARE(header.criticalCount(), 1);
+    QCOMPARE(header.warningCount(), 1);
+    telemetry.deliver("BMS/Faults/Critical/Pack_too_hot", 0);
+    QCOMPARE(header.criticalCount(), 0);
   }
 
   // A reading reaches its page rounded, and announces the change once

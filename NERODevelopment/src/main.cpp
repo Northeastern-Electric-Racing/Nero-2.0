@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
   Model *model = &raspberryModel;
 
   HomeController homeController(model);
-  HeaderController headerController(model);
+  HeaderController headerController(model, &telemetry);
   OffViewController offViewController(model);
   Vcu vcu(&telemetry);
   Buttons buttons(&telemetry);

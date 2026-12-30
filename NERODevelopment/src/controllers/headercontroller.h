@@ -45,7 +45,8 @@ class HeaderController : public QObject {
                  stateOfChargeChanged FINAL)
 
 public:
-  explicit HeaderController(Model *model, QObject *parent = nullptr);
+  explicit HeaderController(Model *model, Telemetry *telemetry,
+                            QObject *parent = nullptr);
   // The active faults, critical first, then newest first
   QList<Fault> faults() const { return m_faults; }
   int criticalCount() const;
@@ -66,7 +67,7 @@ public slots:
   void currentDataDidChange();
 
 private:
-  void onTopic(const QString &topic, float value);
+  void onFault(const QString &topic, bool active, bool critical);
 
   Model *m_model;
   QList<Fault> m_faults;

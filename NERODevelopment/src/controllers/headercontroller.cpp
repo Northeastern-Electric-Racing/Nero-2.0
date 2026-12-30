@@ -1,15 +1,25 @@
 #include "headercontroller.h"
 #include "../utils/data_type_names.h"
 #include <QDateTime>
-#include <QRegularExpression>
 #include <algorithm>
 
-HeaderController::HeaderController(Model *model, QObject *parent)
+HeaderController::HeaderController(Model *model, Telemetry *telemetry,
+                                   QObject *parent)
     : QObject{parent} {
   this->m_model = model;
   connect(m_model, &Model::onCurrentDataChange, this,
           &HeaderController::currentDataDidChange);
-  connect(m_model, &Model::topicReceived, this, &HeaderController::onTopic);
+  // The fault families of the BMS and the VCU; the BMS's
+  // BMS/Faults/Critically_Faulted, a summary rather than a fault, is in none
+  for (const QString &board : {"BMS", "VCU"}) {
+    for (const bool critical : {true, false}) {
+      telemetry->on(
+          board + (critical ? "/Faults/Critical/#" : "/Faults/Non-Critical/#"),
+          [this, critical](const QString &topic, float value) {
+            onFault(topic, value == 1, critical);
+          });
+    }
+  }
 }
 
 int HeaderController::criticalCount() const {
@@ -20,15 +30,11 @@ int HeaderController::criticalCount() const {
 
 // Updates the active faults as each fault topic arrives, rather than
 // rescanning every topic on every message
-void HeaderController::onTopic(const QString &topic, float value) {
-  static const QRegularExpression faultTopic(FAULTTOPICPATTERN);
-  const QRegularExpressionMatch match = faultTopic.match(topic);
-  if (!match.hasMatch())
-    return;
+void HeaderController::onFault(const QString &topic, bool active,
+                               bool critical) {
   const QList<Fault>::const_iterator known = std::find_if(
       m_faults.cbegin(), m_faults.cend(),
       [&topic](const Fault &fault) { return fault.topic == topic; });
-  const bool active = value == 1;
   if (active == (known != m_faults.cend()))
     return;
   if (!active) {
@@ -37,7 +43,6 @@ void HeaderController::onTopic(const QString &topic, float value) {
     return;
   }
   // Newest first within its severity, critical ahead of warnings
-  const bool critical = match.capturedView(2) == u"Critical";
   m_faults.insert(critical ? 0 : criticalCount(),
                   {topic, critical,
                    static_cast<double>(QDateTime::currentMSecsSinceEpoch())});
