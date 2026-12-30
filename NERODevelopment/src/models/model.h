@@ -46,7 +46,6 @@ public:
 
 signals:
   void onCurrentDataChange();
-  void topicReceived(const QString &topic, float value);
 
 private slots:
   void updateStoredValues();

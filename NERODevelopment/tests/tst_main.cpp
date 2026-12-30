@@ -29,6 +29,7 @@ private slots:
     telemetry.deliver(MPH, 7);
     telemetry.deliver("BMS/Faults/Critical/Pack_Too_High", 1);
     telemetry.deliver(LVVOLTAGE, 12);
+    telemetry.deliver("BMS/Faults/Critical/a/b", 1);
     QCOMPARE(heard, QStringList({"VCU/CarState/speed=7",
                                  "BMS/Faults/Critical/Pack_Too_High=1"}));
     QCOMPARE(telemetry.keys().size(), 2);
@@ -100,6 +101,32 @@ private slots:
     QCOMPARE(header.warningCount(), 1);
     telemetry.deliver("BMS/Faults/Critical/Pack_too_hot", 0);
     QCOMPARE(header.criticalCount(), 0);
+  }
+
+  // One topic reaches both objects that registered it
+  void oneTopicReachesTwoObjects() {
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
+    HomeController home(&model);
+    Vcu vcu(&telemetry);
+    telemetry.deliver(TSMS, 1);
+    QVERIFY(vcu.tsOn());
+    QVERIFY(home.status());
+  }
+
+  // MQTT subscribes to what the objects registered, and to nothing else
+  void keysAreWhatTheObjectsRegistered() {
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
+    Vcu vcu(&telemetry);
+    Buttons buttons(&telemetry);
+    HeaderController header(&model, &telemetry);
+    const QStringList keys = telemetry.keys();
+    QCOMPARE(keys.size(), 35);
+    for (const QString &key :
+         {MPH, LVVOLTAGE, HVCNCTR, MODEINDEX, FUNCTIONALSTATE, BUTTONID})
+      QVERIFY2(keys.contains(key), qPrintable(key));
+    QVERIFY(keys.contains("VCU/Faults/Non-Critical/#"));
   }
 
   // A reading reaches its page rounded, and announces the change once

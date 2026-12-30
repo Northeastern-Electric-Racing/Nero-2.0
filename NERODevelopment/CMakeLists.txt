@@ -157,7 +157,7 @@ target_link_libraries(Main PUBLIC
     Qt6::Protobuf
 )
 
-# The dev-only WASM build has no broker; Playwright feeds the model through utils/wasm_bridge.cpp
+# The dev-only WASM build has no broker; Playwright feeds Telemetry through utils/wasm_bridge.cpp
 if(EMSCRIPTEN)
     configure_file(../playwright/index.html index.html COPYONLY)
 else()

@@ -1,75 +1,38 @@
 #include "raspberry_model.h"
 #include "../utils/data_type_names.h"
-#include <QSet>
 #include <cmath>
 
-// Keeps the latest value of every topic a page or the VCU's mirror reads
+// Keeps the latest value of each topic a getter or the Off page reads
 RaspberryModel::RaspberryModel(Telemetry *telemetry) : Model{telemetry} {
-  for (const QString &topic : QSet<QString>{
-           MPH,
-           STATUS,
-           PACKTEMP,
-           MOTORTEMP,
-           STATEOFCHARGE,
-           CURRENT,
-           MAXCELLTEMP,
-           MAXCELLTEMPCHIP,
-           MAXCELLTEMPCELL,
-           MAXCELLVOLTAGE,
-           MAXCELLVOLTAGECHIP,
-           MAXCELLVOLTAGECELL,
-           MINCELLTEMP,
-           MINCELLTEMPCHIP,
-           MINCELLTEMPCELL,
-           MINCELLVOLTAGE,
-           MINCELLVOLTAGECHIP,
-           MINCELLVOLTAGECELL,
-           AVECELLTEMP,
-           AVECELLVOLTAGE,
-           TRACTIONCONTROL,
-           INVERTERTEMP,
-           BMSSTATE,
-           BMSFAULT,
-           "VCU/Faults/Critical/#",
-           "VCU/Faults/Non-Critical/#",
-           DCL,
-           CCL,
-           REGENPOWER,
-           TORQUEPOWER,
-           GFORCE,
-           SEGMENTTEMP1,
-           SEGMENTTEMP2,
-           SEGMENTTEMP3,
-           SEGMENTTEMP4,
-           MOTORPOWER,
-           FANPOWER,
-           EFUSE_SHUTDOWN_ENABLED,
-           EFUSE_SHUTDOWN_FAULTED,
-           BMS,
-           BSPD,
-           EFUSE_MC_ENABLED,
-           EFUSE_MC_FAULTED,
-           BOTS,
-           INERTIA,
-           CPBRB,
-           TSMS,
-           IMD,
-           HVDINTRLK,
-           HVCNCTR,
-           CRITICALFAULTS,
-           NONCRITICALFAULTS,
-           LVVOLTAGE,
-           BUTTONID,
-           HOMEBUTTON,
-           MODEINDEX,
-           FUNCTIONALSTATE,
-           STATEREJECTIONERROR,
-           DIRECTION,
-       }) {
+  for (const QString &topic : {MPH,
+                               STATUS, // also the Off page's TSMS step
+                               DIRECTION,
+                               PACKTEMP,
+                               MOTORTEMP,
+                               INVERTERTEMP,
+                               STATEOFCHARGE,
+                               CURRENT,
+                               DCL,
+                               CCL,
+                               LVVOLTAGE,
+                               TRACTIONCONTROL,
+                               TORQUEPOWER,
+                               REGENPOWER,
+                               EFUSE_SHUTDOWN_ENABLED,
+                               EFUSE_SHUTDOWN_FAULTED,
+                               EFUSE_MC_ENABLED,
+                               EFUSE_MC_FAULTED,
+                               BMS,
+                               IMD,
+                               BSPD,
+                               BOTS,
+                               INERTIA,
+                               CPBRB,
+                               HVDINTRLK,
+                               HVCNCTR}) {
     telemetry->on(topic, [this](const QString &topic, float value) {
       this->currentData[topic] = DataInfo(topic, "", {value});
       emit this->onCurrentDataChange();
-      emit this->topicReceived(topic, value);
     });
   }
 }
