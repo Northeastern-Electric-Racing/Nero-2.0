@@ -36,6 +36,6 @@ services:
       - MQTT_URL=mqtt://siren-dev:1883
     volumes:
       - ./dev-config/dev-vcu.mjs:/app/dev-vcu.mjs:ro
-      - ./dev-config/gap-fill.mjs:/app/gap-fill.mjs:ro
+      - ./dev-config/stand-in.mjs:/app/stand-in.mjs:ro
     working_dir: /app
     command: sh -c "npm install --silent --no-save mqtt@5 && node dev-vcu.mjs"

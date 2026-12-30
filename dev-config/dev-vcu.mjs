@@ -1,5 +1,5 @@
 import mqtt from "mqtt";
-import { GAP_FILL } from "./gap-fill.mjs";
+import { VALUES } from "./stand-in.mjs";
 
 // Stand-in VCU navigation (Cerberus-2.0 u_statemachine.c, without gating), run by the dev-vcu
 // service in compose.nero-dev.yml. The native app uses plain topics; each Playwright page gets
@@ -17,7 +17,7 @@ const broker = await mqtt.connectAsync(process.env.MQTT_URL ?? "mqtt://localhost
 
 // The native app's values the mock lacks, retained rather than repeated: an app started later still
 // gets them, and a value published over one holds
-for (const [topic, [value]] of Object.entries(GAP_FILL)) {
+for (const [topic, [value]] of Object.entries(VALUES)) {
   await broker.publishAsync(topic, serverData(value), { retain: true });
 }
 
