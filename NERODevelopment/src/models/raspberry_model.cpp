@@ -4,33 +4,12 @@
 #ifndef __EMSCRIPTEN__
 #include "mqtt_client.h"
 #endif
-#include <bitset>
 #include <cmath>
 #include <cstdlib>
-
-#ifndef _WIN32
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/un.h>
-#include <unistd.h>
-#endif
 
 RaspberryModel::RaspberryModel() {}
 
 RaspberryModel::~RaspberryModel() {}
-
-QList<QString> RaspberryModel::getVcuFault() {
-  QRegularExpression regex("^VCU/Faults/.*$");
-
-  QList<QString> faults;
-  for (auto it = this->currentData.begin(); it != this->currentData.end();
-       ++it) {
-    if (regex.match(it.key()).hasMatch() && it.value().values[0] == 1) {
-      faults.append(it.key());
-    }
-  }
-  return faults;
-}
 
 // The WASM build's connectToMQTT and sendMessage are in utils/wasm_bridge.cpp
 #ifndef __EMSCRIPTEN__
@@ -191,131 +170,13 @@ std::optional<float> RaspberryModel::getMaxDCCurrentTarget() {
   return this->getById(DCL);
 }
 
-std::optional<float> RaspberryModel::getMaxCellVoltage() {
-  std::optional<float> voltage = this->getById(MAXCELLVOLTAGE);
-  return voltage ? std::optional<float>(std::round(*voltage * 1000))
-                 : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getMaxCellVoltageChipNumber() {
-  return this->getById(MAXCELLVOLTAGECHIP);
-}
-
-std::optional<float> RaspberryModel::getMaxCellVoltageCellNumber() {
-  return this->getById(MAXCELLVOLTAGECELL);
-}
-
-std::optional<float> RaspberryModel::getMaxCellTemp() {
-  std::optional<float> temp = this->getById(MAXCELLTEMP);
-  return temp ? std::optional<float>(std::round(*temp)) : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getMaxCellTempChipNumber() {
-  return this->getById(MAXCELLTEMPCHIP);
-}
-
-std::optional<float> RaspberryModel::getMaxCellTempCellNumber() {
-  return this->getById(MAXCELLTEMPCELL);
-}
-
-std::optional<float> RaspberryModel::getMinCellVoltage() {
-  std::optional<float> voltage = this->getById(MINCELLVOLTAGE);
-  return voltage ? std::optional<float>(std::round(*voltage * 1000))
-                 : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getMinCellVoltageChipNumber() {
-  return this->getById(MINCELLVOLTAGECHIP);
-}
-
-std::optional<float> RaspberryModel::getMinCellVoltageCellNumber() {
-  return this->getById(MINCELLVOLTAGECELL);
-}
-
-std::optional<float> RaspberryModel::getMinCellTemp() {
-  std::optional<float> temp = this->getById(MINCELLTEMP);
-  return temp ? std::optional<float>(std::round(*temp)) : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getMinCellTempChipNumber() {
-  return this->getById(MINCELLTEMPCHIP);
-}
-
-std::optional<float> RaspberryModel::getMinCellTempCellNumber() {
-  return this->getById(MINCELLTEMPCELL);
-}
-
-std::optional<float> RaspberryModel::getAveCellTemp() {
-  std::optional<float> temp = this->getById(AVECELLTEMP);
-  return temp ? std::optional<float>(std::round(*temp)) : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getAveCellVoltage() {
-  std::optional<float> voltage = this->getById(AVECELLVOLTAGE);
-  return voltage ? std::optional<float>(std::round(*voltage * 1000))
-                 : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getCellDelta() {
-  std::optional<float> max = getMaxCellVoltage();
-  std::optional<float> min = getMinCellVoltage();
-  return max && min ? std::optional<float>(std::round(*max - *min))
-                    : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getBmsState() {
-  return this->getById(BMSSTATE);
-}
-
-std::optional<float> RaspberryModel::getPackCurrent() {
-  return this->getById(CURRENT);
-}
-
 std::optional<float> RaspberryModel::getDcl() { return this->getById(DCL); }
-
-std::optional<float> RaspberryModel::getCcl() { return this->getById(CCL); }
 
 // The DTI inverter's own temperature, in whole degrees like the motor's
 std::optional<float> RaspberryModel::getInverterTemp() {
   std::optional<float> inverterTemp = this->getById(INVERTERTEMP);
   return inverterTemp ? std::optional<float>(std::round(*inverterTemp))
                       : std::nullopt;
-}
-
-std::optional<float> RaspberryModel::getGForceX() {
-  return this->getById(GFORCE, 0);
-}
-
-std::optional<float> RaspberryModel::getGForceY() {
-  return this->getById(GFORCE, 1);
-}
-
-std::optional<float> RaspberryModel::getGForceZ() {
-  return this->getById(GFORCE, 2);
-}
-
-std::optional<float> RaspberryModel::getSegment1Temp() {
-  return this->getById(SEGMENTTEMP1);
-}
-
-std::optional<float> RaspberryModel::getSegment2Temp() {
-  return this->getById(SEGMENTTEMP2);
-}
-
-std::optional<float> RaspberryModel::getSegment3Temp() {
-  return this->getById(SEGMENTTEMP3);
-}
-
-std::optional<float> RaspberryModel::getSegment4Temp() {
-  return this->getById(SEGMENTTEMP4);
-}
-
-std::optional<float> RaspberryModel::getMotorPower() {
-  return this->getById(MOTORPOWER);
-}
-
-std::optional<float> RaspberryModel::getFanPower() {
-  return this->getById(FANPOWER);
 }
 
 // The VCU sends a ratio, and pages show a whole percent
@@ -331,32 +192,6 @@ std::optional<float> RaspberryModel::getRegenPower() {
 
 std::optional<float> RaspberryModel::getTractionControl() {
   return this->getById(TRACTIONCONTROL);
-}
-
-QList<QString> RaspberryModel::getBmsFault() {
-  QRegularExpression regex("^BMS/Faults/Critical/.*$");
-
-  QList<QString> faults;
-  for (auto it = this->currentData.begin(); it != this->currentData.end();
-       ++it) {
-    if (regex.match(it.key()).hasMatch() && it.value().values[0] == 1) {
-      faults.append(it.key());
-    }
-  }
-  return faults;
-}
-
-void RaspberryModel::updateCurrentData() { emit this->onCurrentDataChange(); }
-
-int RaspberryModel::totalNumberOfOnesIn(float value) {
-  int total = 0;
-  std::string binary = std::bitset<8>(static_cast<int>(value)).to_string();
-  for (int num : binary) {
-    if (num == 1) {
-      total++;
-    }
-  }
-  return total;
 }
 
 std::optional<float> RaspberryModel::getLowVoltage() {

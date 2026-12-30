@@ -29,40 +29,11 @@ public:
   std::optional<float> getCurrent() override;
   std::optional<float> getDCCurrent() override;
   std::optional<float> getMaxDCCurrentTarget() override;
-  std::optional<float> getMaxCellTemp() override;
-  std::optional<float> getMaxCellTempChipNumber() override;
-  std::optional<float> getMaxCellTempCellNumber() override;
-  std::optional<float> getMaxCellVoltage() override;
-  std::optional<float> getMaxCellVoltageChipNumber() override;
-  std::optional<float> getMaxCellVoltageCellNumber() override;
-  std::optional<float> getMinCellTemp() override;
-  std::optional<float> getMinCellTempChipNumber() override;
-  std::optional<float> getMinCellTempCellNumber() override;
-  std::optional<float> getMinCellVoltage() override;
-  std::optional<float> getMinCellVoltageChipNumber() override;
-  std::optional<float> getMinCellVoltageCellNumber() override;
-  std::optional<float> getAveCellTemp() override;
-  std::optional<float> getAveCellVoltage() override;
-  std::optional<float> getCellDelta() override;
   std::optional<float> getTractionControl() override;
   std::optional<float> getInverterTemp() override;
-  std::optional<float> getMotorPower() override;
-  std::optional<float> getFanPower() override;
   std::optional<float> getTorquePower() override;
   std::optional<float> getRegenPower() override;
-  std::optional<float> getBmsState() override;
-  QList<QString> getBmsFault() override;
-  QList<QString> getVcuFault() override;
   std::optional<float> getDcl() override;
-  std::optional<float> getCcl() override;
-  std::optional<float> getPackCurrent() override;
-  std::optional<float> getGForceX() override;
-  std::optional<float> getGForceY() override;
-  std::optional<float> getGForceZ() override;
-  std::optional<float> getSegment1Temp() override;
-  std::optional<float> getSegment2Temp() override;
-  std::optional<float> getSegment3Temp() override;
-  std::optional<float> getSegment4Temp() override;
   std::optional<float> getLowVoltage() override;
 
   void sendMessage(const QString topic, const float value) override;
@@ -70,12 +41,7 @@ public:
 public slots:
   void receiveServerData(const serverdata::v2::ServerData, const QString topic);
 
-private slots:
-  void updateCurrentData() override;
-
 private:
-  void processData(const std::string &data);
-  int totalNumberOfOnesIn(float value);
   MqttClient *m_client;
 };
 #endif

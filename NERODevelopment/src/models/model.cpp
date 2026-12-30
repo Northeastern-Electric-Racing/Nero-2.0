@@ -1,9 +1,8 @@
 #include "model.h"
-#include "QVector"
 #include <algorithm>
 #include <cmath>
 
-Model::Model() : pageHeight(480), pageWidth(800) {
+Model::Model() {
   connect(this, &Model::onCurrentDataChange, this, &Model::updateStoredValues);
 }
 
@@ -14,27 +13,11 @@ void Model::updateStoredValues() {
       m_maxSpeed = mph.value();
     }
   }
-  std::optional<int> time = this->getTime();
-  if (time) {
-    m_lastTime = time.value();
-    if (time.value() < m_fastestTime || m_fastestTime == 0) {
-      m_fastestTime = time.value();
-    }
-  }
   // The most current drawn from the pack this run; regen's negative current
   // isn't drawn
   std::optional<float> draw = this->getCurrent();
   if (draw && *draw > m_maxDraw) {
     m_maxDraw = *draw;
-  }
-}
-
-void Model::updatePackTempData() {
-  if (packTempData.size() >= 600) {
-    packTempData.pop_back();
-  }
-  if (getPackTemp()) {
-    packTempData.prepend(*getPackTemp());
   }
 }
 
@@ -63,19 +46,6 @@ void Model::updatePinnedData() {
 QMap<QString, DebugPlotValue> Model::getPinnedData() {
   return this->pinnedData;
 }
-
-void Model::updateAverageCellTemps() {
-  if (averageCellTemps.size() >= 30) {
-    averageCellTemps.pop_front();
-  }
-  averageCellTemps.append(getAveCellTemp() ? *getAveCellTemp() : 0);
-}
-
-std::optional<int> Model::getTime() { return m_currentTime; }
-
-std::optional<int> Model::getLastTime() { return m_lastTime; }
-
-std::optional<int> Model::getFastestTime() { return m_fastestTime; }
 
 int Model::getMaxSpeed() { return m_maxSpeed; }
 
