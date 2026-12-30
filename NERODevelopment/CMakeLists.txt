@@ -73,7 +73,6 @@ set_source_files_properties(${DOOM_SOURCES} PROPERTIES COMPILE_FLAGS "-w")
 set(PROJECT_SOURCES
     # Headers - Constants
     src/constants/fault_names.h
-    src/constants/fault_statuses.h
     src/constants/vcu_state_labels.h
 
     # Headers - Controllers
@@ -93,9 +92,6 @@ set(PROJECT_SOURCES
     # Headers - Models
     src/models/model.h
     src/models/raspberry_model.h
-
-    # Headers - Debug Mode
-    src/modes/debug_mode/debug_utils.h
 
     # Headers - Utils
     src/utils/data_type_names.h
@@ -121,9 +117,6 @@ set(PROJECT_SOURCES
     # Implementation - Models
     src/models/model.cpp
     src/models/raspberry_model.cpp
-
-    # Implementation - Debug Mode
-    src/modes/debug_mode/debug_utils.cpp
 
     # Implementation - Utils
     src/utils/server_data.cpp

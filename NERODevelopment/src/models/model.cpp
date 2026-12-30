@@ -21,32 +21,6 @@ void Model::updateStoredValues() {
   }
 }
 
-void Model::addPinnedData(QString id) {
-  bool success;
-  DataInfo dataInfo = this->currentData.value(id, DataInfo());
-  float value = dataInfo.values[0];
-
-  if (success && value != -9999) {
-    pinnedData.insert(
-        id, DebugPlotValue(dataInfo.topic, dataInfo.unit, QList<float>(value)));
-  }
-}
-
-void Model::removePinnedData(QString id) { pinnedData.remove(id); }
-
-void Model::updatePinnedData() {
-  for (QString id : pinnedData.keys()) {
-    if (pinnedData.find(id).value().data.size() >= 600) {
-      pinnedData.find(id).value().data.pop_back();
-    }
-    pinnedData.find(id).value().data.prepend(*this->getById(id));
-  }
-}
-
-QMap<QString, DebugPlotValue> Model::getPinnedData() {
-  return this->pinnedData;
-}
-
 int Model::getMaxSpeed() { return m_maxSpeed; }
 
 float Model::getMaxDraw() { return m_maxDraw; }
@@ -62,23 +36,6 @@ float Model::getPowerShare() {
   }
   return *limit == 0 ? std::copysign(1.0f, *current)
                      : std::clamp(*current / std::abs(*limit), -1.0f, 1.0f);
-}
-
-QList<DebugTableRowValue> Model::getDebugTableValues() {
-  QList<DebugTableRowValue> table = {};
-  for (auto it = this->currentData.begin(); it != this->currentData.end();
-       ++it) {
-    const DataInfo &dataInfo = it.value();
-    QString name = dataInfo.topic;
-    QString units = dataInfo.unit;
-    float value = dataInfo.values[0];
-
-    DebugTableRowValue row = {name, (std::round(value)), units};
-
-    table.append(row);
-  }
-
-  return table;
 }
 
 // Returns a single value at the given index in the values array of the topic id

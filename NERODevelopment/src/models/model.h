@@ -1,7 +1,6 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-#include "../modes/debug_mode/debug_utils.h"
 #include "../utils/server_data.h"
 #include <QMap>
 #include <QObject>
@@ -41,11 +40,6 @@ public:
   float getMaxDraw();
   float getPowerShare();
 
-  QList<DebugTableRowValue> getDebugTableValues();
-  void addPinnedData(QString id);
-  void removePinnedData(QString id);
-  void updatePinnedData();
-  QMap<QString, DebugPlotValue> getPinnedData();
   std::optional<float> getById(QString id, int valueIndex = 0);
 
 signals:
@@ -57,8 +51,6 @@ private slots:
 
 protected:
   QMap<QString, DataInfo> currentData;
-  QMap<QString, DebugPlotValue> pinnedData;
-  QList<FaultInstance> faultInstances;
   int m_maxSpeed = 0;
   float m_maxDraw = 0;
 };
