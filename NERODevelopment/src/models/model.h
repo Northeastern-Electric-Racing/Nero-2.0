@@ -2,6 +2,7 @@
 #define MODEL_H
 
 #include "../utils/server_data.h"
+#include "telemetry.h"
 #include <QMap>
 #include <QObject>
 
@@ -14,10 +15,9 @@ class Model : public QObject {
   Q_OBJECT
 
 public:
-  explicit Model();
+  explicit Model(Telemetry *telemetry);
   virtual ~Model() {}
 
-  virtual void connectToMQTT() = 0;
   virtual std::optional<float> getMph() = 0;
   virtual std::optional<float> getStatus() = 0;
   virtual std::optional<float> getDir() = 0;
@@ -33,8 +33,10 @@ public:
   virtual std::optional<float> getTorquePower() = 0;
   virtual std::optional<float> getRegenPower() = 0;
   virtual std::optional<float> getDcl() = 0;
-  virtual void sendMessage(QString topic, float value) = 0;
   virtual std::optional<float> getLowVoltage() = 0;
+
+  // Sends a value out through Telemetry
+  void sendMessage(const QString &topic, float value);
 
   int getMaxSpeed();
   float getMaxDraw();
@@ -50,6 +52,7 @@ private slots:
   void updateStoredValues();
 
 protected:
+  Telemetry *m_telemetry;
   QMap<QString, DataInfo> currentData;
   int m_maxSpeed = 0;
   float m_maxDraw = 0;

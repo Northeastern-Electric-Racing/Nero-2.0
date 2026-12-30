@@ -12,14 +12,6 @@
 class tst_Main : public QObject {
   Q_OBJECT
 
-  // Hands the model one message, as MqttClient and the WASM bridge do
-  static void receive(RaspberryModel &model, const QString &topic,
-                      const QList<float> &values) {
-    serverdata::v2::ServerData data;
-    data.setValues(values);
-    model.receiveServerData(data, topic);
-  }
-
 private slots:
   // A value reaches the handlers of its topic and of its family, and no other
   void telemetryRoutesByTopicAndFamily() {
@@ -65,30 +57,33 @@ private slots:
 
   // A reading reaches its page rounded, and announces the change once
   void readingReachesItsPage() {
-    RaspberryModel model;
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
     HomeController home(&model);
     QSignalSpy speedChanged(&home, &HomeController::speedChanged);
-    receive(model, MPH, {42.4f});
+    telemetry.deliver(MPH, 42.4f);
     QCOMPARE(home.speed(), 42);
     QCOMPARE(speedChanged.count(), 1);
   }
 
   // LV voltage reads 0 until its first message, then the value sent
   void lowVoltageBeforeFirstMessage() {
-    RaspberryModel model;
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
     HomeController home(&model);
     QCOMPARE(home.lowVoltage(), 0.0f);
-    receive(model, MPH, {1});
+    telemetry.deliver(MPH, 1);
     QCOMPARE(home.lowVoltage(), 0.0f);
-    receive(model, LVVOLTAGE, {12.5f});
+    telemetry.deliver(LVVOLTAGE, 12.5f);
     QCOMPARE(home.lowVoltage(), 12.5f);
   }
 
   // The Off page's selection stops on its last shutdown step
   void offPageSelectionStopsAtLastStep() {
-    RaspberryModel model;
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
     OffViewController offPage(&model);
-    receive(model, MPH, {0});
+    telemetry.deliver(MPH, 0);
     const int lastStep = offPage.attributeStatus().count() - 1;
     QCOMPARE(lastStep, 10);
     for (int press = 0; press < 20; ++press)
@@ -96,22 +91,22 @@ private slots:
     QCOMPARE(offPage.selectedFlowIndex(), lastStep);
     // A right press moves half the steps on, and not past the last one
     OffViewController fromSecondStep(&model);
-    receive(model, MPH, {0});
+    telemetry.deliver(MPH, 0);
     fromSecondStep.downButtonPressed();
     for (int press = 0; press < 3; ++press)
       fromSecondStep.rightButtonPressed();
     QCOMPARE(fromSecondStep.selectedFlowIndex(), 6);
   }
 
-  // A message with no values leaves its reading missing and announces no value
+  // A message with no values leaves the reading as it was
   void messageWithNoValues() {
-    RaspberryModel model;
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
     HomeController home(&model);
-    QSignalSpy topicReceived(&model, &Model::topicReceived);
-    receive(model, MPH, {});
-    QVERIFY(!model.getMph());
-    QCOMPARE(home.speed(), 0);
-    QCOMPARE(topicReceived.count(), 0);
+    telemetry.deliver(MPH, 30);
+    QProtobufSerializer serializer;
+    telemetry.receive(MPH, serverdata::v2::ServerData().serialize(&serializer));
+    QCOMPARE(home.speed(), 30);
   }
 };
 

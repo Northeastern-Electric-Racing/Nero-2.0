@@ -2,8 +2,12 @@
 #include <algorithm>
 #include <cmath>
 
-Model::Model() {
+Model::Model(Telemetry *telemetry) : m_telemetry{telemetry} {
   connect(this, &Model::onCurrentDataChange, this, &Model::updateStoredValues);
+}
+
+void Model::sendMessage(const QString &topic, float value) {
+  m_telemetry->send(topic, value);
 }
 
 void Model::updateStoredValues() {

@@ -1,5 +1,7 @@
 
 #include "mqtt_client.h"
+#include "telemetry.h"
+#include "transport.h"
 
 #include <QJsonDocument>
 #include <QTimer>
@@ -11,7 +13,7 @@
 MqttClient::MqttClient(QObject *parent, int port, QList<QString> topics,
                        QString hostname)
     : QObject(parent) {
-  m_client = new QMqttClient();
+  m_client = new QMqttClient(this);
   m_port = port;
   m_topics = topics;
   m_hostname = hostname;
@@ -31,12 +33,6 @@ MqttClient::MqttClient(QObject *parent, int port, QList<QString> topics,
   setClientPort(m_port);
   m_client->setHostname(m_hostname);
   updateLogStateChange();
-}
-
-MqttClient::~MqttClient() {
-  if (m_sub != nullptr) {
-    delete m_sub;
-  }
 }
 
 void MqttClient::connectToHost() { m_client->connectToHost(); }
@@ -62,8 +58,7 @@ void MqttClient::subscribe() {
     if (!subscription) {
       qDebug("Could not subscribe. Is there a valid connection?");
     } else {
-      m_sub = subscription;
-      connect(m_sub, &QMqttSubscription::messageReceived, this,
+      connect(subscription, &QMqttSubscription::messageReceived, this,
               &MqttClient::updateMessage);
     }
   }
@@ -76,15 +71,7 @@ void MqttClient::brokerConnected() {
 
 void MqttClient::receiveMessage(const QByteArray &message,
                                 const QMqttTopicName &topic) {
-  serverdata::v2::ServerData serverData;
-
-  bool success = m_serializer.deserialize(&serverData, message);
-
-  if (success) {
-    emit emitServerData(serverData, topic.name());
-  } else {
-    qDebug() << "Failed to decode server message";
-  }
+  emit received(topic.name(), message);
 }
 
 void MqttClient::updateMessage(const QMqttMessage &msg) {
@@ -109,4 +96,17 @@ void MqttClient::sendMessage(const QString topic, const float value) {
   serverData.setTimeUs(timeUs);
   QByteArray data = serverData.serialize(&this->m_serializer);
   m_client->publish("NERO/" + topic, data);
+}
+
+// The broker is localhost:1883 unless HOST and CLIENT1_PORT say otherwise
+void startTransport(Telemetry *telemetry) {
+  const int port = qEnvironmentVariableIntValue("CLIENT1_PORT");
+  MqttClient *client =
+      new MqttClient(telemetry, port ? port : 1883, telemetry->keys(),
+                     qEnvironmentVariable("HOST", "localhost"));
+  QObject::connect(client, &MqttClient::received, telemetry,
+                   &Telemetry::receive);
+  QObject::connect(telemetry, &Telemetry::sent, client,
+                   &MqttClient::sendMessage);
+  client->connectToHost();
 }

@@ -1,123 +1,80 @@
 #include "raspberry_model.h"
 #include "../utils/data_type_names.h"
-#include <QDebug>
-#ifndef __EMSCRIPTEN__
-#include "mqtt_client.h"
-#endif
+#include <QSet>
 #include <cmath>
-#include <cstdlib>
 
-RaspberryModel::RaspberryModel() {}
+// Keeps the latest value of every topic a page or the VCU's mirror reads
+RaspberryModel::RaspberryModel(Telemetry *telemetry) : Model{telemetry} {
+  for (const QString &topic : QSet<QString>{
+           MPH,
+           STATUS,
+           PACKTEMP,
+           MOTORTEMP,
+           STATEOFCHARGE,
+           CURRENT,
+           MAXCELLTEMP,
+           MAXCELLTEMPCHIP,
+           MAXCELLTEMPCELL,
+           MAXCELLVOLTAGE,
+           MAXCELLVOLTAGECHIP,
+           MAXCELLVOLTAGECELL,
+           MINCELLTEMP,
+           MINCELLTEMPCHIP,
+           MINCELLTEMPCELL,
+           MINCELLVOLTAGE,
+           MINCELLVOLTAGECHIP,
+           MINCELLVOLTAGECELL,
+           AVECELLTEMP,
+           AVECELLVOLTAGE,
+           TRACTIONCONTROL,
+           INVERTERTEMP,
+           BMSSTATE,
+           BMSFAULT,
+           "VCU/Faults/Critical/#",
+           "VCU/Faults/Non-Critical/#",
+           DCL,
+           CCL,
+           REGENPOWER,
+           TORQUEPOWER,
+           GFORCE,
+           SEGMENTTEMP1,
+           SEGMENTTEMP2,
+           SEGMENTTEMP3,
+           SEGMENTTEMP4,
+           MOTORPOWER,
+           FANPOWER,
+           EFUSE_SHUTDOWN_ENABLED,
+           EFUSE_SHUTDOWN_FAULTED,
+           BMS,
+           BSPD,
+           EFUSE_MC_ENABLED,
+           EFUSE_MC_FAULTED,
+           BOTS,
+           INERTIA,
+           CPBRB,
+           TSMS,
+           IMD,
+           HVDINTRLK,
+           HVCNCTR,
+           CRITICALFAULTS,
+           NONCRITICALFAULTS,
+           LVVOLTAGE,
+           BUTTONID,
+           HOMEBUTTON,
+           MODEINDEX,
+           FUNCTIONALSTATE,
+           STATEREJECTIONERROR,
+           DIRECTION,
+       }) {
+    telemetry->on(topic, [this](const QString &topic, float value) {
+      this->currentData[topic] = DataInfo(topic, "", {value});
+      emit this->onCurrentDataChange();
+      emit this->topicReceived(topic, value);
+    });
+  }
+}
 
 RaspberryModel::~RaspberryModel() {}
-
-// The WASM build's connectToMQTT and sendMessage are in utils/wasm_bridge.cpp
-#ifndef __EMSCRIPTEN__
-void RaspberryModel::connectToMQTT() {
-  // Determine MQTT broker hostname based on environment
-  // Priority: 1. MQTT_HOST env var, 2. Default localhost for development
-  QString mqttHost =
-      getenv("HOST") ? QString(getenv("HOST")) : QString("localhost");
-
-  qInfo() << "RaspberryModel connecting to MQTT broker:" << mqttHost;
-
-  QList<QString> client_1_topics = {
-      MPH,
-      STATUS,
-      PACKTEMP,
-      MOTORTEMP,
-      STATEOFCHARGE,
-      CURRENT,
-      MAXCELLTEMP,
-      MAXCELLTEMPCHIP,
-      MAXCELLTEMPCELL,
-      MAXCELLVOLTAGE,
-      MAXCELLVOLTAGECHIP,
-      MAXCELLVOLTAGECELL,
-      MINCELLTEMP,
-      MINCELLTEMPCHIP,
-      MINCELLTEMPCELL,
-      MINCELLVOLTAGE,
-      MINCELLVOLTAGECHIP,
-      MINCELLVOLTAGECELL,
-      AVECELLTEMP,
-      AVECELLVOLTAGE,
-      TRACTIONCONTROL,
-      INVERTERTEMP,
-      BMSSTATE,
-      BMSFAULT,
-      VCUFAULT,
-      DCL,
-      CCL,
-      REGENPOWER,
-      TORQUEPOWER,
-      GFORCE,
-      SEGMENTTEMP1,
-      SEGMENTTEMP2,
-      SEGMENTTEMP3,
-      SEGMENTTEMP4,
-      MOTORPOWER,
-      FANPOWER,
-      EFUSE_SHUTDOWN_ENABLED,
-      EFUSE_SHUTDOWN_FAULTED,
-      BMS,
-      BSPD,
-      EFUSE_MC_ENABLED,
-      EFUSE_MC_FAULTED,
-      BOTS,
-      INERTIA,
-      CPBRB,
-      TSMS,
-      IMD,
-      HVDINTRLK,
-      HVCNCTR,
-      CRITICALFAULTS,
-      NONCRITICALFAULTS,
-      LVVOLTAGE,
-      BUTTONID,
-      HOMEBUTTON,
-      MODEINDEX,
-      FUNCTIONALSTATE,
-      STATEREJECTIONERROR,
-      DIRECTION,
-  };
-
-  const char *client1_port_str = getenv("CLIENT1_PORT");
-  // const char *client2_port_str = getenv("CLIENT2_PORT");
-
-  int client1_port = client1_port_str ? atoi(client1_port_str) : 1883;
-  // int client2_port = client2_port_str ? atoi(client2_port_str) : 1882;
-
-  MqttClient *client_1 =
-      new MqttClient(nullptr, client1_port, client_1_topics, mqttHost);
-  connect(client_1, &MqttClient::emitServerData, this,
-          &RaspberryModel::receiveServerData);
-  client_1->connectToHost();
-
-  // QList<QString> client_2_topics = {
-
-  // };
-  // MqttClient *client_2 =
-  //     new MqttClient(nullptr, client2_port, client_2_topics, mqttHost);
-  // connect(client_2, &MqttClient::emitServerData, this,
-  //         &RaspberryModel::receiveServerData);
-  // client_2->connectToHost();
-  this->m_client = client_1;
-}
-
-void RaspberryModel::sendMessage(const QString topic, const float value) {
-  this->m_client->sendMessage(topic, value);
-}
-#endif
-
-void RaspberryModel::receiveServerData(const serverdata::v2::ServerData data,
-                                       const QString topic) {
-  // qDebug() << "Topic: " << topic << "Data" << data.values();
-  this->currentData[topic] = DataInfo(topic, data.unit(), data.values());
-  emit this->onCurrentDataChange();
-  if (!data.values().isEmpty())
-    emit this->topicReceived(topic, data.values().first());
-}
 
 std::optional<float> RaspberryModel::getMph() {
   std::optional<float> mph = this->getById(MPH);

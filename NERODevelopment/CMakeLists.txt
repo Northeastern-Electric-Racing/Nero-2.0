@@ -93,6 +93,7 @@ set(PROJECT_SOURCES
     src/models/model.h
     src/models/raspberry_model.h
     src/models/telemetry.h
+    src/models/transport.h
 
     # Headers - Utils
     src/utils/data_type_names.h

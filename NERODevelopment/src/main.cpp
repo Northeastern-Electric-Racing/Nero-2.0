@@ -15,6 +15,8 @@
 #include "controllers/vcu.h"
 #include "import_qml_plugins.h"
 #include "models/raspberry_model.h"
+#include "models/telemetry.h"
+#include "models/transport.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 
@@ -26,10 +28,10 @@ int main(int argc, char *argv[]) {
   QGuiApplication::setApplicationName("NERO");
   QGuiApplication::setApplicationVersion("2.0");
 
-  Model *model = new RaspberryModel();
-  // WASM's wasm_bridge.cpp finds the model through the app's QObject tree
-  model->setParent(&app);
-  model->connectToMQTT();
+  // The one way in and out; each object below registers the topics it reads
+  Telemetry telemetry;
+  RaspberryModel raspberryModel(&telemetry);
+  Model *model = &raspberryModel;
 
   HomeController homeController(model);
   HeaderController headerController(model);
@@ -42,6 +44,9 @@ int main(int argc, char *argv[]) {
   Game2048Controller game2048Controller(model);
   EnduranceController enduranceController(model);
   SpeedController speedController(model);
+
+  // Every topic is registered now, so the transport knows what to subscribe to
+  startTransport(&telemetry);
 
   // After the controllers, so QML is torn down first when EXIT quits
   QQmlApplicationEngine engine;

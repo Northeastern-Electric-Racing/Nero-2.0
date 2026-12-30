@@ -17,7 +17,6 @@ public:
   // Updated constructor to accept optional hostname
   MqttClient(QObject *parent = nullptr, int port = 1883,
              QList<QString> topics = {}, QString hostname = QString());
-  ~MqttClient();
 
 public slots:
   /**
@@ -46,9 +45,9 @@ public slots:
 
 signals:
   /**
-   * @brief emitServerData, Emits the parsed server data object from protobuf
+   * @brief received, a message's topic and its undecoded payload
    */
-  void emitServerData(const serverdata::v2::ServerData, const QString);
+  void received(const QString &topic, const QByteArray &payload);
 
 private slots:
 
@@ -84,7 +83,6 @@ private slots:
 
 private:
   QMqttClient *m_client;
-  QMqttSubscription *m_sub;
   QString m_hostname;
   int m_port = 1883;
   qint8 QoS = 0;
