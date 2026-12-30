@@ -92,6 +92,7 @@ set(PROJECT_SOURCES
     # Headers - Models
     src/models/model.h
     src/models/raspberry_model.h
+    src/models/telemetry.h
 
     # Headers - Utils
     src/utils/data_type_names.h
@@ -117,6 +118,7 @@ set(PROJECT_SOURCES
     # Implementation - Models
     src/models/model.cpp
     src/models/raspberry_model.cpp
+    src/models/telemetry.cpp
 
     # Implementation - Utils
     src/utils/server_data.cpp
