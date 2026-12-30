@@ -28,6 +28,17 @@ private slots:
     QCOMPARE(speedChanged.count(), 1);
   }
 
+  // LV voltage reads 0 until its first message, then the value sent
+  void lowVoltageBeforeFirstMessage() {
+    RaspberryModel model;
+    HomeController home(&model);
+    QCOMPARE(home.lowVoltage(), 0.0f);
+    receive(model, MPH, {1});
+    QCOMPARE(home.lowVoltage(), 0.0f);
+    receive(model, LVVOLTAGE, {12.5f});
+    QCOMPARE(home.lowVoltage(), 12.5f);
+  }
+
   // A message with no values leaves its reading missing and announces no value
   void messageWithNoValues() {
     RaspberryModel model;
