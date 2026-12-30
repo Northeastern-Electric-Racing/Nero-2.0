@@ -77,7 +77,6 @@ set(PROJECT_SOURCES
     src/constants/vcu_state_labels.h
 
     # Headers - Controllers
-    src/controllers/chargingcontroller.h
     src/controllers/homecontroller.h
     src/controllers/offviewcontroller.h
     src/controllers/endurancecontroller.h
@@ -107,7 +106,6 @@ set(PROJECT_SOURCES
 
     # Implementation - Controllers
     src/controllers/endurancecontroller.cpp
-    src/controllers/chargingcontroller.cpp
     src/controllers/homecontroller.cpp
     src/controllers/headercontroller.cpp
     src/controllers/offviewcontroller.cpp
