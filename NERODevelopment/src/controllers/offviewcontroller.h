@@ -18,12 +18,6 @@ class OffViewController : public ButtonController {
   QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(QVariantMap attributeStatus READ attributeStatus NOTIFY
                  attributeStatusChanged)
-  Q_PROPERTY(float packTemp READ packTemp WRITE setPackTemp NOTIFY
-                 packTempChanged FINAL)
-  Q_PROPERTY(float motorTemp READ motorTemp WRITE setMotorTemp NOTIFY
-                 motorTempChanged FINAL)
-  Q_PROPERTY(float stateOfCharge READ stateOfCharge WRITE setStateOfCharge
-                 NOTIFY stateOfChargeChanged FINAL)
   Q_PROPERTY(int selectedFlowIndex READ selectedFlowIndex WRITE
                  setSelectedFlowIndex NOTIFY selectedFlowIndexChanged FINAL)
   Q_PROPERTY(bool didSelect READ didSelect WRITE setDidSelect NOTIFY
@@ -40,9 +34,6 @@ public:
   explicit OffViewController(Model *model, QObject *parent = nullptr);
 
   QVariantMap attributeStatus() const;
-  float packTemp() const;
-  float motorTemp() const;
-  float stateOfCharge() const;
   int selectedFlowIndex() const;
   bool didSelect() const;
   QString selectedName() const;
@@ -51,9 +42,6 @@ public:
 
 signals:
   void attributeStatusChanged(const QVariantMap &attributeStatus);
-  void packTempChanged(float);
-  void motorTempChanged(float);
-  void stateOfChargeChanged(float);
   void didSelectChanged();
   void selectedFlowIndexChanged();
   void selectedNameChanged();
@@ -62,9 +50,6 @@ signals:
 
 public slots:
   void setAttributeStatus(const QString &name, int status);
-  void setPackTemp(float);
-  void setMotorTemp(float);
-  void setStateOfCharge(float);
   void setSelectedFlowIndex(int);
   void setDidSelect(bool);
   void setSelectedName(QString);
@@ -81,9 +66,6 @@ public slots:
 private:
   AttributeStatus mapFloatToAttributeStatus(float);
   QVariantMap m_attributeStatus;
-  float m_packTemp;
-  float m_motorTemp;
-  float m_stateOfCharge;
   int m_selectedFlowIndex = 0;
   bool m_didSelect = 0;
   QString m_selectedName;

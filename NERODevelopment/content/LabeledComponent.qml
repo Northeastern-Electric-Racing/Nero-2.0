@@ -1,10 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
+import Main
 import NERO
 
 Rectangle {
     id: labelComponent
-    property int value
+    // Not a number until the car first sends it, which reads "– –" with no unit
+    property real value
     property string title
     property int horizontalIconSpacing
     property int labelVerticalSpacing
@@ -78,11 +80,12 @@ Rectangle {
 
                 ValueText {
                     id: valueText
-                    value: labelComponent.value
+                    value: Car.text(labelComponent.value)
                     font.pixelSize: labelComponent.valueFontSize
                 }
 
                 LabelText {
+                    visible: labelComponent.value === labelComponent.value
                     text: labelComponent.valueUnit
                     color: Theme.mutedForeground
                     font.pixelSize: labelComponent.unitFontSize

@@ -4,7 +4,7 @@ import NERO
 
 Item {
     id: batteryComponent
-    property int batteryValue
+    property real batteryValue
     property string title: "Charge State"
     property int horizontalIconSpacing: width * 0.1
     property int labelVerticalSpacing: height * 0.1

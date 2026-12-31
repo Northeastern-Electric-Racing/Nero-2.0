@@ -4,7 +4,7 @@ import NERO
 
 Item {
     id: thermometerComponent
-    property int thermometerValue
+    property real thermometerValue
     property string title: "MOTOR TEMP"
     property int horizontalIconSpacing: width * 0.1
     property int labelVerticalSpacing: height * 0.1

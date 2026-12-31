@@ -3,8 +3,7 @@
 #include <QDebug>
 
 OffViewController::OffViewController(Model *model, QObject *parent)
-    : ButtonController{model, parent}, m_packTemp(0.0), m_motorTemp(0.0),
-      m_stateOfCharge(0.0) {
+    : ButtonController{model, parent} {
   connect(m_model, &Model::onCurrentDataChange, this,
           &OffViewController::update);
 }
@@ -56,47 +55,10 @@ void OffViewController::update() {
       setAttributeStatus(attributeName, static_cast<int>(AttributeStatus::OFF));
     }
   }
-  // Skip values that haven't arrived yet, since reading one aborts Debug builds
-  std::optional<float> packTemp = m_model->getPackTemp();
-  std::optional<float> motorTemp = m_model->getMotorTemp();
-  std::optional<float> stateOfCharge = m_model->getStateOfCharge();
-  if (packTemp) {
-    setPackTemp(*packTemp);
-  }
-  if (motorTemp) {
-    setMotorTemp(*motorTemp);
-  }
-  if (stateOfCharge) {
-    setStateOfCharge(*stateOfCharge);
-  }
 }
 
 AttributeStatus OffViewController::mapFloatToAttributeStatus(float value) {
   return AttributeStatus(int(value));
-}
-
-float OffViewController::packTemp() const { return m_packTemp; }
-void OffViewController::setPackTemp(float degrees) {
-  if (degrees != m_packTemp) {
-    m_packTemp = degrees;
-    emit packTempChanged(degrees);
-  }
-}
-
-float OffViewController::motorTemp() const { return m_motorTemp; }
-void OffViewController::setMotorTemp(float temp) {
-  if (temp != m_motorTemp) {
-    m_motorTemp = temp;
-    emit motorTempChanged(temp);
-  }
-}
-
-float OffViewController::stateOfCharge() const { return m_stateOfCharge; }
-void OffViewController::setStateOfCharge(float charge) {
-  if (charge != m_stateOfCharge) {
-    m_stateOfCharge = charge;
-    emit stateOfChargeChanged(charge);
-  }
 }
 
 int OffViewController::selectedFlowIndex() const { return m_selectedFlowIndex; }
