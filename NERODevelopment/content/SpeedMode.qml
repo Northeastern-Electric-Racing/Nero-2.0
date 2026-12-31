@@ -29,7 +29,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 147
-            value: Car.text(Car.speed)
+            value: Car.speed
             unit: "mph"
         }
     }
@@ -63,22 +63,22 @@ Rectangle {
 
         ValueSlot {
             label: "Top"
-            value: Car.text(Car.topSpeed)
+            value: Car.topSpeed
             unit: "mph"
         }
         ValueSlot {
             label: "Max"
-            value: Car.text(Car.maxDraw)
+            value: Car.maxDraw
             unit: "A"
         }
         ValueSlot {
             label: "Regen limit"
-            value: Car.text(Car.regenLimit)
+            value: Car.regenLimit
             unit: "A"
         }
         ValueSlot {
             label: "DCL"
-            value: Car.text(Car.dischargeLimit)
+            value: Car.dischargeLimit
             unit: "A"
         }
     }

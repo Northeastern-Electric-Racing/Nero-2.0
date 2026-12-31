@@ -1,4 +1,5 @@
 import QtQuick
+import Main
 import NERO
 
 // A reference value as its label, value and unit along one baseline, which their one size keeps them on
@@ -6,7 +7,8 @@ Row {
     id: slot
 
     required property string label
-    required property string value
+    // A reading, dim and "– –" until it's heard
+    required property real value
     required property string unit
 
     spacing: 8
@@ -20,8 +22,8 @@ Row {
         spacing: 4
 
         Text {
-            text: slot.value
-            color: Theme.ink
+            text: Car.text(slot.value)
+            color: slot.value === slot.value ? Theme.ink : Theme.dim
             font: Theme.labelLight
         }
         Text {

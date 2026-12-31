@@ -38,7 +38,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 147
-            value: Car.text(Car.speed)
+            value: Car.speed
             unit: "mph"
         }
     }
