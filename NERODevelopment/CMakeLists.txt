@@ -89,6 +89,7 @@ set(PROJECT_SOURCES
     src/controllers/snakecontroller.h
     src/controllers/game2048controller.h
     src/controllers/doomcontroller.h
+    src/controllers/profilecontroller.h
 
     # Headers - Models
     src/models/model.h
@@ -118,6 +119,7 @@ set(PROJECT_SOURCES
     src/controllers/snakecontroller.cpp
     src/controllers/game2048controller.cpp
     src/controllers/doomcontroller.cpp
+    src/controllers/profilecontroller.cpp
 
     # Implementation - Models
     src/models/model.cpp
