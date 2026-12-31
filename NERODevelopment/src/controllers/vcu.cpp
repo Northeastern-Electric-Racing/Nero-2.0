@@ -1,5 +1,6 @@
 #include "vcu.h"
 #include "../utils/data_type_names.h"
+#include <utility>
 
 // The VCU sends car state every 200 ms; five missed messages means it's gone
 static constexpr int LOST_AFTER_MS = 1000;
@@ -10,6 +11,10 @@ Vcu::Vcu(Telemetry *telemetry, QObject *parent) : QObject{parent} {
   connect(&m_lostTimer, &QTimer::timeout, this, [this] {
     setFunctionalState(std::nullopt);
     setStateRejection(std::nullopt);
+    // TS reads off, as unknown as the readings Car forgets
+    if (std::exchange(m_tsOn, false))
+      emit tsOnChanged();
+    emit lost();
   });
   for (const QString &topic :
        {MODEINDEX, HOMEBUTTON, TSMS, FUNCTIONALSTATE, STATEREJECTIONERROR}) {

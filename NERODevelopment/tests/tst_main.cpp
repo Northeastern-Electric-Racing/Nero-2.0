@@ -211,6 +211,37 @@ private slots:
     QCOMPARE(car.lowVoltageLevel(), Car::Ok);
   }
 
+  // Once the VCU has been quiet for a second, Car forgets what only it sends
+  // and keeps the rest, and hears it again when the VCU is back
+  void carForgetsAQuietVcu() {
+    Telemetry telemetry;
+    Car car(&telemetry);
+    Vcu vcu(&telemetry);
+    connect(&vcu, &Vcu::lost, &car, &Car::forgetVcu);
+    QSignalSpy lost(&vcu, &Vcu::lost);
+    telemetry.deliver(FUNCTIONALSTATE, 1);
+    telemetry.deliver(TSMS, 1);
+    telemetry.deliver(MPH, 30);
+    telemetry.deliver(LVVOLTAGE, 21);
+    telemetry.deliver(TORQUEPOWER, 0.8f);
+    telemetry.deliver(REGENPOWER, 35);
+    telemetry.deliver(TRACTIONCONTROL, 1);
+    telemetry.deliver(DIRECTION, 0);
+    telemetry.deliver(MOTORTEMP, 62);
+    QVERIFY(lost.wait(2000));
+    QVERIFY(!vcu.tsOn());
+    QVERIFY(qIsNaN(car.torqueLimit()));
+    QVERIFY(qIsNaN(car.regenLimit()));
+    QVERIFY(!car.tractionControl());
+    QVERIFY(qIsNaN(car.speed()));
+    QCOMPARE(car.lowVoltageLevel(), Car::Missing);
+    QVERIFY(!car.reverse());
+    QCOMPARE(car.motorTemp(), 62.0);
+    QCOMPARE(car.topSpeed(), 30.0);
+    telemetry.deliver(MPH, 12);
+    QCOMPARE(car.speed(), 12.0);
+  }
+
   // A page shows a reading with its unit, and "– –" until it's heard
   void carTextShowsMissingReadings() {
     QCOMPARE(Car::text(qQNaN(), "°"), QString("– –"));

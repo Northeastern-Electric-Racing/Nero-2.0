@@ -7,7 +7,7 @@ Row {
     id: slot
 
     required property string label
-    // A reading, dim and "– –" until it's heard
+    // A reading, dim and "– –" while it's NaN, not heard
     required property real value
     required property string unit
 

@@ -54,6 +54,8 @@ signals:
   void navIndexChanged();
   void homeMenuChanged();
   void opened();
+  // Nothing heard from the VCU for a second
+  void lost();
   void tsOnChanged();
   void functionalStateChanged();
   void stateRejectionChanged();

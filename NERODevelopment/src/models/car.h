@@ -8,7 +8,8 @@
 
 /**
  * @brief Every reading the pages show, each held once. A reading is NaN until
- * the car first sends it, so a page can tell a 0 from no data.
+ * the car first sends it, and again once the VCU that sends it goes quiet, so
+ * a page can tell a 0 from no data.
  */
 class Car : public QObject {
   Q_OBJECT
@@ -59,7 +60,7 @@ class Car : public QObject {
                  tractionControlChanged FINAL)
 
 public:
-  // Missing until the reading is first heard
+  // Missing while the reading is NaN
   enum Level { Missing, Ok, Warn };
   Q_ENUM(Level)
 
@@ -92,6 +93,10 @@ public:
   // A reading as a page shows it, with its unit, or "– –" until it's heard
   Q_INVOKABLE static QString text(double reading, const QString &unit = {},
                                   int decimals = 0);
+
+public slots:
+  // Forgets what only the VCU sends, for when it goes quiet
+  void forgetVcu();
 
 signals:
   void speedChanged();

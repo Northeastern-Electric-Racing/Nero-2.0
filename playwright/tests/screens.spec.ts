@@ -382,6 +382,16 @@ test("vcu-lost", async ({ page, mock }) => {
   await shows(page, "vcu-lost");
 });
 
+// A quiet VCU's readings aren't live, so a page stops showing them
+// look: No VCU top left, TS grey; a dim – – over mph; D lit; Motor 62° and Pack 41° as before, LV a dim – –
+// over unfilled ticks
+test("pit-vcu-lost", async ({ page, mock }) => {
+  await run(page, mock, [open(PAGE.PIT)]);
+  await mock.vcuLost();
+  await page.clock.runFor(1000);
+  await shows(page, "pit-vcu-lost");
+});
+
 // Games animate on their own, so check Flappy Bird opens and its game loop runs
 test("flappy-bird", async ({ page, mock }) => {
   await run(page, mock, [open(PAGE.GAMES)]);

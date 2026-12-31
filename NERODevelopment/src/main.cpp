@@ -42,6 +42,8 @@ int main(int argc, char *argv[]) {
   Game2048Controller game2048Controller(&model);
   EnduranceController enduranceController(&model);
 
+  QObject::connect(&vcu, &Vcu::lost, &car, &Car::forgetVcu);
+
   // Every topic is registered now, so the transport knows what to subscribe to
   startTransport(&telemetry);
 

@@ -108,6 +108,20 @@ void Car::derive() {
   }
 }
 
+// A quiet VCU's last values aren't live, so its readings go back to not heard
+// and its states to off. The maxima stay, being the run's
+void Car::forgetVcu() {
+  set(m_speed, qQNaN(), &Car::speedChanged);
+  set(m_lowVoltage, qQNaN(), &Car::lowVoltageChanged);
+  set(m_torqueLimit, qQNaN(), &Car::torqueLimitChanged);
+  set(m_regenLimit, qQNaN(), &Car::regenLimitChanged);
+  if (std::exchange(m_reverse, false))
+    emit reverseChanged();
+  if (std::exchange(m_tractionControl, false))
+    emit tractionControlChanged();
+  derive();
+}
+
 QString Car::text(double reading, const QString &unit, int decimals) {
   if (std::isnan(reading))
     return QStringLiteral("– –");
