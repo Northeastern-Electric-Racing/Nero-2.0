@@ -27,7 +27,7 @@ Rectangle {
     TwoWayGauge {
         x: 150
         y: 102
-        share: EnduranceController.powerShare
+        share: Car.powerShare
         showsReadout: true
 
         // Speed's baseline where the mock's sits in the ring
@@ -35,7 +35,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 147
-            value: EnduranceController.speed
+            value: Car.text(Car.speed)
             unit: "mph"
         }
     }
@@ -52,7 +52,7 @@ Rectangle {
     TorqueBar {
         x: 506
         y: 277
-        value: EnduranceController.torqueLimit
+        value: Car.torqueLimit
     }
 
     // Along the bottom edge as the mock spaces them, each amber past the limit its bar shows on Pit and Performance
@@ -62,20 +62,20 @@ Rectangle {
         spacing: 25
 
         Lamp {
-            text: "Motor " + EnduranceController.motorTemp + "°"
-            tone: EnduranceController.motorTemp > Limits.motorTemp ? Theme.warn : Theme.ok
+            text: "Motor " + Car.text(Car.motorTemp, "°")
+            tone: Car.motorTemp > Limits.motorTemp ? Theme.warn : Theme.ok
         }
         Lamp {
-            text: "Pack " + EnduranceController.packTemp + "°"
-            tone: EnduranceController.packTemp > Limits.packTemp ? Theme.warn : Theme.ok
+            text: "Pack " + Car.text(Car.packTemp, "°")
+            tone: Car.packTemp > Limits.packTemp ? Theme.warn : Theme.ok
         }
         Lamp {
-            text: "Controller " + EnduranceController.inverterTemp + "°"
-            tone: EnduranceController.inverterTemp > Limits.controllerTemp ? Theme.warn : Theme.ok
+            text: "Controller " + Car.text(Car.inverterTemp, "°")
+            tone: Car.inverterTemp > Limits.controllerTemp ? Theme.warn : Theme.ok
         }
         Lamp {
-            text: "LV " + EnduranceController.lowVoltage.toFixed(1) + " V"
-            tone: EnduranceController.lowVoltage < Limits.lowVoltage ? Theme.warn : Theme.ok
+            text: "LV " + Car.text(Car.lowVoltage, " V", 1)
+            tone: Car.lowVoltage < Limits.lowVoltage ? Theme.warn : Theme.ok
         }
     }
 }
