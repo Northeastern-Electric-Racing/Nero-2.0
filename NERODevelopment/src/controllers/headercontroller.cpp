@@ -1,14 +1,9 @@
 #include "headercontroller.h"
-#include "../utils/data_type_names.h"
 #include <QDateTime>
 #include <algorithm>
 
-HeaderController::HeaderController(Model *model, Telemetry *telemetry,
-                                   QObject *parent)
+HeaderController::HeaderController(Telemetry *telemetry, QObject *parent)
     : QObject{parent} {
-  this->m_model = model;
-  connect(m_model, &Model::onCurrentDataChange, this,
-          &HeaderController::currentDataDidChange);
   // The fault families of the BMS and the VCU; the BMS's
   // BMS/Faults/Critically_Faulted, a summary rather than a fault, is in none
   for (const QString &board : {"BMS", "VCU"}) {
@@ -49,13 +44,4 @@ void HeaderController::onFault(const QString &topic, bool active,
   emit faultsChanged();
   if (critical)
     emit criticalFaultRaised(topic);
-}
-
-void HeaderController::currentDataDidChange() {
-  // Keep the last value heard, so a message on another topic doesn't blank it
-  const std::optional<float> stateOfCharge = m_model->getStateOfCharge();
-  if (stateOfCharge && stateOfCharge != m_stateOfCharge) {
-    m_stateOfCharge = stateOfCharge;
-    emit stateOfChargeChanged();
-  }
 }

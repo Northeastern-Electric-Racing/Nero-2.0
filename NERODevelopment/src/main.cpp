@@ -33,7 +33,7 @@ int main(int argc, char *argv[]) {
   Model *model = &raspberryModel;
   Car car(&telemetry);
 
-  HeaderController headerController(model, &telemetry);
+  HeaderController headerController(&telemetry);
   OffViewController offViewController(model);
   Vcu vcu(&telemetry);
   Buttons buttons(&telemetry);

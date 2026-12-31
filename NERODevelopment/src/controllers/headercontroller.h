@@ -2,7 +2,7 @@
 #define HEADERCONTROLLER_H
 
 #include "../constants/fault_names.h"
-#include "../models/model.h"
+#include "../models/telemetry.h"
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
@@ -39,39 +39,23 @@ class HeaderController : public QObject {
   Q_PROPERTY(QList<Fault> faults READ faults NOTIFY faultsChanged FINAL)
   Q_PROPERTY(int criticalCount READ criticalCount NOTIFY faultsChanged FINAL)
   Q_PROPERTY(int warningCount READ warningCount NOTIFY faultsChanged FINAL)
-  Q_PROPERTY(
-      int stateOfCharge READ stateOfCharge NOTIFY stateOfChargeChanged FINAL)
-  Q_PROPERTY(bool stateOfChargeKnown READ stateOfChargeKnown NOTIFY
-                 stateOfChargeChanged FINAL)
 
 public:
-  explicit HeaderController(Model *model, Telemetry *telemetry,
-                            QObject *parent = nullptr);
+  explicit HeaderController(Telemetry *telemetry, QObject *parent = nullptr);
   // The active faults, critical first, then newest first
   QList<Fault> faults() const { return m_faults; }
   int criticalCount() const;
   int warningCount() const { return m_faults.size() - criticalCount(); }
-  // Whole percent, 0 until the BMS first sends it
-  int stateOfCharge() const {
-    return static_cast<int>(m_stateOfCharge.value_or(0));
-  }
-  bool stateOfChargeKnown() const { return m_stateOfCharge.has_value(); }
 
 signals:
   void faultsChanged();
   // A critical fault went active, for the Faults popup to open at
   void criticalFaultRaised(const QString &topic);
-  void stateOfChargeChanged();
-
-public slots:
-  void currentDataDidChange();
 
 private:
   void onFault(const QString &topic, bool active, bool critical);
 
-  Model *m_model;
   QList<Fault> m_faults;
-  std::optional<float> m_stateOfCharge;
 };
 
 #endif // HEADERCONTROLLER_H

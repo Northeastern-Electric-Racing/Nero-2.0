@@ -90,8 +90,7 @@ private slots:
   // summary topic is not a fault
   void faultsListByFamily() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
-    HeaderController header(&model, &telemetry);
+    HeaderController header(&telemetry);
     QSignalSpy raised(&header, &HeaderController::criticalFaultRaised);
     telemetry.deliver("BMS/Faults/Critical/Pack_too_hot", 1);
     telemetry.deliver("VCU/Faults/Non-Critical/BSPD_PREFAULT", 1);
@@ -120,7 +119,7 @@ private slots:
     RaspberryModel model(&telemetry);
     Vcu vcu(&telemetry);
     Buttons buttons(&telemetry);
-    HeaderController header(&model, &telemetry);
+    HeaderController header(&telemetry);
     const QStringList keys = telemetry.keys();
     QCOMPARE(keys.size(), 35);
     for (const QString &key :
