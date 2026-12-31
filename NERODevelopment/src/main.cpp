@@ -10,7 +10,6 @@
 #include "controllers/headercontroller.h"
 #include "controllers/offviewcontroller.h"
 #include "controllers/snakecontroller.h"
-#include "controllers/speedcontroller.h"
 #include "controllers/vcu.h"
 #include "import_qml_plugins.h"
 #include "models/car.h"
@@ -43,7 +42,6 @@ int main(int argc, char *argv[]) {
   DoomController doomController;
   Game2048Controller game2048Controller(model);
   EnduranceController enduranceController(model);
-  SpeedController speedController(model);
 
   // Every topic is registered now, so the transport knows what to subscribe to
   startTransport(&telemetry);
@@ -70,8 +68,6 @@ int main(int argc, char *argv[]) {
                                       &headerController);
   engine.setExternalSingletonInstance("Main", "OffViewController",
                                       &offViewController);
-  engine.setExternalSingletonInstance("Main", "SpeedController",
-                                      &speedController);
   engine.setExternalSingletonInstance("Main", "EnduranceController",
                                       &enduranceController);
   engine.setExternalSingletonInstance("Main", "FlappyBirdController",

@@ -83,7 +83,6 @@ set(PROJECT_SOURCES
     src/controllers/vcu.h
     src/controllers/buttons.h
     src/controllers/flappybirdcontroller.h
-    src/controllers/speedcontroller.h
     src/controllers/snakecontroller.h
     src/controllers/game2048controller.h
     src/controllers/doomcontroller.h
@@ -110,7 +109,6 @@ set(PROJECT_SOURCES
     src/controllers/vcu.cpp
     src/controllers/buttons.cpp
     src/controllers/flappybirdcontroller.cpp
-    src/controllers/speedcontroller.cpp
     src/controllers/snakecontroller.cpp
     src/controllers/game2048controller.cpp
     src/controllers/doomcontroller.cpp
