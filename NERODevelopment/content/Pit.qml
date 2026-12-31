@@ -54,21 +54,18 @@ Rectangle {
             }
         }
 
-        MotorTempBar {
-            value: Car.motorTemp
-        }
-        PackTempBar {
-            value: Car.packTemp
-        }
+        MotorTempBar {}
+        PackTempBar {}
         // Nero picks this scale and limit, since the car publishes none
         TickBar {
             label: "LV"
             value: Car.lowVoltage
-            text: Car.text(value, " V", 1)
+            unit: " V"
+            decimals: 1
             from: 18
             to: 28
-            limit: Limits.lowVoltage
-            warnsBelow: true
+            limit: Car.lowVoltageLimit
+            level: Car.lowVoltageLevel
         }
     }
 }

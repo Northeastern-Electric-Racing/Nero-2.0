@@ -40,24 +40,19 @@ Rectangle {
         y: 98
         spacing: 19
 
-        PackTempBar {
-            value: Car.packTemp
-        }
-        MotorTempBar {
-            value: Car.motorTemp
-        }
+        PackTempBar {}
+        MotorTempBar {}
         // Nero picks this scale and limit, since the car publishes none
         TickBar {
             label: "Controller"
             value: Car.inverterTemp
-            text: Car.text(value, "°")
+            unit: "°"
             from: 0
             to: 90
-            limit: Limits.controllerTemp
+            limit: Car.inverterTempLimit
+            level: Car.inverterTempLevel
         }
-        TorqueBar {
-            value: Car.torqueLimit
-        }
+        TorqueBar {}
     }
 
     // The run's reference values, centred along the bottom edge

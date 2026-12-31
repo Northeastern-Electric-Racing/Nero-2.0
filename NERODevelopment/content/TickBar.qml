@@ -1,29 +1,31 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Main
 import NERO
 
 // A reading as its name and value over 16 slanted ticks that fill along a fixed scale, the tick holding its
-// limit amber, and the value and filled ticks amber once past the limit
+// limit amber, the value and filled ticks amber while it warns, and the value dim until it's heard
 Column {
     id: bar
 
     required property string label
+    // NaN until it's heard
     required property real value
-    // The value as shown, with its unit
-    required property string text
+    // What follows the value as shown, and the decimals it shows
+    property string unit
+    property int decimals: 0
     required property real from
     required property real to
-    // None for a reading without one, such as a percent: no amber tick, and never past it
+    // None for a reading without one, such as a percent: no amber tick
     property real limit: NaN
-    // A voltage warns under its limit, a temperature over it
-    property bool warnsBelow: false
+    // A Car.Level: where the reading stands against its limit. One without a limit is only missing or fine
+    property int level: value === value ? Car.Ok : Car.Missing
 
     readonly property int tickCount: 16
     // A tick lights once the value covers it, and the limit's is the one it falls in
     readonly property int filledTicks: Math.floor(Math.max(0, Math.min((value - from) / (to - from), 1)) * tickCount)
     readonly property int limitTick: isNaN(limit) ? -1 : Math.floor((limit - from) / (to - from) * tickCount)
-    readonly property bool pastLimit: warnsBelow ? value < limit : value > limit
 
     // A pixel under the mock's 8, since Qt's line box for the label is a pixel taller than Figma's
     spacing: 7
@@ -37,8 +39,8 @@ Column {
             font: Theme.labelLight
         }
         Text {
-            text: bar.text
-            color: bar.pastLimit ? Theme.warn : Theme.ink
+            text: Car.text(bar.value, bar.unit, bar.decimals)
+            color: [Theme.dim, Theme.ink, Theme.warn][bar.level]
             font: Theme.labelLight
         }
     }
@@ -60,7 +62,7 @@ Column {
                 height: 16
                 rotation: 20
                 antialiasing: true
-                color: index === bar.limitTick || (bar.pastLimit && index < bar.filledTicks) ? Theme.warn : index < bar.filledTicks ? Theme.ink : Theme.track
+                color: index === bar.limitTick || (bar.level === Car.Warn && index < bar.filledTicks) ? Theme.warn : index < bar.filledTicks ? Theme.ink : Theme.track
             }
         }
     }
