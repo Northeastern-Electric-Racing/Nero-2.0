@@ -1,6 +1,5 @@
 #include "../src/controllers/buttons.h"
 #include "../src/controllers/headercontroller.h"
-#include "../src/controllers/homecontroller.h"
 #include "../src/controllers/offviewcontroller.h"
 #include "../src/controllers/vcu.h"
 #include "../src/models/car.h"
@@ -104,15 +103,15 @@ private slots:
     QCOMPARE(header.criticalCount(), 0);
   }
 
-  // One topic reaches both objects that registered it
+  // One topic reaches both objects that read it
   void oneTopicReachesTwoObjects() {
     Telemetry telemetry;
     RaspberryModel model(&telemetry);
-    HomeController home(&model);
+    OffViewController offPage(&model);
     Vcu vcu(&telemetry);
     telemetry.deliver(TSMS, 1);
     QVERIFY(vcu.tsOn());
-    QVERIFY(home.status());
+    QCOMPARE(offPage.attributeStatus().value(TSMS).toInt(), 1);
   }
 
   // MQTT subscribes to what the objects registered, and to nothing else
@@ -128,29 +127,6 @@ private slots:
          {MPH, LVVOLTAGE, HVCNCTR, MODEINDEX, FUNCTIONALSTATE, BUTTONID})
       QVERIFY2(keys.contains(key), qPrintable(key));
     QVERIFY(keys.contains("VCU/Faults/Non-Critical/#"));
-  }
-
-  // A reading reaches its page rounded, and announces the change once
-  void readingReachesItsPage() {
-    Telemetry telemetry;
-    RaspberryModel model(&telemetry);
-    HomeController home(&model);
-    QSignalSpy speedChanged(&home, &HomeController::speedChanged);
-    telemetry.deliver(MPH, 42.4f);
-    QCOMPARE(home.speed(), 42);
-    QCOMPARE(speedChanged.count(), 1);
-  }
-
-  // LV voltage reads 0 until its first message, then the value sent
-  void lowVoltageBeforeFirstMessage() {
-    Telemetry telemetry;
-    RaspberryModel model(&telemetry);
-    HomeController home(&model);
-    QCOMPARE(home.lowVoltage(), 0.0f);
-    telemetry.deliver(MPH, 1);
-    QCOMPARE(home.lowVoltage(), 0.0f);
-    telemetry.deliver(LVVOLTAGE, 12.5f);
-    QCOMPARE(home.lowVoltage(), 12.5f);
   }
 
   // A reading is NaN until its first message, then reaches Car converted, and
@@ -228,12 +204,11 @@ private slots:
   // A message with no values leaves the reading as it was
   void messageWithNoValues() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
-    HomeController home(&model);
+    Car car(&telemetry);
     telemetry.deliver(MPH, 30);
     QProtobufSerializer serializer;
     telemetry.receive(MPH, serverdata::v2::ServerData().serialize(&serializer));
-    QCOMPARE(home.speed(), 30);
+    QCOMPARE(car.speed(), 30.0);
   }
 };
 

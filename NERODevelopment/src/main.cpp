@@ -8,7 +8,6 @@
 #include "controllers/flappybirdcontroller.h"
 #include "controllers/game2048controller.h"
 #include "controllers/headercontroller.h"
-#include "controllers/homecontroller.h"
 #include "controllers/offviewcontroller.h"
 #include "controllers/snakecontroller.h"
 #include "controllers/speedcontroller.h"
@@ -35,7 +34,6 @@ int main(int argc, char *argv[]) {
   Model *model = &raspberryModel;
   Car car(&telemetry);
 
-  HomeController homeController(model);
   HeaderController headerController(model, &telemetry);
   OffViewController offViewController(model);
   Vcu vcu(&telemetry);
@@ -70,8 +68,6 @@ int main(int argc, char *argv[]) {
   engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
   engine.setExternalSingletonInstance("Main", "HeaderController",
                                       &headerController);
-  engine.setExternalSingletonInstance("Main", "HomeController",
-                                      &homeController);
   engine.setExternalSingletonInstance("Main", "OffViewController",
                                       &offViewController);
   engine.setExternalSingletonInstance("Main", "SpeedController",
