@@ -15,13 +15,10 @@ qt6_add_qml_module(content
         ValueText.qml
         LabelText.qml
         DirectionView.qml
-        DetailDisplay.qml
-        OffScreen.qml
 
         ThermometerValueComponent.qml
         BatteryValueComponent.qml
         Spacer.qml
-        ValueDisplay.qml
         DescriptionModal.qml
         NavigationController.qml
         HomeMenuItem.qml
