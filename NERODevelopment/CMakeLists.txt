@@ -177,7 +177,6 @@ set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
 # include the qml config
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
-include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
 include(${CMAKE_CURRENT_SOURCE_DIR}/insight)
 
 # tst_main feeds the Main library's objects with no app, broker or window; it builds wherever
