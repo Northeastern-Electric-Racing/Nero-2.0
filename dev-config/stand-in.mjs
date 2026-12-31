@@ -1,7 +1,7 @@
 // The fake car, in car units: what the pages show and the stand-in VCU's rules. The Docker mock runs it on the
 // broker for the native app (dev-vcu.mjs), and Playwright runs it inside the page (playwright/mock.mjs)
 
-// What Calypso doesn't send
+// What the fake car sends, fixed unless the Docker mock's lap moves it
 export const VALUES = {
   // Calypso doesn't simulate these
   "BMS/Pack/SoC": [0.57],
@@ -25,10 +25,7 @@ export const VALUES = {
   "VCU/Shutdown/CKPT_GPIO": [1],
   "VCU/Shutdown/HVD_GPIO": [1],
   "VCU/Shutdown/HV_C_GPIO": [1],
-};
-
-// What Calypso sends live in the Docker mock, fixed here for the page, where nothing else sends it
-export const LIVE_IN_DOCKER = {
+  // Calypso simulates these, each at random on its own, so the mock turns its off (compose.nero-dev.yml)
   "DTI/Power/DC_Current": [0],
   "BMS/Commands/Max_DC_Current_Target": [150],
   "BMS/Commands/Max_DC_Brake_Current_Target": [-45],
@@ -37,11 +34,29 @@ export const LIVE_IN_DOCKER = {
   "BMS/Status/Temp_Average": [41],
 };
 
+// A lap the Docker mock repeats each minute so the gauges move: the car pulls away to 60 mph and brakes back to a
+// stop. Current follows the acceleration inside the limits above, drawn while speeding up and regen while slowing,
+// and the temperatures rise and fall with the speed
+export function drive(seconds) {
+  const lap = (seconds % 60) / 60;
+  const pace = Math.sin(Math.PI * lap) ** 2;
+  const acceleration = Math.sin(2 * Math.PI * lap);
+  const tenth = (value) => [Math.round(value * 10) / 10];
+  return {
+    "VCU/CarState/speed": tenth(60 * pace),
+    "DTI/Power/DC_Current": tenth((acceleration > 0 ? 120 : 40) * acceleration),
+    "DTI/Temps/Motor_Temperature": tenth(55 + 20 * pace),
+    "DTI/Temps/Controller_Temperature": tenth(45 + 10 * pace),
+    "BMS/Status/Temp_Average": tenth(38 + 4 * pace),
+  };
+}
+
 // Stand-in VCU navigation (Cerberus-2.0 u_statemachine.c, without gating). send(topic, values) delivers one
-// message. It uses nothing outside itself, since the page runs it from its source text
-export function vcu(send, values, index = 0, home = true) {
+// message. It uses nothing outside itself, since the page runs it from its source text. moving(seconds), if given,
+// replaces some of the values each frame, as drive does
+export function vcu(send, values, index = 0, home = true, moving) {
   const [ESC, LEFT, ENTER, RIGHT] = [0, 1, 5, 6];
-  const held = { ...values };
+  const held = {};
   // The car resends everything each frame, so an app started later gets it and a held value stays
   const frame = () => {
     // A stopped car stays quiet, whatever is pressed or set afterwards
@@ -56,8 +71,9 @@ export function vcu(send, values, index = 0, home = true) {
       "VCU/CarState/not_in_reverse": [functional === 2 ? 0 : 1],
       "VCU/CarState/functional_state": [functional],
     };
-    // A held value replaces the rules' own, in its place
-    for (const [topic, value] of Object.entries({ ...state, ...held })) send(topic, value);
+    // A held value replaces the rules' own and a moving one, in its place
+    const now = { ...state, ...values, ...moving?.(Date.now() / 1000), ...held };
+    for (const [topic, value] of Object.entries(now)) send(topic, value);
   };
   let heartbeat = setInterval(frame, 200);
   frame();

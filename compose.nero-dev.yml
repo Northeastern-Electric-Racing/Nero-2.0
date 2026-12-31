@@ -26,6 +26,9 @@ services:
       - "VCU/CarState/(nero_index|home_mode|functional_state|not_in_reverse)"
       - "--disable-topic"
       - "Wheel/Buttons/.*"
+      # The fake car sends the current, its limits and the temperatures, since a topic has one sender
+      - "--disable-topic"
+      - "DTI/Power/DC_Current|DTI/Temps/(Motor|Controller)_Temperature|BMS/Commands/Max_DC_(Brake_)?Current_Target|BMS/Status/Temp_Average"
 
   dev-vcu:
     container_name: nero-dev-vcu

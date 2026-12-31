@@ -38,7 +38,7 @@ docker compose -f compose.nero-dev.yml down
 
 ### Mock data
 
-The fake car is `dev-config/stand-in.mjs`: the stand-in VCU's navigation rules and a fixed value for everything a page shows. The Docker mock runs it on the broker and resends it all every 200 ms, next to Calypso's simulator, which sends its own topics as live random values. The Playwright tests run the same file inside the page, so they need no Docker.
+The fake car is `dev-config/stand-in.mjs`: the stand-in VCU's navigation rules and a value for everything a page shows. The Docker mock runs it on the broker and resends it all every 200 ms, driving a one-minute lap so speed, current and the temperatures move. Calypso's simulator runs beside it for every other topic, with the fake car's topics turned off, since a topic has one sender. The Playwright tests run the same file inside the page with fixed values, so they need no Docker.
 
 Hold any topic at a value, such as a fault, while the mock is up (`-m 0` clears a fault):
 
@@ -46,11 +46,7 @@ Hold any topic at a value, such as a fault, while the mock is up (`-m 0` clears 
 docker compose -f compose.nero-dev.yml exec siren-dev mosquitto_pub -i set -t set/BMS/Faults/Critical/Cell_Voltage_High -m 1
 ```
 
-The value stays until the mock restarts. To hold a topic Calypso sends, such as `DTI/Temps/Motor_Temperature`, stop its simulator first, or the two take turns:
-
-```bash
-docker compose -f compose.nero-dev.yml stop calypso-mock
-```
+The value stays until the mock restarts, and a held value stops the lap for that topic.
 
 ### Troubleshooting
 
