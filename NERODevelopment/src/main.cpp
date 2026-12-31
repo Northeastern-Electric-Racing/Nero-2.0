@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
   Car car(&telemetry);
 
   HeaderController headerController(&telemetry);
-  OffViewController offViewController(model);
+  OffViewController offViewController(model, &telemetry);
   Vcu vcu(&telemetry);
   Buttons buttons(&telemetry);
   FlappyBirdController flappyBirdController(model);

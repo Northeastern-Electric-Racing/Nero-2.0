@@ -102,15 +102,30 @@ private slots:
     QCOMPARE(header.criticalCount(), 0);
   }
 
-  // One topic reaches both objects that read it
+  // One topic reaches both objects that registered it
   void oneTopicReachesTwoObjects() {
     Telemetry telemetry;
     RaspberryModel model(&telemetry);
-    OffViewController offPage(&model);
+    OffViewController offPage(&model, &telemetry);
     Vcu vcu(&telemetry);
     telemetry.deliver(TSMS, 1);
     QVERIFY(vcu.tsOn());
     QCOMPARE(offPage.attributeStatus().value(TSMS).toInt(), 1);
+  }
+
+  // A shutdown step is OFF until its topic arrives, and an eFuse's is FAULTED
+  // once it trips, whether or not it's enabled
+  void offPageStepsFollowTheirTopics() {
+    Telemetry telemetry;
+    RaspberryModel model(&telemetry);
+    OffViewController offPage(&model, &telemetry);
+    QCOMPARE(offPage.attributeStatus().value(BMS).toInt(), 0);
+    telemetry.deliver(BMS, 1);
+    telemetry.deliver(EFUSE_MC_ENABLED, 1);
+    QCOMPARE(offPage.attributeStatus().value(BMS).toInt(), 1);
+    QCOMPARE(offPage.attributeStatus().value(MC_EFUSE).toInt(), 1);
+    telemetry.deliver(EFUSE_MC_FAULTED, 1);
+    QCOMPARE(offPage.attributeStatus().value(MC_EFUSE).toInt(), 2);
   }
 
   // MQTT subscribes to what the objects registered, and to nothing else
@@ -184,16 +199,14 @@ private slots:
   void offPageSelectionStopsAtLastStep() {
     Telemetry telemetry;
     RaspberryModel model(&telemetry);
-    OffViewController offPage(&model);
-    telemetry.deliver(MPH, 0);
+    OffViewController offPage(&model, &telemetry);
     const int lastStep = offPage.attributeStatus().count() - 1;
     QCOMPARE(lastStep, 10);
     for (int press = 0; press < 20; ++press)
       offPage.downButtonPressed();
     QCOMPARE(offPage.selectedFlowIndex(), lastStep);
     // A right press moves half the steps on, and not past the last one
-    OffViewController fromSecondStep(&model);
-    telemetry.deliver(MPH, 0);
+    OffViewController fromSecondStep(&model, &telemetry);
     fromSecondStep.downButtonPressed();
     for (int press = 0; press < 3; ++press)
       fromSecondStep.rightButtonPressed();

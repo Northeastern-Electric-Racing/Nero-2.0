@@ -5,6 +5,7 @@
 #include "../utils/attributestatus.h"
 #include "../utils/descriptioninfo.h"
 #include "buttoncontroller.h"
+#include <QHash>
 #include <QMap>
 #include <QObject>
 #include <QString>
@@ -31,7 +32,8 @@ class OffViewController : public ButtonController {
                  selectedUrlChanged FINAL);
 
 public:
-  explicit OffViewController(Model *model, QObject *parent = nullptr);
+  explicit OffViewController(Model *model, Telemetry *telemetry,
+                             QObject *parent = nullptr);
 
   QVariantMap attributeStatus() const;
   int selectedFlowIndex() const;
@@ -64,7 +66,8 @@ public slots:
   void upButtonPressed() override;
 
 private:
-  AttributeStatus mapFloatToAttributeStatus(float);
+  // The latest value of each topic the shutdown flow reads
+  QHash<QString, float> m_heard;
   QVariantMap m_attributeStatus;
   int m_selectedFlowIndex = 0;
   bool m_didSelect = 0;
