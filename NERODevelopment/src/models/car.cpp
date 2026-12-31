@@ -1,6 +1,7 @@
 #include "car.h"
 #include "../utils/data_type_names.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 
@@ -9,6 +10,21 @@ double asSent(float value) { return value; }
 double whole(float value) { return std::round(value); }
 // The car sends a ratio, and pages show a whole percent
 double wholePercent(float value) { return std::round(value * 100); }
+
+// How far back inside its limit a reading must come before its warning clears,
+// so one at its limit doesn't flicker: degrees, and volts
+constexpr double TEMP_BAND = 3;
+constexpr double LOW_VOLTAGE_BAND = 0.5;
+
+// Where a reading stands, given where it stood; a negative band warns under
+// the limit
+Car::Level levelOf(Car::Level was, double reading, double limit, double band) {
+  if (std::isnan(reading))
+    return Car::Missing;
+  const double past = band < 0 ? limit - reading : reading - limit;
+  return past > 0 || (was == Car::Warn && past > -std::abs(band)) ? Car::Warn
+                                                                  : Car::Ok;
+}
 } // namespace
 
 Car::Car(Telemetry *telemetry, QObject *parent) : QObject{parent} {
@@ -73,6 +89,23 @@ void Car::derive() {
             : limit == 0   ? std::copysign(1.0, m_current)
                            : std::clamp(m_current / std::abs(limit), -1.0, 1.0);
   set(m_powerShare, share, &Car::powerShareChanged);
+
+  // Where each limited reading stands now, announced together when any moves
+  const std::array<Level, 4> levels{
+      levelOf(m_motorTempLevel, m_motorTemp, MOTOR_TEMP_LIMIT, TEMP_BAND),
+      levelOf(m_packTempLevel, m_packTemp, PACK_TEMP_LIMIT, TEMP_BAND),
+      levelOf(m_inverterTempLevel, m_inverterTemp, INVERTER_TEMP_LIMIT,
+              TEMP_BAND),
+      levelOf(m_lowVoltageLevel, m_lowVoltage, LOW_VOLTAGE_LIMIT,
+              -LOW_VOLTAGE_BAND)};
+  if (levels != std::array{m_motorTempLevel, m_packTempLevel,
+                           m_inverterTempLevel, m_lowVoltageLevel}) {
+    m_motorTempLevel = levels[0];
+    m_packTempLevel = levels[1];
+    m_inverterTempLevel = levels[2];
+    m_lowVoltageLevel = levels[3];
+    emit levelsChanged();
+  }
 }
 
 QString Car::text(double reading, const QString &unit, int decimals) {

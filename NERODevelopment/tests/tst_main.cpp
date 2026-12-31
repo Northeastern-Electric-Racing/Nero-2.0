@@ -187,6 +187,30 @@ private slots:
     QCOMPARE(car.topSpeed(), 50.0);
   }
 
+  // A reading warns past its limit and stays warned until it's back inside by
+  // the band; LV warns under its limit
+  void carLevelsHoldThroughTheBand() {
+    Telemetry telemetry;
+    Car car(&telemetry);
+    QSignalSpy levelsChanged(&car, &Car::levelsChanged);
+    QCOMPARE(car.motorTempLevel(), Car::Missing);
+    telemetry.deliver(MOTORTEMP, 90);
+    QCOMPARE(car.motorTempLevel(), Car::Ok);
+    telemetry.deliver(MOTORTEMP, 91);
+    QCOMPARE(car.motorTempLevel(), Car::Warn);
+    telemetry.deliver(MOTORTEMP, 88);
+    QCOMPARE(car.motorTempLevel(), Car::Warn);
+    telemetry.deliver(MOTORTEMP, 87);
+    QCOMPARE(car.motorTempLevel(), Car::Ok);
+    QCOMPARE(levelsChanged.count(), 3);
+    telemetry.deliver(LVVOLTAGE, 21.4f);
+    QCOMPARE(car.lowVoltageLevel(), Car::Warn);
+    telemetry.deliver(LVVOLTAGE, 21.9f);
+    QCOMPARE(car.lowVoltageLevel(), Car::Warn);
+    telemetry.deliver(LVVOLTAGE, 22);
+    QCOMPARE(car.lowVoltageLevel(), Car::Ok);
+  }
+
   // A page shows a reading with its unit, and "– –" until it's heard
   void carTextShowsMissingReadings() {
     QCOMPARE(Car::text(qQNaN(), "°"), QString("– –"));
