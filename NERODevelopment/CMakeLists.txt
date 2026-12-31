@@ -154,7 +154,7 @@ if(EMSCRIPTEN)
     configure_file(../playwright/index.html index.html COPYONLY)
 else()
     find_package(Qt6 REQUIRED COMPONENTS Mqtt)
-    target_sources(Main PRIVATE src/models/mqtt_client.h src/models/mqtt_client.cpp)
+    target_sources(Main PRIVATE src/models/mqtt_client.cpp)
     target_link_libraries(Main PUBLIC Qt6::Mqtt)
 endif()
 
