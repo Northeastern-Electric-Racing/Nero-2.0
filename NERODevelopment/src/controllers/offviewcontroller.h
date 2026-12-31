@@ -1,7 +1,7 @@
 #ifndef OFFVIEWCONTROLLER_H
 #define OFFVIEWCONTROLLER_H
 
-#include "../models/model.h"
+#include "../models/telemetry.h"
 #include "../utils/attributestatus.h"
 #include "../utils/descriptioninfo.h"
 #include "buttoncontroller.h"
@@ -32,8 +32,7 @@ class OffViewController : public ButtonController {
                  selectedUrlChanged FINAL);
 
 public:
-  explicit OffViewController(Model *model, Telemetry *telemetry,
-                             QObject *parent = nullptr);
+  explicit OffViewController(Telemetry *telemetry, QObject *parent = nullptr);
 
   QVariantMap attributeStatus() const;
   int selectedFlowIndex() const;

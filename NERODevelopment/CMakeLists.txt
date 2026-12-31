@@ -89,7 +89,6 @@ set(PROJECT_SOURCES
 
     # Headers - Models
     src/models/car.h
-    src/models/model.h
     src/models/telemetry.h
     src/models/transport.h
 

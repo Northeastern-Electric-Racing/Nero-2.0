@@ -2,9 +2,8 @@
 #include "../utils/data_type_names.h"
 #include <QDebug>
 
-OffViewController::OffViewController(Model *model, Telemetry *telemetry,
-                                     QObject *parent)
-    : ButtonController{model, parent} {
+OffViewController::OffViewController(Telemetry *telemetry, QObject *parent)
+    : ButtonController{parent} {
   for (const QString &topic :
        {EFUSE_SHUTDOWN_ENABLED, EFUSE_SHUTDOWN_FAULTED, EFUSE_MC_ENABLED,
         EFUSE_MC_FAULTED, BMS, IMD, BSPD, BOTS, INERTIA, CPBRB, TSMS, HVDINTRLK,

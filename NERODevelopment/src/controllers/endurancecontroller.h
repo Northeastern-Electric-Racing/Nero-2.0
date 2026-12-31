@@ -24,7 +24,7 @@ class EnduranceController : public ButtonController {
       int lastTime READ lastTime WRITE setLastTime NOTIFY lastTimeChanged)
 
 public:
-  explicit EnduranceController(Model *model, QObject *parent = nullptr);
+  explicit EnduranceController(QObject *parent = nullptr);
   int currentTime() const;
   int fastestTime() const;
   int lastTime() const;

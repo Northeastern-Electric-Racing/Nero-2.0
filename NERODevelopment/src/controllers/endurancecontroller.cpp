@@ -1,8 +1,8 @@
 #include "endurancecontroller.h"
 #include <QDebug>
 
-EnduranceController::EnduranceController(Model *model, QObject *parent)
-    : ButtonController{model, parent}, m_updateTimer(new QTimer(this)),
+EnduranceController::EnduranceController(QObject *parent)
+    : ButtonController{parent}, m_updateTimer(new QTimer(this)),
       m_timerRunning(false) {
   connect(m_updateTimer, &QTimer::timeout, this,
           &EnduranceController::updateCurrentTime);

@@ -3,8 +3,8 @@
 
 static const QString kHighScoreKey = "scores/flappybird";
 
-FlappyBirdController::FlappyBirdController(Model *model, QObject *parent)
-    : ButtonController{model, parent} {
+FlappyBirdController::FlappyBirdController(QObject *parent)
+    : ButtonController{parent} {
   m_bestScore = HighScores::load(kHighScoreKey);
 }
 

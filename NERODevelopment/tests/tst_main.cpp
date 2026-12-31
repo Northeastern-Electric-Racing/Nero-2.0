@@ -1,12 +1,13 @@
 #include "../src/controllers/buttons.h"
 #include "../src/controllers/headercontroller.h"
 #include "../src/controllers/offviewcontroller.h"
+#include "../src/controllers/snakecontroller.h"
 #include "../src/controllers/vcu.h"
 #include "../src/models/car.h"
-#include "../src/models/model.h"
 #include "../src/models/telemetry.h"
 #include "../src/utils/data_type_names.h"
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <serverdata.qpb.h>
 
@@ -59,7 +60,7 @@ private slots:
     QCOMPARE(sent.first().at(1).toFloat(), 5.0f);
   }
 
-  // The mirror follows the VCU's own topics with no model between them
+  // The mirror follows the VCU's own topics with nothing between them
   void vcuMirrorsWhatTheVcuSends() {
     Telemetry telemetry;
     Vcu vcu(&telemetry);
@@ -70,6 +71,22 @@ private slots:
     QVERIFY(!vcu.homeMenu());
     QCOMPARE(vcu.navIndex(), 3);
     QVERIFY(vcu.tsOn());
+  }
+
+  // Snake's score goes out for the car to log, its best kept in a folder of
+  // the test's own
+  void snakeSendsItsScore() {
+    QTemporaryDir kept;
+    qputenv("NERO_DATA_DIR", kept.path().toUtf8());
+    Telemetry telemetry;
+    SnakeController snake(&telemetry);
+    QSignalSpy sent(&telemetry, &Telemetry::sent);
+    snake.saveScore(7);
+    qunsetenv("NERO_DATA_DIR");
+    QCOMPARE(sent.count(), 1);
+    QCOMPARE(sent.first().at(0).toString(), QString("SNAKE/SCORE"));
+    QCOMPARE(sent.first().at(1).toFloat(), 7.0f);
+    QCOMPARE(snake.bestScore(), 7);
   }
 
   // A press from the wheel is announced, and one from the keyboard goes out
@@ -105,8 +122,7 @@ private slots:
   // One topic reaches both objects that registered it
   void oneTopicReachesTwoObjects() {
     Telemetry telemetry;
-    Model model(&telemetry);
-    OffViewController offPage(&model, &telemetry);
+    OffViewController offPage(&telemetry);
     Vcu vcu(&telemetry);
     telemetry.deliver(TSMS, 1);
     QVERIFY(vcu.tsOn());
@@ -117,8 +133,7 @@ private slots:
   // once it trips, whether or not it's enabled
   void offPageStepsFollowTheirTopics() {
     Telemetry telemetry;
-    Model model(&telemetry);
-    OffViewController offPage(&model, &telemetry);
+    OffViewController offPage(&telemetry);
     QCOMPARE(offPage.attributeStatus().value(BMS).toInt(), 0);
     telemetry.deliver(BMS, 1);
     telemetry.deliver(EFUSE_MC_ENABLED, 1);
@@ -131,9 +146,8 @@ private slots:
   // MQTT subscribes to what the objects registered, and to nothing else
   void keysAreWhatTheObjectsRegistered() {
     Telemetry telemetry;
-    Model model(&telemetry);
     Car car(&telemetry);
-    OffViewController offPage(&model, &telemetry);
+    OffViewController offPage(&telemetry);
     Vcu vcu(&telemetry);
     Buttons buttons(&telemetry);
     HeaderController header(&telemetry);
@@ -255,15 +269,14 @@ private slots:
   // The Off page's selection stops on its last shutdown step
   void offPageSelectionStopsAtLastStep() {
     Telemetry telemetry;
-    Model model(&telemetry);
-    OffViewController offPage(&model, &telemetry);
+    OffViewController offPage(&telemetry);
     const int lastStep = offPage.attributeStatus().count() - 1;
     QCOMPARE(lastStep, 10);
     for (int press = 0; press < 20; ++press)
       offPage.downButtonPressed();
     QCOMPARE(offPage.selectedFlowIndex(), lastStep);
     // A right press moves half the steps on, and not past the last one
-    OffViewController fromSecondStep(&model, &telemetry);
+    OffViewController fromSecondStep(&telemetry);
     fromSecondStep.downButtonPressed();
     for (int press = 0; press < 3; ++press)
       fromSecondStep.rightButtonPressed();
