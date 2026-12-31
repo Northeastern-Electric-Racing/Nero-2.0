@@ -90,6 +90,7 @@ set(PROJECT_SOURCES
     src/controllers/doomcontroller.h
 
     # Headers - Models
+    src/models/car.h
     src/models/model.h
     src/models/raspberry_model.h
     src/models/telemetry.h
@@ -117,6 +118,7 @@ set(PROJECT_SOURCES
     src/controllers/doomcontroller.cpp
 
     # Implementation - Models
+    src/models/car.cpp
     src/models/model.cpp
     src/models/raspberry_model.cpp
     src/models/telemetry.cpp
@@ -139,7 +141,7 @@ target_link_libraries(NEROApp PRIVATE Main Mainplugin)
 target_include_directories(Main PRIVATE ${DOOMGENERIC_DIR})
 
 # QML type registration includes QML_ELEMENT headers by file name
-target_include_directories(Main PUBLIC src/controllers)
+target_include_directories(Main PUBLIC src/controllers src/models)
 
 # Add protobuf
 qt_add_protobuf(Main

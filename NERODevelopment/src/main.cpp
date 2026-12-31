@@ -14,6 +14,7 @@
 #include "controllers/speedcontroller.h"
 #include "controllers/vcu.h"
 #include "import_qml_plugins.h"
+#include "models/car.h"
 #include "models/raspberry_model.h"
 #include "models/telemetry.h"
 #include "models/transport.h"
@@ -32,6 +33,7 @@ int main(int argc, char *argv[]) {
   Telemetry telemetry;
   RaspberryModel raspberryModel(&telemetry);
   Model *model = &raspberryModel;
+  Car car(&telemetry);
 
   HomeController homeController(model);
   HeaderController headerController(model, &telemetry);
@@ -61,8 +63,9 @@ int main(int argc, char *argv[]) {
   // engine can resolve "image://doom/..." when DoomView.qml is loaded.
   engine.addImageProvider("doom", doomController.createImageProvider());
 
-  // Give QML each controller as a typed singleton of the Main module, so
+  // Give QML each object as a typed singleton of the Main module, so
   // qmllint and qmlcachegen check its use, before loadFromModule reads one
+  engine.setExternalSingletonInstance("Main", "Car", &car);
   engine.setExternalSingletonInstance("Main", "Vcu", &vcu);
   engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
   engine.setExternalSingletonInstance("Main", "HeaderController",

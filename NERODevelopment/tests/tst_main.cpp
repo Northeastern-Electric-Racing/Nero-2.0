@@ -3,6 +3,7 @@
 #include "../src/controllers/homecontroller.h"
 #include "../src/controllers/offviewcontroller.h"
 #include "../src/controllers/vcu.h"
+#include "../src/models/car.h"
 #include "../src/models/raspberry_model.h"
 #include "../src/models/telemetry.h"
 #include "../src/utils/data_type_names.h"
@@ -150,6 +151,58 @@ private slots:
     QCOMPARE(home.lowVoltage(), 0.0f);
     telemetry.deliver(LVVOLTAGE, 12.5f);
     QCOMPARE(home.lowVoltage(), 12.5f);
+  }
+
+  // A reading is NaN until its first message, then reaches Car converted, and
+  // announces a change once
+  void carHoldsEachReadingOnce() {
+    Telemetry telemetry;
+    Car car(&telemetry);
+    QSignalSpy speedChanged(&car, &Car::speedChanged);
+    QVERIFY(qIsNaN(car.speed()));
+    QVERIFY(qIsNaN(car.topSpeed()));
+    telemetry.deliver(MPH, 42.4f);
+    telemetry.deliver(MPH, 41.6f);
+    telemetry.deliver(STATEOFCHARGE, 0.575f);
+    telemetry.deliver(LVVOLTAGE, 24.6f);
+    telemetry.deliver(DIRECTION, 0);
+    QCOMPARE(car.speed(), 42.0);
+    QCOMPARE(speedChanged.count(), 1);
+    QCOMPARE(car.stateOfCharge(), 58.0);
+    QCOMPARE(car.lowVoltage(), double(24.6f));
+    QVERIFY(car.reverse());
+    QVERIFY(qIsNaN(car.motorTemp()));
+  }
+
+  // Power share is the current over DCL, or over CCL while regenerating, and
+  // the maxima keep the most seen, regen never counting as drawn
+  void carDerivesShareAndMaxima() {
+    Telemetry telemetry;
+    Car car(&telemetry);
+    telemetry.deliver(CURRENT, -30);
+    QVERIFY(qIsNaN(car.powerShare()));
+    QCOMPARE(car.maxDraw(), 0.0);
+    telemetry.deliver(CCL, -60);
+    QCOMPARE(car.powerShare(), -0.5);
+    telemetry.deliver(DCL, 150);
+    telemetry.deliver(CURRENT, 75);
+    telemetry.deliver(CURRENT, 300);
+    telemetry.deliver(CURRENT, 15);
+    QCOMPARE(car.powerShare(), 0.1);
+    QCOMPARE(car.maxDraw(), 300.0);
+    telemetry.deliver(MPH, 50);
+    telemetry.deliver(MPH, 20);
+    QCOMPARE(car.topSpeed(), 50.0);
+  }
+
+  // A page shows a reading with its unit, and "– –" until it's heard
+  void carTextShowsMissingReadings() {
+    QCOMPARE(Car::text(qQNaN(), "°"), QString("– –"));
+    QCOMPARE(Car::text(62, "°"), QString("62°"));
+    QCOMPARE(Car::text(24.6f, " V", 1), QString("24.6 V"));
+    QCOMPARE(Car::text(149.7), QString("150"));
+    QCOMPARE(Car::text(-0.3), QString("0"));
+    QCOMPARE(Car::text(-0.04, " V", 1), QString("0.0 V"));
   }
 
   // The Off page's selection stops on its last shutdown step
