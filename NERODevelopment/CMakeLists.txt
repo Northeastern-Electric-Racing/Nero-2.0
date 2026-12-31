@@ -90,13 +90,11 @@ set(PROJECT_SOURCES
     # Headers - Models
     src/models/car.h
     src/models/model.h
-    src/models/raspberry_model.h
     src/models/telemetry.h
     src/models/transport.h
 
     # Headers - Utils
     src/utils/data_type_names.h
-    src/utils/server_data.h
     src/utils/attributestatus.h
     src/utils/descriptioninfo.h
     src/utils/high_scores.h
@@ -115,12 +113,9 @@ set(PROJECT_SOURCES
 
     # Implementation - Models
     src/models/car.cpp
-    src/models/model.cpp
-    src/models/raspberry_model.cpp
     src/models/telemetry.cpp
 
     # Implementation - Utils
-    src/utils/server_data.cpp
     src/utils/descriptioninfo.cpp
 )
 

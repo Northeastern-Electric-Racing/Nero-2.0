@@ -13,7 +13,7 @@
 #include "controllers/vcu.h"
 #include "import_qml_plugins.h"
 #include "models/car.h"
-#include "models/raspberry_model.h"
+#include "models/model.h"
 #include "models/telemetry.h"
 #include "models/transport.h"
 #include <QGuiApplication>
@@ -29,19 +29,18 @@ int main(int argc, char *argv[]) {
 
   // The one way in and out; each object below registers the topics it reads
   Telemetry telemetry;
-  RaspberryModel raspberryModel(&telemetry);
-  Model *model = &raspberryModel;
+  Model model(&telemetry);
   Car car(&telemetry);
 
   HeaderController headerController(&telemetry);
-  OffViewController offViewController(model, &telemetry);
+  OffViewController offViewController(&model, &telemetry);
   Vcu vcu(&telemetry);
   Buttons buttons(&telemetry);
-  FlappyBirdController flappyBirdController(model);
-  SnakeController snakeController(model);
+  FlappyBirdController flappyBirdController(&model);
+  SnakeController snakeController(&model);
   DoomController doomController;
-  Game2048Controller game2048Controller(model);
-  EnduranceController enduranceController(model);
+  Game2048Controller game2048Controller(&model);
+  EnduranceController enduranceController(&model);
 
   // Every topic is registered now, so the transport knows what to subscribe to
   startTransport(&telemetry);

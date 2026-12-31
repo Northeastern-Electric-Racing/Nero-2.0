@@ -25,10 +25,6 @@
 #define TORQUEPOWER "VCU/CarState/torque_limit_percentage"
 #define REGENPOWER "VCU/CarState/regen_limit"
 #define MPH "VCU/CarState/speed"
-#define STATUS                                                                 \
-  "VCU/CarState/tsms" // '1' if TSMS is on, '0' if TSMS is off. Refers to the
-                      // "Official" TSMS state (not the raw pin state, but the
-                      // state stored in the debounced 'tsms' bool).
 #define DIRECTION                                                              \
   "VCU/CarState/not_in_reverse" // '1' means that `cerberus_state.functional !=
                                 // F_REVERSE`. '0' means that
@@ -74,7 +70,10 @@
 #define BOTS "VCU/Shutdown/BOTS_GPIO"
 #define INERTIA "VCU/Shutdown/INERTIA_SW_GPIO"
 #define CPBRB "VCU/Shutdown/CKPT_GPIO"
-#define TSMS "VCU/CarState/tsms" // the same topic as STATUS, by another name
+#define TSMS                                                                   \
+  "VCU/CarState/tsms" // '1' if TSMS is on, '0' if TSMS is off. Refers to the
+                      // "Official" TSMS state (not the raw pin state, but the
+                      // state stored in the debounced 'tsms' bool).
 #define IMD "VCU/Shutdown/IMD_GPIO"
 #define HVDINTRLK "VCU/Shutdown/HVD_GPIO"
 #define HVCNCTR "VCU/Shutdown/HV_C_GPIO"

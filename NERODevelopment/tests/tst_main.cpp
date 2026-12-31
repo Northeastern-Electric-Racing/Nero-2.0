@@ -3,7 +3,7 @@
 #include "../src/controllers/offviewcontroller.h"
 #include "../src/controllers/vcu.h"
 #include "../src/models/car.h"
-#include "../src/models/raspberry_model.h"
+#include "../src/models/model.h"
 #include "../src/models/telemetry.h"
 #include "../src/utils/data_type_names.h"
 #include <QSignalSpy>
@@ -105,7 +105,7 @@ private slots:
   // One topic reaches both objects that registered it
   void oneTopicReachesTwoObjects() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
+    Model model(&telemetry);
     OffViewController offPage(&model, &telemetry);
     Vcu vcu(&telemetry);
     telemetry.deliver(TSMS, 1);
@@ -117,7 +117,7 @@ private slots:
   // once it trips, whether or not it's enabled
   void offPageStepsFollowTheirTopics() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
+    Model model(&telemetry);
     OffViewController offPage(&model, &telemetry);
     QCOMPARE(offPage.attributeStatus().value(BMS).toInt(), 0);
     telemetry.deliver(BMS, 1);
@@ -131,7 +131,9 @@ private slots:
   // MQTT subscribes to what the objects registered, and to nothing else
   void keysAreWhatTheObjectsRegistered() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
+    Model model(&telemetry);
+    Car car(&telemetry);
+    OffViewController offPage(&model, &telemetry);
     Vcu vcu(&telemetry);
     Buttons buttons(&telemetry);
     HeaderController header(&telemetry);
@@ -198,7 +200,7 @@ private slots:
   // The Off page's selection stops on its last shutdown step
   void offPageSelectionStopsAtLastStep() {
     Telemetry telemetry;
-    RaspberryModel model(&telemetry);
+    Model model(&telemetry);
     OffViewController offPage(&model, &telemetry);
     const int lastStep = offPage.attributeStatus().count() - 1;
     QCOMPARE(lastStep, 10);
