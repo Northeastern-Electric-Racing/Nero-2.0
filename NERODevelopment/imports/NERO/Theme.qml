@@ -15,14 +15,19 @@ QtObject {
     readonly property color line: isDark ? "#3F3F46" : "#D4D4D8"
     // Dims the page under a popover
     readonly property color scrim: isDark ? "#B3000000" : "#66000000"
-    readonly property color ok: "#22C55E"
-    readonly property color warn: "#FBBF24"
+    // The unfilled part of a gauge's ring or a tick bar
+    readonly property color track: isDark ? "#2A2A2E" : "#D4D4D8"
+    // A gauge's fill while regenerating: a bluer green than ok's, deepened in light mode as ok is
+    readonly property color regen: isDark ? "#34D399" : "#059669"
+    // Green and amber deepen in light mode, where the mock's would fade into white
+    readonly property color ok: isDark ? "#22C55E" : "#16A34A"
+    readonly property color warn: isDark ? "#FBBF24" : "#B45309"
     readonly property color crit: "#DC2626"
-    // Ink on an amber or red fill, the same in both modes since the fills are
-    readonly property color warnInk: "#111111"
+    // Ink on an amber or red fill: dark on the bright amber, and white on the deep amber and the red
+    readonly property color warnInk: isDark ? "#111111" : "#FFFFFF"
     readonly property color critInk: "#FFFFFF"
 
-    // The new look's text styles, the mock's four sizes in Inter, Light where the mock thins them
+    // The new look's text styles, the mock's sizes in Inter, Light where the mock thins them
     readonly property string fontFamily: "Inter"
     readonly property font label: ({
             family: fontFamily,
@@ -59,6 +64,24 @@ QtObject {
             pixelSize: 56,
             weight: Font.Light
         })
+    readonly property font valueRegular: ({
+            family: fontFamily,
+            pixelSize: 56,
+            weight: Font.Normal
+        })
+    // A page's one headline number, such as speed
+    readonly property font hero: ({
+            family: fontFamily,
+            pixelSize: 112,
+            weight: Font.Light
+        })
+    // The unit under a headline number, tracked out 8% as the mock's
+    readonly property font unit: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Normal,
+            letterSpacing: 1.92
+        })
 
     // The corner radius of the mock's chips and key caps
     readonly property int chipRadius: 10
@@ -85,9 +108,6 @@ QtObject {
     readonly property color currentRunBackground: "#47A7FF"
     readonly property color lastRunBackground: isDark ? "#FFFFFF" : "#000000"
     readonly property color fastestRunBackground: "#AD00FF"
-
-    // Direction
-    readonly property color directionBackground: "#55AAFF"
 
     // Icon backgrounds
     readonly property color iconHighlightedBackground: isDark ? "#6E6E6E" : "#DCDCDC"

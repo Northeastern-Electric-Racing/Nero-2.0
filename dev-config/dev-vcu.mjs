@@ -30,7 +30,11 @@ function vcu(prefix) {
     // Calypso publishes the car state's home_mode before its nero_index
     send("VCU/CarState/home_mode", home ? 1 : 0);
     send("VCU/CarState/nero_index", index);
-    send("VCU/CarState/functional_state", 0); // READY
+    // Opening Pit, Reverse, Performance or Endurance enters that functional state, numbered as its slot is;
+    // the rest leave the car READY
+    const functional = !home && index >= 1 && index <= 4 ? index : 0;
+    send("VCU/CarState/not_in_reverse", functional === 2 ? 0 : 1);
+    send("VCU/CarState/functional_state", functional);
   };
   const heartbeat = setInterval(sync, 200);
   sync();

@@ -6,6 +6,7 @@ const VCU_TOPICS = [
   "VCU/CarState/nero_index",
   "VCU/CarState/home_mode",
   "VCU/CarState/functional_state",
+  "VCU/CarState/not_in_reverse",
   "Wheel/Buttons/button_id",
 ];
 

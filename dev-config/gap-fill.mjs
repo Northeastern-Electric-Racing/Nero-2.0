@@ -8,7 +8,6 @@ export const GAP_FILL = {
   // ones a case's look: note names into that case's steps, and drop the rest
   "VCU/CarState/speed": [23],
   "VCU/CarState/tsms": [1],
-  "VCU/CarState/not_in_reverse": [1],
   "VCU/CarState/traction_control": [1],
   "VCU/CarState/torque_limit_percentage": [0.8],
   "VCU/CarState/regen_limit": [35],

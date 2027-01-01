@@ -14,7 +14,6 @@ qt6_add_qml_module(content
         Pit.qml
         ValueText.qml
         LabelText.qml
-        DirectionView.qml
 
         ThermometerValueComponent.qml
         BatteryValueComponent.qml
@@ -50,6 +49,9 @@ qt6_add_qml_module(content
         RefusalCard.qml
         Lamp.qml
         StatusBar.qml
+        TickBar.qml
+        TwoWayGauge.qml
+        HeroValue.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file

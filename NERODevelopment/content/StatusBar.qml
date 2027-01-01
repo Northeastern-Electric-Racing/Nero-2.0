@@ -6,11 +6,10 @@ import QtQuick.Shapes
 import Main
 import NERO
 
-// The bar across the top of the home menu: the VCU's state, active faults, TS and the state of charge
+// The bar across the top of the home menu and the new look's pages: the VCU's state, active faults, TS and the state of charge
 Item {
     id: bar
 
-    required property string title
     readonly property int criticalCount: HeaderController.criticalFaults.length
     readonly property int warningCount: HeaderController.nonCriticalFaults.length
     readonly property bool chargeKnown: HeaderController.stateOfChargeKnown
@@ -58,8 +57,9 @@ Item {
         anchors.rightMargin: 24
         spacing: 24
 
+        // The functional state names the open page too, since entering Pit, Reverse, Performance or Endurance is a state change
         Text {
-            text: bar.title
+            text: Vcu.functionalStateLabel
             color: Theme.dim
             font: Theme.label
         }

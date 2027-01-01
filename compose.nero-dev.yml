@@ -23,7 +23,7 @@ services:
       - ".*Fault.*"
       # The dev-vcu service owns navigation and car state
       - "--disable-topic"
-      - "VCU/CarState/(nero_index|home_mode|functional_state)"
+      - "VCU/CarState/(nero_index|home_mode|functional_state|not_in_reverse)"
       - "--disable-topic"
       - "Wheel/Buttons/.*"
 
