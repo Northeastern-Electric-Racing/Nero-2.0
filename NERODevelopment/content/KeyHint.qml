@@ -11,6 +11,9 @@ Row {
     // "ENTER", "ESC", or "arrows" for the ◀ ▶ pair
     required property string key
     required property string action
+    // The key's colour and the action's, for a hint on a coloured strip
+    property color ink: Theme.ink
+    property color dim: Theme.dim
 
     spacing: 12
 
@@ -21,14 +24,14 @@ Row {
         radius: Theme.chipRadius
         color: "transparent"
         border.width: 1.5
-        border.color: Theme.dim
+        border.color: hint.dim
 
         Text {
             id: word
             anchors.centerIn: parent
             visible: hint.key !== "arrows"
             text: hint.key
-            color: Theme.ink
+            color: hint.ink
             font: Theme.label
         }
 
@@ -50,7 +53,7 @@ Row {
                     preferredRendererType: Shape.CurveRenderer
 
                     ShapePath {
-                        fillColor: Theme.ink
+                        fillColor: hint.ink
                         strokeColor: "transparent"
                         PathSvg {
                             path: arrow.modelData
@@ -64,7 +67,7 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         text: hint.action
-        color: Theme.dim
+        color: hint.dim
         font: Theme.labelLight
     }
 }

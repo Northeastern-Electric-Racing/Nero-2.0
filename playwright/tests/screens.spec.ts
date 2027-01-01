@@ -197,11 +197,20 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   },
   // Leaving a drive page with the accelerator pressed (64) is refused, and the page stays
   // look: the Performance page, its name followed by - Release the accelerator in amber
-  "refused-on-page": { steps: [open(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [64] }] },
-  // A critical fault opens the Faults popup over the page, at that fault
+  "refused-on-page": { steps: [open(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [64] }], tolerance: LIVE_DATA },
+  // A critical fault opens the Faults popup, at that fault
   // look: Faults, a red chip with 1, 1 / 1; Cell voltage high outlined by a red dot; Critical · BMS · 0:00 in red over
   // Cell voltage high, Pull off and stop, then switch TS off., and the topic broken after its slashes
-  "critical-fault": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }] },
+  "critical-fault": { steps: [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }] },
+  // On a drive page it is a banner instead, so the gauges stay in view
+  // look: the Performance page with a red chip with 1, and under the status bar a red strip: a white dot, Cell voltage
+  // high · Pull off and stop, and RIGHT Details at its right
+  "fault-banner": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }], tolerance: LIVE_DATA },
+  // look: critical-fault's popup
+  "fault-banner-right": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [RIGHT]] },
+  // Back on the menu with the banner still up, as when the VCU faults, the fault opens in full
+  // look: critical-fault's popup
+  "fault-banner-home": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [ESC]] },
   // Critical first, then warnings newest first; Right moves to the next, the newest warning
   // look: 2 / 3; Pack too hot with a red dot, then LV low voltage outlined and Segment comms, each with an amber
   // triangle; Warning · VCU · 0:00 in amber over LV low voltage and Finish the run, then have it checked.
@@ -237,9 +246,8 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   "faults-right": {
     steps: [open(PAGE.PIT), { "VCU/Faults/Non-Critical/ONBOARD_ACCEL_SHORT_CIRCUIT_FAULT": [1] }, [RIGHT]],
   },
-  // Esc closes the popup; on a drive page the VCU takes it home too
   // look: the menu at Performance as on home, with a red chip with 1 left of TS and ESC Faults after ENTER Open
-  "faults-closed": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [ESC]] },
+  "faults-closed": { steps: [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [ESC]] },
   // The page under the popup takes no wheel buttons: Enter on Themes, at LIGHT, changes nothing
   // look: critical-fault's popup, still in the dark palette
   "faults-over-page": { steps: [open(PAGE.THEMES), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [ENTER]] },
@@ -304,10 +312,19 @@ for (const [name, { steps, tolerance = MENU, kept = {} }] of Object.entries(case
 // A fault's age counts up each second from when NERO saw it go active
 // look: as critical-fault, but Critical · BMS · 0:02
 test("faults-aged", async ({ page, mock }) => {
-  await run(mock, [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
+  await run(mock, [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
   await page.waitForTimeout(2000);
   await mock.freeze();
   await expect(page).toHaveScreenshot("faults-aged.png", { maxDiffPixelRatio: MENU });
+});
+
+// The banner leaves after ten seconds, and the chip stays
+// look: the Performance page with a red chip with 1 and no strip
+test("fault-banner-gone", async ({ page, mock }) => {
+  await run(mock, [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
+  await page.waitForTimeout(10000);
+  await mock.freeze();
+  await expect(page).toHaveScreenshot("fault-banner-gone.png", { maxDiffPixelRatio: LIVE_DATA });
 });
 
 // NERO has quit once its window is gone and the page renders like an empty one

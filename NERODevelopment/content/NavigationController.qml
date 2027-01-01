@@ -74,7 +74,8 @@ Item {
     readonly property string openPage: Vcu.homeMenu ? "" : current?.page ?? ""
     readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined
     readonly property bool showingPage: openPage !== ""
-    // On a drive page Right, which these pages have no use for, opens the Faults popup
+    // On a drive page a critical fault is announced on a banner, and Right, which these pages have no use for, opens
+    // the Faults popup
     readonly property bool onDrivePage: !Vcu.homeMenu && current?.drive === true
     // The driver closed the refusal card; a new attempt or another reason brings it back
     property bool refusalClosed
@@ -104,12 +105,21 @@ Item {
         function onStateRejectionChanged() {
             navigation.refusalClosed = false;
         }
+        // Back on the menu, a fault still on the banner opens in full
+        function onHomeMenuChanged() {
+            if (Vcu.homeMenu && banner.visible)
+                faults.show(banner.topic);
+            banner.topic = "";
+        }
     }
 
     Connections {
         target: HeaderController
         function onCriticalFaultRaised(topic) {
-            faults.show(topic);
+            if (navigation.onDrivePage && !faults.visible)
+                banner.show(topic);
+            else
+                faults.show(topic);
         }
     }
 
@@ -126,7 +136,8 @@ Item {
             } else if (button === Buttons.Esc && refusal.visible) {
                 navigation.refusalClosed = true;
             } else if (navigation.onDrivePage ? button === Buttons.Right : Vcu.homeMenu && button === Buttons.Esc) {
-                faults.show("");
+                faults.show(banner.topic);
+                banner.topic = "";
             }
         }
     }
@@ -314,6 +325,10 @@ Item {
         enabled: !faults.visible
         active: navigation.openPage !== ""
         source: active ? "/qt/qml/content/" + navigation.openPage : ""
+    }
+
+    FaultBanner {
+        id: banner
     }
 
     // Over everything, whatever page is open

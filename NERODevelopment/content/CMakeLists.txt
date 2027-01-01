@@ -53,6 +53,7 @@ qt6_add_qml_module(content
         TorqueBar.qml
         LapTimer.qml
         Games.qml
+        FaultBanner.qml
         FaultsPopup.qml
 )
 
