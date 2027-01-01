@@ -1,5 +1,6 @@
 #include "offviewcontroller.h"
 #include "../utils/data_type_names.h"
+#include <QDebug>
 
 OffViewController::OffViewController(Model *model, QObject *parent)
     : ButtonController{model, parent}, m_packTemp(0.0), m_motorTemp(0.0),

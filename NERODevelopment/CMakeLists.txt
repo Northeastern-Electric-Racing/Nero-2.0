@@ -73,11 +73,9 @@ set_source_files_properties(${DOOM_SOURCES} PROPERTIES COMPILE_FLAGS "-w")
 set(PROJECT_SOURCES
     # Headers - Constants
     src/constants/fault_names.h
-    src/constants/fault_statuses.h
     src/constants/vcu_state_labels.h
 
     # Headers - Controllers
-    src/controllers/chargingcontroller.h
     src/controllers/homecontroller.h
     src/controllers/offviewcontroller.h
     src/controllers/endurancecontroller.h
@@ -95,9 +93,6 @@ set(PROJECT_SOURCES
     src/models/model.h
     src/models/raspberry_model.h
 
-    # Headers - Debug Mode
-    src/modes/debug_mode/debug_utils.h
-
     # Headers - Utils
     src/utils/data_type_names.h
     src/utils/server_data.h
@@ -107,7 +102,6 @@ set(PROJECT_SOURCES
 
     # Implementation - Controllers
     src/controllers/endurancecontroller.cpp
-    src/controllers/chargingcontroller.cpp
     src/controllers/homecontroller.cpp
     src/controllers/headercontroller.cpp
     src/controllers/offviewcontroller.cpp
@@ -123,9 +117,6 @@ set(PROJECT_SOURCES
     # Implementation - Models
     src/models/model.cpp
     src/models/raspberry_model.cpp
-
-    # Implementation - Debug Mode
-    src/modes/debug_mode/debug_utils.cpp
 
     # Implementation - Utils
     src/utils/server_data.cpp
@@ -186,7 +177,6 @@ set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
 # include the qml config
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
-include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
 include(${CMAKE_CURRENT_SOURCE_DIR}/insight)
 
 # tst_main feeds the Main library's objects with no app, broker or window; it builds wherever

@@ -16,7 +16,6 @@ qt6_add_qml_module(content
 
         ThermometerValueComponent.qml
         BatteryValueComponent.qml
-        Spacer.qml
         DescriptionModal.qml
         NavigationController.qml
         FlappyBird.qml
@@ -24,12 +23,9 @@ qt6_add_qml_module(content
         CriticalFaultIcon.qml
         NonCriticalWarning.qml
         EnduranceScreen.qml
-        TorqueAdj.qml
         SpeedMode.qml
         Snake.qml
         Game2048.qml
-        MaxSpeedComparator.qml
-        MaxDrawGraph.qml
         Lightning.qml
         Arrow.qml
         OffScreen2.qml

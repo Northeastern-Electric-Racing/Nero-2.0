@@ -13,7 +13,6 @@
 #include "controllers/snakecontroller.h"
 #include "controllers/speedcontroller.h"
 #include "controllers/vcu.h"
-#include "import_qml_components_plugins.h"
 #include "import_qml_plugins.h"
 #include "models/raspberry_model.h"
 #include <QGuiApplication>
