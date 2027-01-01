@@ -275,16 +275,11 @@ std::optional<float> RaspberryModel::getDcl() { return this->getById(DCL); }
 
 std::optional<float> RaspberryModel::getCcl() { return this->getById(CCL); }
 
+// The DTI inverter's own temperature, in whole degrees like the motor's
 std::optional<float> RaspberryModel::getInverterTemp() {
-  // std::optional<float> moduleATemp = currentData[18];
-  // std::optional<float> moduleBTemp = currentData[19];
-  // std::optional<float> moduleCTemp = currentData[20];
-  // if (moduleATemp && moduleBTemp && moduleCTemp) {
-  //   float averageTemp = (*moduleATemp + *moduleBTemp + *moduleCTemp) / 3;
-  //   return std::optional<float>(std::round(averageTemp));
-  // }
-  // TODO: WILL CHANGE WITH NEW INVERTER
-  return std::nullopt;
+  std::optional<float> inverterTemp = this->getById(INVERTERTEMP);
+  return inverterTemp ? std::optional<float>(std::round(*inverterTemp))
+                      : std::nullopt;
 }
 
 std::optional<float> RaspberryModel::getGForceX() {

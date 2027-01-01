@@ -14,14 +14,15 @@ Column {
     required property string text
     required property real from
     required property real to
-    required property real limit
+    // None for a reading without one, such as a percent: no amber tick, and never past it
+    property real limit: NaN
     // A voltage warns under its limit, a temperature over it
     property bool warnsBelow: false
 
     readonly property int tickCount: 16
     // A tick lights once the value covers it, and the limit's is the one it falls in
     readonly property int filledTicks: Math.floor(Math.max(0, Math.min((value - from) / (to - from), 1)) * tickCount)
-    readonly property int limitTick: Math.floor((limit - from) / (to - from) * tickCount)
+    readonly property int limitTick: isNaN(limit) ? -1 : Math.floor((limit - from) / (to - from) * tickCount)
     readonly property bool pastLimit: warnsBelow ? value < limit : value > limit
 
     // A pixel under the mock's 8, since Qt's line box for the label is a pixel taller than Figma's

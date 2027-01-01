@@ -52,6 +52,9 @@ qt6_add_qml_module(content
         TickBar.qml
         TwoWayGauge.qml
         HeroValue.qml
+        ValueSlot.qml
+        MotorTempBar.qml
+        PackTempBar.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file

@@ -6,7 +6,8 @@ import QtQuick.Shapes
 import Main
 import NERO
 
-// The bar across the top of the home menu and the new look's pages: the VCU's state, active faults, TS and the state of charge
+// The bar across the top of the home menu and the new look's pages: the VCU's state, active faults, TS, any lamps
+// the page adds and the state of charge
 Item {
     id: bar
 
@@ -16,6 +17,8 @@ Item {
     readonly property int charge: HeaderController.stateOfCharge
     // The mock's "Low" battery turns amber; 20% is where a run should end
     readonly property bool chargeLow: chargeKnown && charge <= 20
+    // Lamps a page adds after TS, such as Performance's TC
+    default property alias lamps: pageLamps.data
 
     // A fault count on a coloured chip, after the icon given as its child
     component FaultChip: Rectangle {
@@ -58,10 +61,20 @@ Item {
         spacing: 24
 
         // The functional state names the open page too, since entering Pit, Reverse, Performance or Endurance is a state change
-        Text {
-            text: Vcu.functionalStateLabel
-            color: Theme.dim
-            font: Theme.label
+        Row {
+            Text {
+                text: Vcu.functionalStateLabel
+                color: Theme.dim
+                font: Theme.label
+            }
+            // A state change the VCU refused on a page, which is leaving it, says what to do here for as long as the
+            // VCU gives the reason; refused from the menu, it shows as the menu's card
+            Text {
+                visible: !Vcu.homeMenu && Vcu.stateRejectionActive
+                text: " - " + Vcu.stateRejectionAdvice
+                color: Theme.warn
+                font: Theme.label
+            }
         }
 
         Item {
@@ -117,6 +130,12 @@ Item {
         Lamp {
             text: "TS"
             tone: Vcu.tsOn ? Theme.ok : Theme.dim
+        }
+
+        Row {
+            id: pageLamps
+            visible: children.length > 0
+            spacing: 24
         }
 
         // State of charge as a battery that fills with it, then the percent; – – before the BMS sends it

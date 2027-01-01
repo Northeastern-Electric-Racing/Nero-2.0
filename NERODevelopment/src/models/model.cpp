@@ -1,5 +1,6 @@
 #include "model.h"
 #include "QVector"
+#include <algorithm>
 #include <cmath>
 
 Model::Model() : pageHeight(480), pageWidth(800) {
@@ -20,12 +21,11 @@ void Model::updateStoredValues() {
       m_fastestTime = time.value();
     }
   }
+  // The most current drawn from the pack this run; regen's negative current
+  // isn't drawn
   std::optional<float> draw = this->getCurrent();
-  if (draw) {
-    float absDraw = std::fabs(draw.value());
-    if (absDraw > m_maxDraw) {
-      m_maxDraw = absDraw;
-    }
+  if (draw && *draw > m_maxDraw) {
+    m_maxDraw = *draw;
   }
 }
 
@@ -80,6 +80,19 @@ std::optional<int> Model::getFastestTime() { return m_fastestTime; }
 int Model::getMaxSpeed() { return m_maxSpeed; }
 
 float Model::getMaxDraw() { return m_maxDraw; }
+
+// DC current as a share of DCL, or negatively of CCL while regenerating: all of
+// it past a limit of 0, and 0 until both arrive
+float Model::getPowerShare() {
+  std::optional<float> current = getDCCurrent();
+  std::optional<float> limit =
+      current && *current < 0 ? getMaxRegenCapacity() : getMaxDCCurrentTarget();
+  if (!current || !limit || *current == 0) {
+    return 0;
+  }
+  return *limit == 0 ? std::copysign(1.0f, *current)
+                     : std::clamp(*current / std::abs(*limit), -1.0f, 1.0f);
+}
 
 QList<DebugTableRowValue> Model::getDebugTableValues() {
   QList<DebugTableRowValue> table = {};

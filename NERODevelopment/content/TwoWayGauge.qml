@@ -9,6 +9,8 @@ Item {
 
     // -1 to 1
     property real share: 0
+    // What the share means, read out under the ring's centre; none by default
+    property string readout
 
     // The ring's 270° from bottom left over the top to bottom right, so its middle is the tick
     component Arc: ShapePath {
@@ -50,6 +52,16 @@ Item {
             trim.start: Math.min(0.5, 0.5 + gauge.share / 2)
             trim.end: Math.max(0.5, 0.5 + gauge.share / 2)
         }
+    }
+
+    // The readout in the ring's opening, where the mock sets it
+    Text {
+        y: 222
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        text: gauge.readout
+        color: Theme.ink
+        font: Theme.bodyRegular
     }
 
     // The tick at the top the fill starts from

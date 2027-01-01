@@ -61,23 +61,13 @@ Rectangle {
             }
         }
 
-        // Nero picks these scales and limits, since the car publishes none
-        TickBar {
-            label: "Motor"
+        MotorTempBar {
             value: HomeController.motorTemp
-            text: Math.round(value) + "°"
-            from: 0
-            to: 120
-            limit: 90
         }
-        TickBar {
-            label: "Pack"
+        PackTempBar {
             value: HomeController.packTemp
-            text: Math.round(value) + "°"
-            from: 0
-            to: 80
-            limit: 60
         }
+        // Nero picks this scale and limit, since the car publishes none
         TickBar {
             label: "LV"
             value: HomeController.lowVoltage

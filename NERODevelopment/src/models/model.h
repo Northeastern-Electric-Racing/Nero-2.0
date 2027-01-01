@@ -76,6 +76,7 @@ public:
   std::optional<int> getLastTime();
   int getMaxSpeed();
   float getMaxDraw();
+  float getPowerShare();
 
   QList<DebugTableRowValue> getDebugTableValues();
   void updatePackTempData();
