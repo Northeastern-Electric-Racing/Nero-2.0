@@ -51,20 +51,34 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
   // The VCU sends a bitmask (Cerberus-2.0 u_statemachine.h); 12 is shutdown open (4) and brakes not engaged (8)
-  // look: a red-edged card: Can't enter Performance, Close the shutdown circuit, then hold the brake and press ENTER
+  // look: over the dimmed menu, a red-edged card: Can't enter Performance, Close the shutdown circuit, then hold the
+  // brake, and ESC Close
   "vcu-rejected": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [12] }] },
-  // look: one step: Hold the brake, then press ENTER
+  // look: one step: Hold the brake
   "vcu-rejected-brake": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [8] }] },
   // Accelerator pressed (64), shutdown open and brakes not engaged
-  // look: a taller card: Release the accelerator, then close the shutdown circuit, then hold the brake and press ENTER
+  // look: a taller card: Release the accelerator, then close the shutdown circuit, then hold the brake
   "vcu-rejected-three-steps": {
     steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [76] }],
   },
-  // look: Can't enter Reverse, Reverse is disabled alone, with no steps, since retrying can't lift it
+  // look: Can't enter Reverse, Reverse is disabled
   "vcu-rejected-reverse": { steps: [[RIGHT, RIGHT], { "VCU/CarState/state_rejection_error": [1] }] },
   // Moving (32) with shutdown closed (16)
-  // look: Can't enter Games, Stop the car, then open the shutdown circuit and press ENTER
+  // look: Can't enter Games, Stop the car, then open the shutdown circuit
   "vcu-rejected-games": { steps: [select(PAGE.GAMES), { "VCU/CarState/state_rejection_error": [48] }] },
+  // Esc closes the card while the VCU still gives the reason
+  // look: the menu at Performance as on home, with no card
+  "vcu-rejected-closed": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [8] }, [ESC]] },
+  // Enter after that is a new attempt, so the reason the VCU still gives shows again. The fake VCU refuses nothing,
+  // so the case holds it on the menu in Ready
+  // look: as vcu-rejected-brake
+  "vcu-rejected-again": {
+    steps: [
+      select(PAGE.PERFORMANCE),
+      { "VCU/CarState/state_rejection_error": [8], "VCU/CarState/home_mode": [1], "VCU/CarState/functional_state": [0] },
+      [ESC, ENTER],
+    ],
+  },
   "critical-fault": {
     steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }],
     tolerance: LIVE_DATA,

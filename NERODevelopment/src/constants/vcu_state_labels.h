@@ -50,22 +50,18 @@ inline constexpr std::array<CarStateLabel, 6> FUNCTIONAL_STATE_LABELS = {
 struct RejectionAction {
   StateRejectionError reason;
   const char *action;
-  // False for a refusal the driver can't lift by retrying
-  bool retry;
 };
 
 // What the driver does about each refusal, in the order to do it
 inline constexpr std::array<RejectionAction, 7> STATE_REJECTION_ACTIONS = {{
-    {StateRejectionError::ChangeStateAccelPressed, "Release the accelerator",
-     true},
-    {StateRejectionError::EnterGamesWhileMoving, "Stop the car", true},
-    {StateRejectionError::DriveFromFault, "Clear the fault", true},
-    {StateRejectionError::EnterDriveShutdownOpen, "Close the shutdown circuit",
-     true},
-    {StateRejectionError::EnterGamesShutdownClosed, "Open the shutdown circuit",
-     true},
-    {StateRejectionError::EnterDriveBrakesNotEngaged, "Hold the brake", true},
-    {StateRejectionError::ReverseDisabled, "Reverse is disabled", false},
+    {StateRejectionError::ChangeStateAccelPressed, "Release the accelerator"},
+    {StateRejectionError::EnterGamesWhileMoving, "Stop the car"},
+    {StateRejectionError::DriveFromFault, "Clear the fault"},
+    {StateRejectionError::EnterDriveShutdownOpen, "Close the shutdown circuit"},
+    {StateRejectionError::EnterGamesShutdownClosed,
+     "Open the shutdown circuit"},
+    {StateRejectionError::EnterDriveBrakesNotEngaged, "Hold the brake"},
+    {StateRejectionError::ReverseDisabled, "Reverse is disabled"},
 }};
 
 inline std::optional<int> carStateWireValue(std::optional<float> raw) {
@@ -94,9 +90,10 @@ inline QString functionalStateText(std::optional<int> wire) {
       .value_or(QStringLiteral(CAR_STATE_INVALID_LABEL));
 }
 
-// One line of what to do, like "Release the accelerator, then hold the brake
-// and press ENTER"; a refusal retrying can't lift is said on its own instead,
-// and bits newer than this table are skipped while a known one has a step
+// One line of what to do, like "Release the accelerator, then hold the
+// brake". It names no key: ENTER on the menu is always a new attempt, which the
+// VCU decides. Bits newer than this table are skipped while a known one has a
+// step
 inline QString stateRejectionAdvice(std::optional<int> wire) {
   if (!wire.has_value() || *wire == 0)
     return {};
@@ -104,8 +101,6 @@ inline QString stateRejectionAdvice(std::optional<int> wire) {
   for (const RejectionAction &entry : STATE_REJECTION_ACTIONS) {
     if (!(*wire & static_cast<int>(entry.reason)))
       continue;
-    if (!entry.retry)
-      return QString::fromUtf8(entry.action);
     QString step = QString::fromUtf8(entry.action);
     // Steps after the first continue the sentence, so they start lowercase
     if (!steps.isEmpty())
@@ -114,9 +109,7 @@ inline QString stateRejectionAdvice(std::optional<int> wire) {
   }
   if (steps.isEmpty())
     return QStringLiteral("The VCU gave an unknown reason");
-  const QString last = steps.size() == 1 ? QStringLiteral(", then press ENTER")
-                                         : QStringLiteral(" and press ENTER");
-  return steps.join(QStringLiteral(", then ")) + last;
+  return steps.join(QStringLiteral(", then "));
 }
 
 inline bool stateRejectionIsActive(std::optional<int> wire) {

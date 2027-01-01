@@ -42,6 +42,8 @@ Item {
     readonly property string openPage: Vcu.homeMenu || current === undefined ? "" : (current.page ?? entryPage)
     readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined && entryPage === ""
     readonly property bool showingPage: openPage !== ""
+    // The driver closed the refusal card; a new attempt or another reason brings it back
+    property bool refusalClosed
 
     // A slot's title, wrapping past either end as the VCU does
     function titleAt(index: int): string {
@@ -90,6 +92,20 @@ Item {
         function onOpened() {
             if (navigation.current?.quit)
                 Qt.quit();
+        }
+        function onStateRejectionChanged() {
+            navigation.refusalClosed = false;
+        }
+    }
+
+    // On the menu, where the VCU does nothing with Esc, it closes the refusal card; Enter there is a new attempt
+    Connections {
+        target: Buttons
+        function onPressed(button) {
+            if (button === Buttons.Enter)
+                navigation.refusalClosed = false;
+            else if (button === Buttons.Esc && refusal.visible)
+                navigation.refusalClosed = true;
         }
     }
 
@@ -220,14 +236,14 @@ Item {
         }
     }
 
-    // A state change the VCU refused from its menu covers the menu with what was refused and what to do, until the VCU clears it
+    // A state change the VCU refused from its menu shows over the dimmed menu as a card of what was refused and what to do, until the VCU clears it or Esc closes it
     Rectangle {
         id: refusal
         y: statusBar.height
         width: parent.width
         height: parent.height - statusBar.height
-        visible: Vcu.homeMenu && Vcu.stateRejectionActive
-        color: Theme.background
+        visible: Vcu.homeMenu && Vcu.stateRejectionActive && !navigation.refusalClosed
+        color: Theme.scrim
 
         // Fades in as the card grows to size, so a refusal arrives instead of flashing; it leaves at once
         onVisibleChanged: {

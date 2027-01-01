@@ -1,7 +1,7 @@
 import QtQuick
 import NERO
 
-// Says the VCU refused a state change: what was refused, what to do, and the key that tries again
+// Says the VCU refused a state change: what was refused, what to do, and the key that closes it
 Rectangle {
     id: card
 
@@ -49,14 +49,14 @@ Rectangle {
 
         // The mock sets the hint 8 px further down than the lines above it
         Item {
-            width: okHint.width
-            height: okHint.height + 8
+            width: closeHint.width
+            height: closeHint.height + 8
 
             KeyHint {
-                id: okHint
+                id: closeHint
                 y: 8
-                key: "ENTER"
-                action: "OK"
+                key: "ESC"
+                action: "Close"
             }
         }
     }

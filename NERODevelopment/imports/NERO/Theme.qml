@@ -13,6 +13,8 @@ QtObject {
     readonly property color ink: isDark ? "#F4F4F5" : "#18181B"
     readonly property color dim: isDark ? "#A1A1AA" : "#52525B"
     readonly property color line: isDark ? "#3F3F46" : "#D4D4D8"
+    // Dims the page under a popover
+    readonly property color scrim: isDark ? "#B3000000" : "#66000000"
     readonly property color ok: "#22C55E"
     readonly property color warn: "#FBBF24"
     readonly property color crit: "#DC2626"
