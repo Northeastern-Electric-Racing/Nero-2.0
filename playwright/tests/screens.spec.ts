@@ -155,6 +155,9 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
       [ESC, ENTER],
     ],
   },
+  // Leaving a drive page with the accelerator pressed (64) is refused, and the page stays
+  // look: the Performance page, its name followed by - Release the accelerator in amber
+  "refused-on-page": { steps: [open(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [64] }] },
   "critical-fault": {
     steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }],
     tolerance: LIVE_DATA,

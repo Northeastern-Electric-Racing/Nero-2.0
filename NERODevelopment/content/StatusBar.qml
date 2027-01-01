@@ -61,10 +61,20 @@ Item {
         spacing: 24
 
         // The functional state names the open page too, since entering Pit, Reverse, Performance or Endurance is a state change
-        Text {
-            text: Vcu.functionalStateLabel
-            color: Theme.dim
-            font: Theme.label
+        Row {
+            Text {
+                text: Vcu.functionalStateLabel
+                color: Theme.dim
+                font: Theme.label
+            }
+            // A state change the VCU refused on a page, which is leaving it, says what to do here for as long as the
+            // VCU gives the reason; refused from the menu, it shows as the menu's card
+            Text {
+                visible: !Vcu.homeMenu && Vcu.stateRejectionActive
+                text: " - " + Vcu.stateRejectionAdvice
+                color: Theme.warn
+                font: Theme.label
+            }
         }
 
         Item {
