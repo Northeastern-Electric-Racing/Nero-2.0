@@ -3,7 +3,7 @@ PUSHD .
 cd /D "%~dp0.."
 
 REM Add Qt and MinGW to the environment variables.
-set QTDIR=C:\Qt\6.8.3\mingw_64
+set QTDIR=C:\Qt\6.12.1\mingw_64
 for /d %%d in ("C:\Qt\Tools\mingw*_64") do set MINGW=%%~fd
 set CMAKE_PATH=C:\Qt\Tools\CMake_64\bin
 set NINJA_PATH=C:\Qt\Tools\Ninja
@@ -11,7 +11,7 @@ set PATH=%QTDIR%\bin;%MINGW%\bin;%CMAKE_PATH%;%NINJA_PATH%;%PATH%
 
 echo "PATH=%PATH%"
 
-REM Fetch the Qt MQTT submodule
+REM Fetch the Qt MQTT submodule, which is pinned to the tag of the kit's Qt version, so a Qt bump moves it too
 git submodule update --init deps/qtmqtt
 
 REM Build and install Qt MQTT into the Qt kit
@@ -28,22 +28,23 @@ for %%c in (Release Debug) do (
     popd
 )
 
-REM Add Qt tools to PATH permanently
+REM Add Qt tools to the user PATH permanently, ahead of any older Qt kit an earlier setup added
 set ADD=%QTDIR%\bin;%MINGW%\bin;%CMAKE_PATH%;%NINJA_PATH%
-powershell -NoProfile -Command "$p=[Environment]::GetEnvironmentVariable('Path','User'); foreach($d in '%ADD%'.Split(';')){ if($d -and (($p -split ';') -notcontains $d)){ $p=$p.TrimEnd(';') + ';' + $d } }; [Environment]::SetEnvironmentVariable('Path',$p,'User')"
+powershell -NoProfile -Command "$p=[Environment]::GetEnvironmentVariable('Path','User'); $new=@('%ADD%'.Split(';') | Where-Object { $_ -and (($p -split ';') -notcontains $_) }); if($new){ $p=($new -join ';') + ';' + ([string]$p).TrimStart(';') }; [Environment]::SetEnvironmentVariable('Path',$p,'User')"
 
 REM Build NERO
 call "%~dp0compile-qt-windows.bat"
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-REM Dev-only WASM build for Playwright; emsdk needs a real Python on Windows, not the Store alias
+REM Dev-only WASM build for Playwright, from the WASM kit next to the desktop one; emsdk needs a real Python, not the Store alias
+set QT_WASM=%QTDIR%\..\wasm_singlethread
 set WASM_READY=0
-where npm >nul 2>nul && python --version >nul 2>nul && if exist C:\Qt\6.8.3\wasm_singlethread\ set WASM_READY=1
+where npm >nul 2>nul && python --version >nul 2>nul && if exist %QT_WASM%\ set WASM_READY=1
 if %WASM_READY%==1 (
     call npm ci --prefix "%~dp0..\playwright" || exit /b 1
     call "%~dp0compile-qt-wasm.bat" || exit /b 1
 ) else (
-    echo "Skipping the Playwright WASM build: needs Qt 6.8.3 WebAssembly (single-threaded), Node 20+, and Python 3"
+    echo "Skipping the Playwright WASM build: needs the Qt WebAssembly (single-threaded) kit at %QT_WASM%, Node 20+, and Python 3"
 )
 
 echo "Setup complete. Restart Qt Creator to pick up the new PATH."

@@ -3,7 +3,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
-QTDIR="$HOME/Qt/6.8.3/macos"
+QTDIR="$HOME/Qt/6.12.1/macos"
 
 # Install protobuf via Homebrew if not present
 if ! command -v protoc &>/dev/null; then
@@ -19,7 +19,7 @@ if [ "$MACOS_MAJOR" -ge 26 ] && [ -f "$AGL_FIX_FILE" ]; then
     fi
 fi
 
-# Fetch the Qt MQTT submodule
+# Fetch the Qt MQTT submodule, which is pinned to the tag of the kit's Qt version, so a Qt bump moves it too
 git submodule update --init deps/qtmqtt
 
 # Build and install Qt MQTT into the Qt kit
@@ -44,12 +44,13 @@ grep -qF "$QT_PATH_LINE" "$SHELL_RC" 2>/dev/null || echo "$QT_PATH_LINE" >> "$SH
 # Build NERO
 "$SCRIPT_DIR/compile-qt-mac.sh"
 
-# Dev-only WASM build for Playwright
-if [ -d "$HOME/Qt/6.8.3/wasm_singlethread" ] && command -v npm &>/dev/null; then
+# Dev-only WASM build for Playwright, from the WASM kit the installer puts next to the desktop one
+QT_WASM="$(dirname "$QTDIR")/wasm_singlethread"
+if [ -d "$QT_WASM" ] && command -v npm &>/dev/null; then
     npm ci --prefix playwright
     "$SCRIPT_DIR/compile-qt-wasm.sh"
 else
-    echo "Skipping the Playwright WASM build: needs Qt 6.8.3 WebAssembly (single-threaded) and Node 20+"
+    echo "Skipping the Playwright WASM build: needs the Qt WebAssembly (single-threaded) kit at $QT_WASM and Node 20+"
 fi
 
 echo "Setup complete. Restart Qt Creator to pick up the new PATH."

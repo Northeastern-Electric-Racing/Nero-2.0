@@ -38,8 +38,12 @@ Thumbs.db
 # qtcreator generated files
 *.pro.user*
 CMakeLists.txt.user*
+.qtcreator/
 build*
 !build-scripts/
+
+# qmlls settings, which Qt Creator's builds write into the source tree
+.qmlls.ini
 
 # xemacs temporary files
 *.flc

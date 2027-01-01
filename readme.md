@@ -16,6 +16,8 @@ It should generate the project
 
 Select the kit for your respective desktop and press build and run
 
+The car runs the Qt that Odysseus builds, 6.9.1 for now, which can be older than the kit the build scripts name, so use only what Qt 6.9 has until Odysseus moves.
+
 ## Development with Mock Telemetry
 
 ### Quick Start
@@ -76,13 +78,14 @@ Click OK to close all the windows.
 
 Type clang-format --version and press Enter. You should see the version information for clang-format if the installation was successful.
 ### Running Formats
+`qmlformat` is the Qt kit's, which the setup script puts on PATH.
 #### Mac/Linux Format C++ files
 ```bash
 git ls-files "*.cpp" "*.h" ":!deps/*" | xargs clang-format -i
 ```
 #### Mac/Linux Format QML files
 ```bash
-git ls-files "*.qml" ":!deps/*" | xargs ~/Qt/6.8.3/macos/bin/qmlformat -i
+git ls-files "*.qml" ":!deps/*" | xargs qmlformat -i
 ```
 #### Windows Format C++ files
 ```bash
@@ -90,7 +93,7 @@ for /f %f in ('git ls-files "*.cpp" "*.h" ":!deps/*"') do clang-format -i "%f"
 ```
 #### Windows Format QML files
 ```bash
-for /f %f in ('git ls-files "*.qml" ":!deps/*"') do C:\Qt\6.8.3\mingw_64\bin\qmlformat.exe -i "%f"
+for /f %f in ('git ls-files "*.qml" ":!deps/*"') do qmlformat -i "%f"
 ```
 
 ## Button Layout
@@ -126,7 +129,7 @@ Finally, save and run it.
 
 Automated QA and Claude drive a dev-only WebAssembly build; the car and desktop builds are unchanged. Tests and the view start the Docker mock (`compose.nero-dev.yml`) and feed its data into the app. Each test presses wheel buttons through its own stand-in VCU in the Docker mock (`dev-config/dev-vcu.mjs`) and injects only what neither the mock nor the VCU sends, such as a fault, through `window.nero.publish(topic, values)`. Cases live in `playwright/tests/screens.spec.ts`, one line each.
 
-The setup script installs Emscripten 3.1.56 and Playwright and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the Qt 6.8.3 WebAssembly (single-threaded) kit, Node 20+, Docker, and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
+The setup script installs Playwright and the Emscripten the Qt WebAssembly kit was built with, and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the WebAssembly (single-threaded) kit of the Qt version the build scripts name, Node 20+, Docker, and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
 
 ```bash
 npm test         # rebuild, compare against the baselines
