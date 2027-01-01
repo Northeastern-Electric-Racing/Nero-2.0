@@ -1,37 +1,12 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Particles
-import QtQuick.Layouts
-
-import NERO
 import Main
+import NERO
 
-Item {
-    id: endurance
+// The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, the lap timer and torque
+// limit beside it, and the temperatures and LV as lamps along the bottom, under the status bar
+Rectangle {
     anchors.fill: parent
-    property int torqueLimit: EnduranceController.currentMaxTorque
-    property int numRegen: EnduranceController.currentRegenStrength
-    property int hvSOC: EnduranceController.stateOfCharge
-    property int motorTemp: EnduranceController.motorTemp
-    property int packTemp: EnduranceController.packTemp
-    property int speed: EnduranceController.speed
-    property int timerValue: EnduranceController.currentTime
-    property int lastRunTime: EnduranceController.lastTime
-    property int fastestRunTime: EnduranceController.fastestTime
-    property int powerDrawPercent: EnduranceController.powerDrawPercent
-    property int regenPercentage: EnduranceController.currentRegenPercentage
-    property int xMargin: width / 20
-    property int yMargin: height / 20
-    property int verticalSpacing: height / 40
-    property int borderRadii: 10
-    property int valueFontSize: Math.min(height / 8, width / 8)
-    property int labelFontSize: Math.min(height / 20, width / 20)
-    property int columnUnit: (width - xMargin - 2 * 20) / 7
-    property int sideColumnWidth: 2 * columnUnit
-    property int centerColumnWidth: 3 * columnUnit
-
-    width: 800
-    height: 480
+    color: Theme.background
 
     Connections {
         target: Buttons
@@ -40,166 +15,63 @@ Item {
         }
     }
 
-    GridLayout {
-        anchors.fill: parent
-        columns: 3
-        rowSpacing: 0
-        columnSpacing: 20
+    StatusBar {
+        width: parent.width
+    }
 
-        HeaderView {
-            id: header
-            Layout.row: 0
-            Layout.column: 0
-            Layout.columnSpan: 2
-            Layout.fillWidth: true
-            modeTitle: "ENDURANCE"
-            titleHorizontalCenterOffset: (endurance.width - header.width) / 2
+    // The ring left of centre, where the mock places it, as on Performance
+    TwoWayGauge {
+        x: 150
+        y: 102
+        share: EnduranceController.powerShare
+        showsReadout: true
+
+        // Speed's baseline where the mock's sits in the ring
+        HeroValue {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.baseline: parent.top
+            anchors.baselineOffset: 147
+            value: EnduranceController.speed
+            unit: "mph"
         }
+    }
 
-        ColumnLayout {
-            id: thermColumn
-            Layout.row: 1
-            Layout.column: 0
-            Layout.leftMargin: endurance.xMargin / 2
-            Layout.bottomMargin: endurance.yMargin
-            Layout.fillHeight: true
-            Layout.preferredWidth: endurance.sideColumnWidth
-            Layout.minimumWidth: endurance.sideColumnWidth
-            Layout.maximumWidth: endurance.sideColumnWidth
-            spacing: endurance.verticalSpacing
+    // Right of the ring, where the mock places it; Enter starts it and then laps
+    LapTimer {
+        x: 506
+        y: 134
+        current: EnduranceController.currentTime
+        last: EnduranceController.lastTime
+        best: EnduranceController.fastestTime
+    }
+    // Under the lap timer, where the mock places it
+    TorqueBar {
+        x: 506
+        y: 277
+        value: EnduranceController.torqueLimit
+    }
 
-            ThermometerValueComponent {
-                id: motorTempThermometer
-                thermometerValue: endurance.motorTemp
-                title: "MOTOR TEMP"
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-            }
+    // Along the bottom edge as the mock spaces them, each amber past the limit its bar shows on Pit and Performance
+    Row {
+        x: 40
+        y: 415
+        spacing: 25
 
-            ThermometerValueComponent {
-                id: packTempThermometer
-                thermometerValue: endurance.packTemp
-                title: "PACK TEMP"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-            }
-
-            ThermometerValueComponent {
-                id: regen
-                regen: true
-                unit: "A"
-                unitAnchorBottom: true
-                thermometerValue: endurance.numRegen
-                title: "REGEN"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-                unitFontSize: endurance.labelFontSize / 2
-            }
+        Lamp {
+            text: "Motor " + EnduranceController.motorTemp + "°"
+            tone: EnduranceController.motorTemp > Limits.motorTemp ? Theme.warn : Theme.ok
         }
-
-        ColumnLayout {
-            id: driveColumn
-            Layout.row: 1
-            Layout.column: 1
-            Layout.bottomMargin: endurance.yMargin
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredWidth: endurance.centerColumnWidth
-            spacing: endurance.verticalSpacing
-
-            TimerDisplay {
-                id: timerDisplay
-                currentRunTime: endurance.timerValue
-                lastRunTime: endurance.lastRunTime
-                fastestRunTime: endurance.fastestRunTime
-                vertical: true
-                radius: endurance.borderRadii
-
-                Layout.preferredHeight: 1
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-            }
-
-            Radial {
-                id: spedometer
-                value: endurance.speed
-                valueFontSize: endurance.valueFontSize
-
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                Layout.preferredHeight: 2
-            }
+        Lamp {
+            text: "Pack " + EnduranceController.packTemp + "°"
+            tone: EnduranceController.packTemp > Limits.packTemp ? Theme.warn : Theme.ok
         }
-
-        ColumnLayout {
-            id: percentColumn
-            Layout.row: 0
-            Layout.column: 2
-            Layout.rowSpan: 2
-            Layout.topMargin: endurance.yMargin
-            Layout.rightMargin: endurance.xMargin / 2
-            Layout.bottomMargin: endurance.yMargin
-            Layout.fillHeight: true
-            Layout.preferredWidth: endurance.sideColumnWidth
-            Layout.minimumWidth: endurance.sideColumnWidth
-            Layout.maximumWidth: endurance.sideColumnWidth
-            spacing: endurance.verticalSpacing
-
-            BatteryValueComponent {
-                id: battery
-                title: "HV SOC"
-                batteryValue: endurance.hvSOC
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-                unitFontSize: endurance.valueFontSize / 1.5
-            }
-
-            TorqueValueComponent {
-                id: torqueValue
-                torqueValue: endurance.torqueLimit
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-                radius: endurance.borderRadii
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-            }
-
-            BatteryValueComponent {
-                id: powerDraw
-                title: "PWR DRAW"
-                batteryValue: endurance.powerDrawPercent
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-                unitFontSize: endurance.valueFontSize / 1.5
-            }
-
-            BatteryValueComponent {
-                id: regenPercent
-                title: "REGEN"
-                batteryValue: endurance.regenPercentage
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                radius: endurance.borderRadii
-                valueFontSize: endurance.valueFontSize
-                labelFontSize: endurance.labelFontSize
-                unitFontSize: endurance.valueFontSize / 1.5
-            }
+        Lamp {
+            text: "Controller " + EnduranceController.inverterTemp + "°"
+            tone: EnduranceController.inverterTemp > Limits.controllerTemp ? Theme.warn : Theme.ok
+        }
+        Lamp {
+            text: "LV " + EnduranceController.lowVoltage.toFixed(1) + " V"
+            tone: EnduranceController.lowVoltage < Limits.lowVoltage ? Theme.warn : Theme.ok
         }
     }
 }

@@ -5,12 +5,6 @@ import NERO
 // The page slot 3 opens: speed in a ring that fills with power or regen and reads it out, the temperatures and
 // torque limit, and the run's reference values along the bottom, under the status bar with a TC lamp
 Rectangle {
-    id: performance
-
-    readonly property real share: SpeedController.powerShare
-    // The share as the readout's whole percent, whose sign picks its word, so current jittering around 0 reads Power 0 %
-    readonly property int percent: Math.round(share * 100)
-
     anchors.fill: parent
     color: Theme.background
 
@@ -34,8 +28,8 @@ Rectangle {
     TwoWayGauge {
         x: 150
         y: 102
-        share: performance.share
-        readout: (performance.percent < 0 ? "Regen " : "Power ") + Math.abs(performance.percent) + " %"
+        share: SpeedController.powerShare
+        showsReadout: true
 
         // Speed's baseline where the mock's sits in the ring
         HeroValue {
@@ -66,14 +60,10 @@ Rectangle {
             text: Math.round(value) + "°"
             from: 0
             to: 90
-            limit: 70
+            limit: Limits.controllerTemp
         }
-        TickBar {
-            label: "Torque"
+        TorqueBar {
             value: SpeedController.torqueLimit
-            text: value + " %"
-            from: 0
-            to: 100
         }
     }
 

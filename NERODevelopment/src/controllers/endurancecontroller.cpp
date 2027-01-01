@@ -1,5 +1,4 @@
 #include "endurancecontroller.h"
-#include <cmath>
 
 EnduranceController::EnduranceController(Model *model, QObject *parent)
     : ButtonController{model, parent}, m_updateTimer(new QTimer(this)),
@@ -8,56 +7,18 @@ EnduranceController::EnduranceController(Model *model, QObject *parent)
           &EnduranceController::currentDataDidChange);
   connect(m_updateTimer, &QTimer::timeout, this,
           &EnduranceController::updateCurrentTime);
-  m_updateTimer->setInterval(1);
+  // Each tenth, the finest digit the page shows. Precise, since a coarse tick
+  // can land just before the tenth it's for and hold the digit back a whole
+  // tenth
+  m_updateTimer->setTimerType(Qt::PreciseTimer);
+  m_updateTimer->setInterval(100);
 }
 
-int EnduranceController::currentMaxTorque() const { return m_currentMaxTorque; }
-void EnduranceController::setCurrentMaxTorque(int torque) {
-  if (torque != m_currentMaxTorque) {
-    m_currentMaxTorque = torque;
-    emit currentMaxTorqueChanged(torque);
-  }
-}
-
-int EnduranceController::currentRegenStrength() const {
-  return m_currentRegenStrength;
-}
-void EnduranceController::setCurrentRegenStrength(int strength) {
-  if (strength != m_currentRegenStrength) {
-    m_currentRegenStrength = strength;
-    emit currentRegenStrengthChanged(strength);
-    emit currentRegenPercentageChanged(currentRegenPercentage());
-  }
-}
-
-float EnduranceController::currentRegenPercentage() const {
-  std::optional<float> dcCurrent = m_model->getDCCurrent();
-  if (dcCurrent && *dcCurrent < 0 && std::abs(m_maxRegenCapacity) > 0) {
-    float percent =
-        std::abs(*dcCurrent) / std::abs(m_maxRegenCapacity) * 100.0f;
-    if (percent > 100.0f)
-      percent = 100.0f;
-    return percent;
-  }
-  return 0.0f;
-}
-
-float EnduranceController::maxRegenCapacity() const {
-  return m_maxRegenCapacity;
-}
-void EnduranceController::setMaxRegenCapacity(float capacity) {
-  if (capacity != m_maxRegenCapacity) {
-    m_maxRegenCapacity = capacity;
-    emit maxRegenCapacityChanged(capacity);
-    emit currentRegenPercentageChanged(currentRegenPercentage());
-  }
-}
-
-int EnduranceController::stateOfCharge() const { return m_stateOfCharge; }
-void EnduranceController::setStateOfCharge(int charge) {
-  if (charge != m_stateOfCharge) {
-    m_stateOfCharge = charge;
-    emit stateOfChargeChanged(charge);
+int EnduranceController::torqueLimit() const { return m_torqueLimit; }
+void EnduranceController::setTorqueLimit(int percent) {
+  if (percent != m_torqueLimit) {
+    m_torqueLimit = percent;
+    emit torqueLimitChanged(percent);
   }
 }
 
@@ -85,43 +46,38 @@ void EnduranceController::setSpeed(int speed) {
   }
 }
 
-int EnduranceController::powerDrawPercent() const { return m_powerDrawPercent; }
-void EnduranceController::setPowerDrawPercent(int percent) {
-  if (percent != m_powerDrawPercent) {
-    m_powerDrawPercent = percent;
-    emit powerDrawPercentChanged(percent);
+float EnduranceController::powerShare() const { return m_powerShare; }
+void EnduranceController::setPowerShare(float share) {
+  if (share != m_powerShare) {
+    m_powerShare = share;
+    emit powerShareChanged(share);
   }
 }
 
-int EnduranceController::maxDCCurrentTarget() const {
-  return m_maxDCCurrentTarget;
+float EnduranceController::inverterTemp() const { return m_inverterTemp; }
+void EnduranceController::setInverterTemp(float temp) {
+  if (temp != m_inverterTemp) {
+    m_inverterTemp = temp;
+    emit inverterTempChanged(temp);
+  }
 }
-void EnduranceController::setMaxDCCurrentTarget(int target) {
-  if (target != m_maxDCCurrentTarget) {
-    m_maxDCCurrentTarget = target;
-    emit maxDCCurrentTargetChanged(target);
+
+float EnduranceController::lowVoltage() const { return m_lowVoltage; }
+void EnduranceController::setLowVoltage(float voltage) {
+  if (voltage != m_lowVoltage) {
+    m_lowVoltage = voltage;
+    emit lowVoltageChanged(voltage);
   }
 }
 
 void EnduranceController::currentDataDidChange() {
   std::optional<float> torque = m_model->getTorquePower();
-  std::optional<float> regen = m_model->getRegenPower();
-  std::optional<float> soc = m_model->getStateOfCharge();
   std::optional<float> motorTemp = m_model->getMotorTemp();
   std::optional<float> packTemp = m_model->getPackTemp();
   std::optional<float> speed = m_model->getMph();
-  std::optional<float> dcCurrent = m_model->getDCCurrent();
-  std::optional<float> maxDCTarget = m_model->getMaxDCCurrentTarget();
-  std::optional<float> maxRegen = m_model->getMaxRegenCapacity();
 
   if (torque) {
-    setCurrentMaxTorque(*torque);
-  }
-  if (regen) {
-    setCurrentRegenStrength(*regen);
-  }
-  if (soc) {
-    setStateOfCharge(*soc);
+    setTorqueLimit(*torque);
   }
   if (motorTemp) {
     setMotorTemp(*motorTemp);
@@ -132,20 +88,15 @@ void EnduranceController::currentDataDidChange() {
   if (speed) {
     setSpeed(*speed);
   }
-  if (maxDCTarget) {
-    setMaxDCCurrentTarget(static_cast<int>(std::round(std::abs(*maxDCTarget))));
+  setPowerShare(m_model->getPowerShare());
+
+  std::optional<float> inverterTemp = m_model->getInverterTemp();
+  if (inverterTemp) {
+    setInverterTemp(*inverterTemp);
   }
-  if (maxRegen) {
-    setMaxRegenCapacity(*maxRegen);
-  }
-  if (dcCurrent && maxDCTarget && std::abs(*maxDCTarget) > 0) {
-    int percent = static_cast<int>(
-        std::round(std::abs(*dcCurrent) / std::abs(*maxDCTarget) * 100.0f));
-    if (percent > 100)
-      percent = 100;
-    if (percent < 0)
-      percent = 0;
-    setPowerDrawPercent(percent);
+  std::optional<float> lowVoltage = m_model->getLowVoltage();
+  if (lowVoltage) {
+    setLowVoltage(*lowVoltage);
   }
 }
 
@@ -182,7 +133,9 @@ void EnduranceController::enterButtonPressed() {
              << " Fastest time:" << m_fastestTime;
 
     setLastTime(runTime);
-    setCurrentTime(runTime);
+    // The new lap reads 0 at once, rather than the finished lap until the next
+    // tick a tenth later
+    setCurrentTime(0);
 
     if (runTime < fastestTime() || fastestTime() == 0) {
       setFastestTime(runTime);
