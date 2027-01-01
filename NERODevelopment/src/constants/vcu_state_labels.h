@@ -21,15 +21,16 @@ enum class FunctionalState : int {
   Faulted = 5,
 };
 
+// Numbered as the VCU firmware numbers them (Cerberus-2.0 u_statemachine.h,
+// state_transition_error_t)
 enum class StateRejectionError : int {
   ReverseDisabled = 1 << 0,
   DriveFromFault = 1 << 1,
-  EnterDriveDisabled = 1 << 2,
-  EnterDriveShutdownOpen = 1 << 3,
-  EnterDriveBrakesNotEngaged = 1 << 4,
-  EnterGamesShutdownClosed = 1 << 5,
-  EnterGamesWhileMoving = 1 << 6,
-  ChangeStateAccelPressed = 1 << 7,
+  EnterDriveShutdownOpen = 1 << 2,
+  EnterDriveBrakesNotEngaged = 1 << 3,
+  EnterGamesShutdownClosed = 1 << 4,
+  EnterGamesWhileMoving = 1 << 5,
+  ChangeStateAccelPressed = 1 << 6,
 };
 
 struct CarStateLabel {
@@ -54,7 +55,7 @@ struct RejectionAction {
 };
 
 // What the driver does about each refusal, in the order to do it
-inline constexpr std::array<RejectionAction, 8> STATE_REJECTION_ACTIONS = {{
+inline constexpr std::array<RejectionAction, 7> STATE_REJECTION_ACTIONS = {{
     {StateRejectionError::ChangeStateAccelPressed, "Release the accelerator",
      true},
     {StateRejectionError::EnterGamesWhileMoving, "Stop the car", true},
@@ -65,7 +66,6 @@ inline constexpr std::array<RejectionAction, 8> STATE_REJECTION_ACTIONS = {{
      true},
     {StateRejectionError::EnterDriveBrakesNotEngaged, "Hold the brake", true},
     {StateRejectionError::ReverseDisabled, "Reverse is disabled", false},
-    {StateRejectionError::EnterDriveDisabled, "Drive is disabled", false},
 }};
 
 inline std::optional<int> carStateWireValue(std::optional<float> raw) {
