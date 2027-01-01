@@ -14,6 +14,16 @@ Window {
         id: webFont
         source: "fonts/Roboto-Black.ttf"
     }
+    // The new look's Inter in the three weights it uses, picked by font.weight under one family
+    FontLoader {
+        source: "fonts/Inter-Light.ttf"
+    }
+    FontLoader {
+        source: "fonts/Inter-Regular.ttf"
+    }
+    FontLoader {
+        source: "fonts/Inter-Medium.ttf"
+    }
 
     NavigationController {}
 }

@@ -9,10 +9,8 @@
 #include <cstddef>
 #include <optional>
 
-#define CAR_STATE_ABSENT_LABEL "NO VCU"
-#define CAR_STATE_INVALID_LABEL "INVALID"
-#define CAR_STATE_UNKNOWN_REASON_LABEL "UNKNOWN REASON"
-#define STATE_REJECTION_KNOWN_BITS 0x7F
+#define CAR_STATE_ABSENT_LABEL "No VCU"
+#define CAR_STATE_INVALID_LABEL "Invalid"
 
 enum class FunctionalState : int {
   Ready = 0,
@@ -23,6 +21,8 @@ enum class FunctionalState : int {
   Faulted = 5,
 };
 
+// Numbered as the VCU firmware numbers them (Cerberus-2.0 u_statemachine.h,
+// state_transition_error_t)
 enum class StateRejectionError : int {
   ReverseDisabled = 1 << 0,
   DriveFromFault = 1 << 1,
@@ -38,26 +38,31 @@ struct CarStateLabel {
   const char *label;
 };
 
+// Named as the home menu names the pages, so Efficiency reads Endurance
 inline constexpr std::array<CarStateLabel, 6> FUNCTIONAL_STATE_LABELS = {
-    {{static_cast<int>(FunctionalState::Ready), "READY"},
-     {static_cast<int>(FunctionalState::Pit), "PIT"},
-     {static_cast<int>(FunctionalState::Reverse), "REVERSE"},
-     {static_cast<int>(FunctionalState::Performance), "PERFORMANCE"},
-     {static_cast<int>(FunctionalState::Efficiency), "EFFICIENCY"},
-     {static_cast<int>(FunctionalState::Faulted), "FAULTED"}}};
+    {{static_cast<int>(FunctionalState::Ready), "Ready"},
+     {static_cast<int>(FunctionalState::Pit), "Pit"},
+     {static_cast<int>(FunctionalState::Reverse), "Reverse"},
+     {static_cast<int>(FunctionalState::Performance), "Performance"},
+     {static_cast<int>(FunctionalState::Efficiency), "Endurance"},
+     {static_cast<int>(FunctionalState::Faulted), "Faulted"}}};
 
-inline constexpr std::array<CarStateLabel, 7> STATE_REJECTION_LABELS = {
-    {{static_cast<int>(StateRejectionError::ReverseDisabled), "NO REV"},
-     {static_cast<int>(StateRejectionError::DriveFromFault), "CLR FAULT"},
-     {static_cast<int>(StateRejectionError::EnterDriveShutdownOpen), "SD OPEN"},
-     {static_cast<int>(StateRejectionError::EnterDriveBrakesNotEngaged),
-      "NO BRAKE"},
-     {static_cast<int>(StateRejectionError::EnterGamesShutdownClosed),
-      "SD CLOSED"},
-     {static_cast<int>(StateRejectionError::EnterGamesWhileMoving),
-      "CAR MOVING"},
-     {static_cast<int>(StateRejectionError::ChangeStateAccelPressed),
-      "REL ACCEL"}}};
+struct RejectionAction {
+  StateRejectionError reason;
+  const char *action;
+};
+
+// What the driver does about each refusal, in the order to do it
+inline constexpr std::array<RejectionAction, 7> STATE_REJECTION_ACTIONS = {{
+    {StateRejectionError::ChangeStateAccelPressed, "Release the accelerator"},
+    {StateRejectionError::EnterGamesWhileMoving, "Stop the car"},
+    {StateRejectionError::DriveFromFault, "Clear the fault"},
+    {StateRejectionError::EnterDriveShutdownOpen, "Close the shutdown circuit"},
+    {StateRejectionError::EnterGamesShutdownClosed,
+     "Open the shutdown circuit"},
+    {StateRejectionError::EnterDriveBrakesNotEngaged, "Hold the brake"},
+    {StateRejectionError::ReverseDisabled, "Reverse is disabled"},
+}};
 
 inline std::optional<int> carStateWireValue(std::optional<float> raw) {
   if (!raw.has_value() || !std::isfinite(*raw))
@@ -85,27 +90,26 @@ inline QString functionalStateText(std::optional<int> wire) {
       .value_or(QStringLiteral(CAR_STATE_INVALID_LABEL));
 }
 
-inline bool functionalStateIsKnown(std::optional<int> wire) {
-  return carStateLookup(FUNCTIONAL_STATE_LABELS, wire).has_value();
-}
-
-inline bool functionalStateIsFaulted(std::optional<int> wire) {
-  if (!wire.has_value() || !functionalStateIsKnown(wire))
-    return false;
-  return *wire == static_cast<int>(FunctionalState::Faulted);
-}
-
-inline QList<QString> stateRejectionTexts(std::optional<int> wire) {
-  QList<QString> reasons;
+// One line of what to do, like "Release the accelerator, then hold the
+// brake". It names no key: ENTER on the menu is always a new attempt, which the
+// VCU decides. Bits newer than this table are skipped while a known one has a
+// step
+inline QString stateRejectionAdvice(std::optional<int> wire) {
   if (!wire.has_value() || *wire == 0)
-    return reasons;
-  for (const CarStateLabel &entry : STATE_REJECTION_LABELS) {
-    if (*wire & entry.value)
-      reasons.append(QString::fromUtf8(entry.label));
+    return {};
+  QList<QString> steps;
+  for (const RejectionAction &entry : STATE_REJECTION_ACTIONS) {
+    if (!(*wire & static_cast<int>(entry.reason)))
+      continue;
+    QString step = QString::fromUtf8(entry.action);
+    // Steps after the first continue the sentence, so they start lowercase
+    if (!steps.isEmpty())
+      step[0] = step[0].toLower();
+    steps.append(step);
   }
-  if (*wire & ~STATE_REJECTION_KNOWN_BITS)
-    reasons.append(QStringLiteral(CAR_STATE_UNKNOWN_REASON_LABEL));
-  return reasons;
+  if (steps.isEmpty())
+    return QStringLiteral("The VCU gave an unknown reason");
+  return steps.join(QStringLiteral(", then "));
 }
 
 inline bool stateRejectionIsActive(std::optional<int> wire) {

@@ -27,9 +27,20 @@ const MENU = 0.01;
 const LIVE_DATA = 0.12;
 
 const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
+  // look: Performance large between Reverse and Endurance, 4 / 8; Ready, a green TS and 57% along the top
   home: { steps: [select(PAGE.PERFORMANCE)] },
-  // Left at OFF wraps to EXIT, like the firmware
+  // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
   "home-wrap": { steps: [[LEFT]] },
+  // look: a red chip with 1 and an amber one with 2 left of TS, under the fault dialog
+  "home-faults": {
+    steps: [
+      {
+        "BMS/Faults/Critical/Cell_Voltage_High": [1],
+        "BMS/Faults/Non-Critical/Low_Cell_Voltage": [1],
+        "VCU/Faults/Non-Critical/Brake_Light": [1],
+      },
+    ],
+  },
   // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
   // look: 23 mph in D, HV SOC 57%, LV 24V
@@ -39,8 +50,35 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
   endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
-  // Firmware sends a bitmask; 12 is shutdown open and brakes not engaged
+  // The VCU sends a bitmask (Cerberus-2.0 u_statemachine.h); 12 is shutdown open (4) and brakes not engaged (8)
+  // look: over the dimmed menu, a red-edged card: Can't enter Performance, Close the shutdown circuit, then hold the
+  // brake, and ESC Close
   "vcu-rejected": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [12] }] },
+  // look: one step: Hold the brake
+  "vcu-rejected-brake": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [8] }] },
+  // Accelerator pressed (64), shutdown open and brakes not engaged
+  // look: a taller card: Release the accelerator, then close the shutdown circuit, then hold the brake
+  "vcu-rejected-three-steps": {
+    steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [76] }],
+  },
+  // look: Can't enter Reverse, Reverse is disabled
+  "vcu-rejected-reverse": { steps: [[RIGHT, RIGHT], { "VCU/CarState/state_rejection_error": [1] }] },
+  // Moving (32) with shutdown closed (16)
+  // look: Can't enter Games, Stop the car, then open the shutdown circuit
+  "vcu-rejected-games": { steps: [select(PAGE.GAMES), { "VCU/CarState/state_rejection_error": [48] }] },
+  // Esc closes the card while the VCU still gives the reason
+  // look: the menu at Performance as on home, with no card
+  "vcu-rejected-closed": { steps: [select(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [8] }, [ESC]] },
+  // Enter after that is a new attempt, so the reason the VCU still gives shows again. The fake VCU refuses nothing,
+  // so the case holds it on the menu in Ready
+  // look: as vcu-rejected-brake
+  "vcu-rejected-again": {
+    steps: [
+      select(PAGE.PERFORMANCE),
+      { "VCU/CarState/state_rejection_error": [8], "VCU/CarState/home_mode": [1], "VCU/CarState/functional_state": [0] },
+      [ESC, ENTER],
+    ],
+  },
   "critical-fault": {
     steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }],
     tolerance: LIVE_DATA,
@@ -54,8 +92,13 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   "games-left": { steps: [open(PAGE.GAMES), [LEFT]] },
   // Leaving a game and reopening GAMES shows the list, not the game
   "game-cleared": { steps: [open(PAGE.GAMES), [ENTER, ESC, ENTER]] },
+  // look: the light palette: Themes between Games and Exit in dark ink on white, 7 / 8, under a light status bar
   "themes-light": { steps: [open(PAGE.THEMES), [ENTER, ESC]] },
-  // A nero_index firmware has but NERO doesn't: the menu stays up with a notice
+  // look: the card in the light palette: a pale red-edged card on white, Can't enter Performance and its two steps
+  "vcu-rejected-light": {
+    steps: [open(PAGE.THEMES), [ENTER, ESC, LEFT, LEFT, LEFT], { "VCU/CarState/state_rejection_error": [12] }],
+  },
+  // look: a nero_index firmware has but NERO doesn't keeps the menu up, reading No page 9
   "unknown-page": { steps: [{ "VCU/CarState/nero_index": [9], "VCU/CarState/home_mode": [0] }] },
   // After missed frames, the next frame opens the slot it names (OFF), not the one heard last (EXIT)
   "exit-after-missed-frames": {
@@ -103,7 +146,7 @@ test("exit-at-startup", async ({ page, mock }) => {
   await expect.poll(() => closed(page)).toBe(true);
 });
 
-// The state label falls back to NO VCU once car state stops
+// The state label falls back to No VCU once car state stops
 test("vcu-lost", async ({ page, mock }) => {
   await mock.press(...select(PAGE.PERFORMANCE));
   await mock.freeze();

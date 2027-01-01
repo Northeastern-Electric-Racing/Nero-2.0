@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import NERO
 import Main
 
@@ -10,39 +9,8 @@ Item {
 
     property var criticalFaults: HeaderController.criticalFaults
     property var nonCriticalFaults: HeaderController.nonCriticalFaults
-    property bool faultAlertsEnabled: HeaderController.faultAlertsEnabled
-    property bool ownsDialog: false
     property string modeTitle: ""
     property real titleHorizontalCenterOffset: 0
-
-    Timer {
-        id: autoCloseTimer
-        interval: 3000
-        repeat: false
-        onTriggered: faultDialog.close()
-    }
-
-    function refreshFaultDialog() {
-        if (!ownsDialog)
-            return;
-        if (!faultAlertsEnabled) {
-            faultDialog.close();
-            autoCloseTimer.stop();
-            return;
-        }
-        if (criticalFaults.length === 0 && nonCriticalFaults.length === 0) {
-            faultDialog.close();
-            autoCloseTimer.stop();
-            return;
-        }
-        faultDialog.close();
-        faultDialog.open();
-        autoCloseTimer.restart();
-    }
-
-    onCriticalFaultsChanged: refreshFaultDialog()
-    onNonCriticalFaultsChanged: refreshFaultDialog()
-    onFaultAlertsEnabledChanged: refreshFaultDialog()
 
     NonCriticalWarning {
         id: nonCriticalWarning
@@ -72,12 +40,5 @@ Item {
         color: Theme.offCarForeground
         font.pixelSize: 36
         font.bold: true
-    }
-
-    FaultDialog {
-        id: faultDialog
-        dimension: 300
-        criticalList: criticalFaults
-        nonCriticalList: nonCriticalFaults
     }
 }

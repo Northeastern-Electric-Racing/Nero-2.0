@@ -7,8 +7,72 @@ QtObject {
     property string currentTheme: "dark"
     readonly property bool isDark: currentTheme === "dark"
 
+    // The new look's palette, named after the Figma mock's variables; light mode mirrors the zinc greys for bright sun
+    readonly property color background: isDark ? "#0A0A0B" : "#FFFFFF"
+    readonly property color surface: isDark ? "#18181B" : "#F4F4F5"
+    readonly property color ink: isDark ? "#F4F4F5" : "#18181B"
+    readonly property color dim: isDark ? "#A1A1AA" : "#52525B"
+    readonly property color line: isDark ? "#3F3F46" : "#D4D4D8"
+    // Dims the page under a popover
+    readonly property color scrim: isDark ? "#B3000000" : "#66000000"
+    readonly property color ok: "#22C55E"
+    readonly property color warn: "#FBBF24"
+    readonly property color crit: "#DC2626"
+    // Ink on an amber or red fill, the same in both modes since the fills are
+    readonly property color warnInk: "#111111"
+    readonly property color critInk: "#FFFFFF"
+
+    // The new look's text styles, the mock's four sizes in Inter, Light where the mock thins them
+    readonly property string fontFamily: "Inter"
+    readonly property font label: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Normal
+        })
+    readonly property font labelLight: ({
+            family: fontFamily,
+            pixelSize: 24,
+            weight: Font.Light
+        })
+    readonly property font body: ({
+            family: fontFamily,
+            pixelSize: 26,
+            weight: Font.Medium
+        })
+    readonly property font bodyLight: ({
+            family: fontFamily,
+            pixelSize: 26,
+            weight: Font.Light
+        })
+    readonly property font title: ({
+            family: fontFamily,
+            pixelSize: 32,
+            weight: Font.Medium
+        })
+    readonly property font titleLight: ({
+            family: fontFamily,
+            pixelSize: 32,
+            weight: Font.Light
+        })
+    readonly property font value: ({
+            family: fontFamily,
+            pixelSize: 56,
+            weight: Font.Light
+        })
+
+    // The corner radius of the mock's chips and key caps
+    readonly property int chipRadius: 10
+
+    // The new look's motion: what slides or grows in eases out over enterDuration, and a colour change takes quickDuration
+    readonly property int enterDuration: 220
+    readonly property int quickDuration: 150
+    readonly property int enterEasing: Easing.OutCubic
+    // How far a sliding name starts off to its side
+    readonly property int enterShift: 40
+    // The scale a card grows in from
+    readonly property real enterScale: 0.94
+
     // Core foregrounds
-    readonly property color background: isDark ? "#000000" : "#FFFFFF"
     readonly property color primaryForeground: isDark ? "#FFFFFF" : "#000000"
     readonly property color accentForeground: "#47A7FF"
     readonly property color inverseForeground: isDark ? "#000000" : "#FFFFFF"

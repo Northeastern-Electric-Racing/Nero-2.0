@@ -21,7 +21,6 @@ qt6_add_qml_module(content
         Spacer.qml
         DescriptionModal.qml
         NavigationController.qml
-        HomeMenuItem.qml
         FlappyBird.qml
         HeaderView.qml
         CriticalFaultIcon.qml
@@ -43,12 +42,14 @@ qt6_add_qml_module(content
         SnakeBody.qml
         SnakeFood.qml
         LabeledComponent.qml
-        HomeIcon.qml
         SubMenuIcon.qml
         DoomView.qml
-        VcuStateComponent.qml
         FaultDialog.qml
         MenuList.qml
+        KeyHint.qml
+        RefusalCard.qml
+        Lamp.qml
+        StatusBar.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file
@@ -60,19 +61,14 @@ qt_add_resources(content "content_assets"
     FILES
         fonts/fonts.txt
         fonts/Roboto-Black.ttf
+        fonts/Inter-Light.ttf
+        fonts/Inter-Regular.ttf
+        fonts/Inter-Medium.ttf
         images/bg.png
         images/pipe.png
         images/flappy-bird.png
-        images/flag.png
-        images/hare.png
-        images/turtle.png
-        images/zzz.png
-        images/game.png
-        images/kevin.jpg
-        images/exit.png
         images/darkNeroLogo.png
         images/lightNeroLogo.png
-        images/themes.png
         images/bots.jpg
         images/bspd.jpg
         images/cockpitBrb.jpg

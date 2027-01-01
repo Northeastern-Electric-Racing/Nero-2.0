@@ -30,6 +30,12 @@ void HeaderController::setNonCriticalFaults(QList<QString> nonCriticalFaults) {
 void HeaderController::currentDataDidChange() {
   setCriticalFaults(m_model->getCriticalFaults());
   setNonCriticalFaults(m_model->getNonCriticalFaults());
+  // Keep the last value heard, so a message on another topic doesn't blank it
+  const std::optional<float> stateOfCharge = m_model->getStateOfCharge();
+  if (stateOfCharge && stateOfCharge != m_stateOfCharge) {
+    m_stateOfCharge = stateOfCharge;
+    emit stateOfChargeChanged();
+  }
 }
 
 bool HeaderController::faultAlertsEnabled() const {
