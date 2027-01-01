@@ -8,13 +8,13 @@
 #include "controllers/flappybirdcontroller.h"
 #include "controllers/game2048controller.h"
 #include "controllers/headercontroller.h"
-#include "controllers/homecontroller.h"
 #include "controllers/offviewcontroller.h"
 #include "controllers/snakecontroller.h"
-#include "controllers/speedcontroller.h"
 #include "controllers/vcu.h"
 #include "import_qml_plugins.h"
-#include "models/raspberry_model.h"
+#include "models/car.h"
+#include "models/telemetry.h"
+#include "models/transport.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 
@@ -26,22 +26,24 @@ int main(int argc, char *argv[]) {
   QGuiApplication::setApplicationName("NERO");
   QGuiApplication::setApplicationVersion("2.0");
 
-  Model *model = new RaspberryModel();
-  // WASM's wasm_bridge.cpp finds the model through the app's QObject tree
-  model->setParent(&app);
-  model->connectToMQTT();
+  // The one way in and out; each object below registers the topics it reads
+  Telemetry telemetry;
+  Car car(&telemetry);
 
-  HomeController homeController(model);
-  HeaderController headerController(model);
-  OffViewController offViewController(model);
-  Vcu vcu(model);
-  Buttons buttons(model);
-  FlappyBirdController flappyBirdController(model);
-  SnakeController snakeController(model);
+  HeaderController headerController(&telemetry);
+  OffViewController offViewController(&telemetry);
+  Vcu vcu(&telemetry);
+  Buttons buttons(&telemetry);
+  FlappyBirdController flappyBirdController;
+  SnakeController snakeController(&telemetry);
   DoomController doomController;
-  Game2048Controller game2048Controller(model);
-  EnduranceController enduranceController(model);
-  SpeedController speedController(model);
+  Game2048Controller game2048Controller;
+  EnduranceController enduranceController;
+
+  QObject::connect(&vcu, &Vcu::lost, &car, &Car::forgetVcu);
+
+  // Every topic is registered now, so the transport knows what to subscribe to
+  startTransport(&telemetry);
 
   // After the controllers, so QML is torn down first when EXIT quits
   QQmlApplicationEngine engine;
@@ -56,18 +58,15 @@ int main(int argc, char *argv[]) {
   // engine can resolve "image://doom/..." when DoomView.qml is loaded.
   engine.addImageProvider("doom", doomController.createImageProvider());
 
-  // Give QML each controller as a typed singleton of the Main module, so
+  // Give QML each object as a typed singleton of the Main module, so
   // qmllint and qmlcachegen check its use, before loadFromModule reads one
+  engine.setExternalSingletonInstance("Main", "Car", &car);
   engine.setExternalSingletonInstance("Main", "Vcu", &vcu);
   engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
   engine.setExternalSingletonInstance("Main", "HeaderController",
                                       &headerController);
-  engine.setExternalSingletonInstance("Main", "HomeController",
-                                      &homeController);
   engine.setExternalSingletonInstance("Main", "OffViewController",
                                       &offViewController);
-  engine.setExternalSingletonInstance("Main", "SpeedController",
-                                      &speedController);
   engine.setExternalSingletonInstance("Main", "EnduranceController",
                                       &enduranceController);
   engine.setExternalSingletonInstance("Main", "FlappyBirdController",

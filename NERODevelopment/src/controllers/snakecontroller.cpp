@@ -3,8 +3,8 @@
 
 static const QString kHighScoreKey = "scores/snake";
 
-SnakeController::SnakeController(Model *model, QObject *parent)
-    : ButtonController{model, parent} {
+SnakeController::SnakeController(Telemetry *telemetry, QObject *parent)
+    : ButtonController{parent}, m_telemetry{telemetry} {
   m_bestScore = HighScores::load(kHighScoreKey);
 }
 
@@ -65,8 +65,7 @@ void SnakeController::resetGame() {
 }
 
 void SnakeController::saveScore(int score) {
-  QString topic = "SNAKE/SCORE";
-  this->m_model->sendMessage(topic, score);
+  m_telemetry->send("SNAKE/SCORE", score);
 
   // Kept on the dash too, as Flappy Bird and 2048 keep theirs, for the Games
   // page

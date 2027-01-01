@@ -7,7 +7,7 @@ import NERO
 Rectangle {
     id: pit
 
-    readonly property bool reverse: !HomeController.direction
+    readonly property bool reverse: Car.reverse
 
     anchors.fill: parent
     color: Theme.background
@@ -20,14 +20,14 @@ Rectangle {
     TwoWayGauge {
         x: 150
         y: 134
-        share: HomeController.powerShare
+        share: Car.powerShare
 
         // Speed's baseline where the mock's sits in the ring
         HeroValue {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 155
-            value: HomeController.speed
+            value: Car.speed
             unit: "mph"
         }
     }
@@ -54,21 +54,18 @@ Rectangle {
             }
         }
 
-        MotorTempBar {
-            value: HomeController.motorTemp
-        }
-        PackTempBar {
-            value: HomeController.packTemp
-        }
+        MotorTempBar {}
+        PackTempBar {}
         // Nero picks this scale and limit, since the car publishes none
         TickBar {
             label: "LV"
-            value: HomeController.lowVoltage
-            text: value.toFixed(1) + " V"
+            value: Car.lowVoltage
+            unit: " V"
+            decimals: 1
             from: 18
             to: 28
-            limit: Limits.lowVoltage
-            warnsBelow: true
+            limit: Car.lowVoltageLimit
+            level: Car.lowVoltageLevel
         }
     }
 }

@@ -2,11 +2,19 @@
 #include "../utils/data_type_names.h"
 #include <QDebug>
 
-OffViewController::OffViewController(Model *model, QObject *parent)
-    : ButtonController{model, parent}, m_packTemp(0.0), m_motorTemp(0.0),
-      m_stateOfCharge(0.0) {
-  connect(m_model, &Model::onCurrentDataChange, this,
-          &OffViewController::update);
+OffViewController::OffViewController(Telemetry *telemetry, QObject *parent)
+    : ButtonController{parent} {
+  for (const QString &topic :
+       {EFUSE_SHUTDOWN_ENABLED, EFUSE_SHUTDOWN_FAULTED, EFUSE_MC_ENABLED,
+        EFUSE_MC_FAULTED, BMS, IMD, BSPD, BOTS, INERTIA, CPBRB, TSMS, HVDINTRLK,
+        HVCNCTR}) {
+    telemetry->on(topic, [this](const QString &topic, float value) {
+      m_heard[topic] = value;
+      update();
+    });
+  }
+  // Lists every step, OFF, before the car sends any
+  update();
 }
 
 QVariantMap OffViewController::attributeStatus() const {
@@ -20,82 +28,23 @@ void OffViewController::setAttributeStatus(const QString &name, int status) {
   }
 }
 
+// Works out each step's status from the latest values. A topic not heard yet
+// reads 0, which is OFF, since GOOD would hide missing data
 void OffViewController::update() {
-  std::optional<float> shutdownFaulted =
-      this->m_model->getById(EFUSE_SHUTDOWN_FAULTED);
-  std::optional<float> shutdownEnabled =
-      this->m_model->getById(EFUSE_SHUTDOWN_ENABLED);
-  if (shutdownFaulted && *shutdownFaulted == 1) {
-    setAttributeStatus(SHUTDOWN_EFUSE,
-                       static_cast<int>(AttributeStatus::FAULTED));
-  } else if (shutdownEnabled && *shutdownEnabled == 1) {
-    setAttributeStatus(SHUTDOWN_EFUSE, static_cast<int>(AttributeStatus::GOOD));
-  } else {
-    setAttributeStatus(SHUTDOWN_EFUSE, static_cast<int>(AttributeStatus::OFF));
-  }
-
-  std::optional<float> mcFaulted = this->m_model->getById(EFUSE_MC_FAULTED);
-  std::optional<float> mcEnabled = this->m_model->getById(EFUSE_MC_ENABLED);
-  if (mcFaulted && *mcFaulted == 1) {
-    setAttributeStatus(MC_EFUSE, static_cast<int>(AttributeStatus::FAULTED));
-  } else if (mcEnabled && *mcEnabled == 1) {
-    setAttributeStatus(MC_EFUSE, static_cast<int>(AttributeStatus::GOOD));
-  } else {
-    setAttributeStatus(MC_EFUSE, static_cast<int>(AttributeStatus::OFF));
-  }
-
-  for (const QString &attributeName :
+  // An eFuse's step is FAULTED once it trips, else GOOD while it's enabled
+  const auto efuse = [this](const char *faulted, const char *enabled) {
+    return static_cast<int>(
+        m_heard.value(faulted) == 1   ? AttributeStatus::FAULTED
+        : m_heard.value(enabled) == 1 ? AttributeStatus::GOOD
+                                      : AttributeStatus::OFF);
+  };
+  setAttributeStatus(SHUTDOWN_EFUSE,
+                     efuse(EFUSE_SHUTDOWN_FAULTED, EFUSE_SHUTDOWN_ENABLED));
+  setAttributeStatus(MC_EFUSE, efuse(EFUSE_MC_FAULTED, EFUSE_MC_ENABLED));
+  // The other steps send their status as its number
+  for (const QString &step :
        {BMS, IMD, BSPD, BOTS, INERTIA, CPBRB, TSMS, HVDINTRLK, HVCNCTR}) {
-    std::optional<float> value = this->m_model->getById(attributeName);
-    if (value) {
-      setAttributeStatus(
-          attributeName,
-          static_cast<int>(this->mapFloatToAttributeStatus(*value)));
-    } else {
-      // A step with no status yet shows OFF, since GOOD would hide missing data
-      setAttributeStatus(attributeName, static_cast<int>(AttributeStatus::OFF));
-    }
-  }
-  // Skip values that haven't arrived yet, since reading one aborts Debug builds
-  std::optional<float> packTemp = m_model->getPackTemp();
-  std::optional<float> motorTemp = m_model->getMotorTemp();
-  std::optional<float> stateOfCharge = m_model->getStateOfCharge();
-  if (packTemp) {
-    setPackTemp(*packTemp);
-  }
-  if (motorTemp) {
-    setMotorTemp(*motorTemp);
-  }
-  if (stateOfCharge) {
-    setStateOfCharge(*stateOfCharge);
-  }
-}
-
-AttributeStatus OffViewController::mapFloatToAttributeStatus(float value) {
-  return AttributeStatus(int(value));
-}
-
-float OffViewController::packTemp() const { return m_packTemp; }
-void OffViewController::setPackTemp(float degrees) {
-  if (degrees != m_packTemp) {
-    m_packTemp = degrees;
-    emit packTempChanged(degrees);
-  }
-}
-
-float OffViewController::motorTemp() const { return m_motorTemp; }
-void OffViewController::setMotorTemp(float temp) {
-  if (temp != m_motorTemp) {
-    m_motorTemp = temp;
-    emit motorTempChanged(temp);
-  }
-}
-
-float OffViewController::stateOfCharge() const { return m_stateOfCharge; }
-void OffViewController::setStateOfCharge(float charge) {
-  if (charge != m_stateOfCharge) {
-    m_stateOfCharge = charge;
-    emit stateOfChargeChanged(charge);
+    setAttributeStatus(step, static_cast<int>(m_heard.value(step)));
   }
 }
 

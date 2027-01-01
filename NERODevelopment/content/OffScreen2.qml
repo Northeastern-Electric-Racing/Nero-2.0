@@ -26,9 +26,9 @@ Rectangle {
     property int hvdConnectorStatus: attributeStatusMap["VCU/Shutdown/HV_C_GPIO"]
     property int mcEfuseStatus: attributeStatusMap["VCU/eFuses/MC"]
 
-    property double packTemp: OffViewController.packTemp
-    property double motorTemp: OffViewController.motorTemp
-    property double stateOfCharge: OffViewController.stateOfCharge
+    property double packTemp: Car.packTemp
+    property double motorTemp: Car.motorTemp
+    property double stateOfCharge: Car.stateOfCharge
 
     property int selectedFlowIndex: OffViewController.selectedFlowIndex
 

@@ -1,4 +1,5 @@
 import QtQuick
+import Main
 import NERO
 
 // A page's headline number large over its unit. It's placed by its number's baseline, since Qt's line boxes are
@@ -6,7 +7,8 @@ import NERO
 Item {
     id: hero
 
-    required property string value
+    // A reading, dim and "– –" while it's NaN, not heard
+    required property real value
     required property string unit
 
     implicitWidth: Math.max(number.implicitWidth, unitText.implicitWidth)
@@ -16,8 +18,8 @@ Item {
     Text {
         id: number
         anchors.horizontalCenter: parent.horizontalCenter
-        text: hero.value
-        color: Theme.ink
+        text: Car.text(hero.value)
+        color: hero.value === hero.value ? Theme.ink : Theme.dim
         font: Theme.hero
     }
     // The mock's line heights and 4 px gap put the unit's baseline 42 px under the number's

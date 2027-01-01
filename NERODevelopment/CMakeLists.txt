@@ -76,7 +76,6 @@ set(PROJECT_SOURCES
     src/constants/vcu_state_labels.h
 
     # Headers - Controllers
-    src/controllers/homecontroller.h
     src/controllers/offviewcontroller.h
     src/controllers/endurancecontroller.h
     src/controllers/headercontroller.h
@@ -84,42 +83,38 @@ set(PROJECT_SOURCES
     src/controllers/vcu.h
     src/controllers/buttons.h
     src/controllers/flappybirdcontroller.h
-    src/controllers/speedcontroller.h
     src/controllers/snakecontroller.h
     src/controllers/game2048controller.h
     src/controllers/doomcontroller.h
 
     # Headers - Models
-    src/models/model.h
-    src/models/raspberry_model.h
+    src/models/car.h
+    src/models/telemetry.h
+    src/models/transport.h
 
     # Headers - Utils
     src/utils/data_type_names.h
-    src/utils/server_data.h
     src/utils/attributestatus.h
     src/utils/descriptioninfo.h
     src/utils/high_scores.h
 
     # Implementation - Controllers
     src/controllers/endurancecontroller.cpp
-    src/controllers/homecontroller.cpp
     src/controllers/headercontroller.cpp
     src/controllers/offviewcontroller.cpp
     src/controllers/buttoncontroller.cpp
     src/controllers/vcu.cpp
     src/controllers/buttons.cpp
     src/controllers/flappybirdcontroller.cpp
-    src/controllers/speedcontroller.cpp
     src/controllers/snakecontroller.cpp
     src/controllers/game2048controller.cpp
     src/controllers/doomcontroller.cpp
 
     # Implementation - Models
-    src/models/model.cpp
-    src/models/raspberry_model.cpp
+    src/models/car.cpp
+    src/models/telemetry.cpp
 
     # Implementation - Utils
-    src/utils/server_data.cpp
     src/utils/descriptioninfo.cpp
 )
 
@@ -136,7 +131,7 @@ target_link_libraries(NEROApp PRIVATE Main Mainplugin)
 target_include_directories(Main PRIVATE ${DOOMGENERIC_DIR})
 
 # QML type registration includes QML_ELEMENT headers by file name
-target_include_directories(Main PUBLIC src/controllers)
+target_include_directories(Main PUBLIC src/controllers src/models)
 
 # Add protobuf
 qt_add_protobuf(Main
@@ -154,12 +149,12 @@ target_link_libraries(Main PUBLIC
     Qt6::Protobuf
 )
 
-# The dev-only WASM build has no broker; Playwright feeds the model through utils/wasm_bridge.cpp
+# The dev-only WASM build has no broker; Playwright feeds Telemetry through utils/wasm_bridge.cpp
 if(EMSCRIPTEN)
     configure_file(../playwright/index.html index.html COPYONLY)
 else()
     find_package(Qt6 REQUIRED COMPONENTS Mqtt)
-    target_sources(Main PRIVATE src/models/mqtt_client.h src/models/mqtt_client.cpp)
+    target_sources(Main PRIVATE src/models/mqtt_client.cpp)
     target_link_libraries(Main PUBLIC Qt6::Mqtt)
 endif()
 

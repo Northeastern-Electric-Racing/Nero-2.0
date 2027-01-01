@@ -1,7 +1,6 @@
 #include "buttoncontroller.h"
 
-ButtonController::ButtonController(Model *model, QObject *parent)
-    : QObject{parent}, m_model{model} {}
+ButtonController::ButtonController(QObject *parent) : QObject{parent} {}
 
 void ButtonController::press(Buttons::Button button) {
   switch (button) {

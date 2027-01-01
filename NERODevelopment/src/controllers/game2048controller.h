@@ -17,7 +17,7 @@ class Game2048Controller : public ButtonController {
   Q_PROPERTY(int bestScore READ bestScore NOTIFY bestScoreChanged FINAL)
 
 public:
-  explicit Game2048Controller(Model *model, QObject *parent = nullptr);
+  explicit Game2048Controller(QObject *parent = nullptr);
 
   bool gameOver() const;
   int score() const;

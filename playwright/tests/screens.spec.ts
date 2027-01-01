@@ -8,34 +8,36 @@ const [ESC, LEFT, DOWN, ENTER, RIGHT] = [0, 1, 4, 5, 6];
 // A step presses wheel buttons through the page's stand-in VCU, or holds topics at the values it tests
 type Step = number[] | Record<string, number[]>;
 
-const test = base.extend<{ kept: Record<string, string>; mock: Awaited<ReturnType<typeof connectMock>> }>({
+const test = base.extend<{ kept: Record<string, string>; sends: Record<string, number[]> | undefined; mock: Awaited<ReturnType<typeof connectMock>> }>({
   // Settings kept from an earlier run, set before NERO starts. Qt for WASM keeps QSettings in localStorage,
   // each under qt-v0-<organization>-<application>-<key>
   kept: [{}, { option: true }],
-  mock: async ({ page, kept }, use) => {
+  // What the fake car sends in place of its own values
+  sends: [undefined, { option: true }],
+  mock: async ({ page, kept, sends }, use) => {
     await page.addInitScript((kept) => Object.entries(kept).forEach(([key, value]) => localStorage.setItem(key, value)), kept);
     await page.clock.install();
     // Qt's WASM animation driver starts each animation at document.timeline.currentTime, which the fake clock
     // leaves real, so give the timeline the fake time too
     await page.addInitScript(() => Object.defineProperty(document.timeline, "currentTime", { get: () => performance.now() }));
     await page.goto("/index.html");
-    await use(await start(page));
+    await use(await start(page, 0, true, sends));
   },
 });
 
 // Once NERO is up, stop the page's clock and start the fake car in it, so only runFor moves time
-const start = async (page: Page, index = 0, home = true) => {
+const start = async (page: Page, index = 0, home = true, sends?: Record<string, number[]>) => {
   await page.waitForFunction(() => (window as any).nero);
   // A second ahead, since a busy page can take over 100 ms to get to it, and a time already past is refused
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  return connectMock(page, index, home);
+  return connectMock(page, index, home, sends);
 };
 
 // Every page starts on the menu at OFF, like the VCU after power-up
 const select = (page: number) => Array(page).fill(RIGHT);
 const open = (page: number) => [...select(page), ENTER];
 
-const cases: Record<string, { steps: Step[]; kept?: Record<string, string> }> = {
+const cases: Record<string, { steps: Step[]; kept?: Record<string, string>; sends?: Record<string, number[]> }> = {
   // look: Performance large between Reverse and Endurance, 4 / 8; Ready, a green TS and 57% along the top
   home: { steps: [select(PAGE.PERFORMANCE)] },
   // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
@@ -67,6 +69,14 @@ const cases: Record<string, { steps: Step[]; kept?: Record<string, string> }> = 
       open(PAGE.PIT),
     ],
   },
+  // A car that sends only its state, so no reading has been heard
+  // look: Performance top left; – – over mph in an empty ring with a dim – – under it for the readout; Pack, Motor, Controller and Torque each – – over
+  // unfilled ticks; Top, Max, Regen limit and DCL each – –; – – % beside an empty battery
+  "performance-no-readings": { sends: {}, steps: [open(PAGE.PERFORMANCE)] },
+  // look: Pit top left; – – over mph in an empty ring; Motor, Pack and LV each – – over unfilled ticks
+  "pit-no-readings": { sends: {}, steps: [open(PAGE.PIT)] },
+  // look: Pack Temp, Motor Temp and Charge State each – – with no unit, beside an empty thermometer or battery
+  "off-no-readings": { sends: {}, steps: [open(PAGE.OFF)] },
   // Regenerating at 2/3 of the regen limit
   // look: Reverse top left; 2 mph in a ring filled green from its top tick back to 9 o'clock; R amber and D grey
   "pit-reverse": {
@@ -309,9 +319,9 @@ const shows = async (page: Page, name: string) => {
   await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixels: 0 });
 };
 
-for (const [name, { steps, kept = {} }] of Object.entries(cases)) {
+for (const [name, { steps, kept = {}, sends }] of Object.entries(cases)) {
   test.describe(() => {
-    test.use({ kept });
+    test.use({ kept, sends });
     test(name, async ({ page, mock }) => {
       await run(page, mock, steps);
       await shows(page, name);
@@ -370,6 +380,16 @@ test("vcu-lost", async ({ page, mock }) => {
   await mock.vcuLost();
   await page.clock.runFor(1000);
   await shows(page, "vcu-lost");
+});
+
+// A quiet VCU's readings aren't live, so a page stops showing them
+// look: No VCU top left, TS grey; a dim – – over mph; D lit; Motor 62° and Pack 41° as before, LV a dim – –
+// over unfilled ticks
+test("pit-vcu-lost", async ({ page, mock }) => {
+  await run(page, mock, [open(PAGE.PIT)]);
+  await mock.vcuLost();
+  await page.clock.runFor(1000);
+  await shows(page, "pit-vcu-lost");
 });
 
 // Games animate on their own, so check Flappy Bird opens and its game loop runs

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Main
 import NERO
 
 // A ring open at the bottom showing a signed share of a limit from the tick at its top: clockwise in ink for a
@@ -7,13 +8,16 @@ import NERO
 Item {
     id: gauge
 
-    // -1 to 1
-    property real share: 0
+    // -1 to 1, and not a number until the car has sent the current and its limit
+    property real share: NaN
+    readonly property bool known: share === share
+    // Where the ring fills to: the share, or the empty ring's 0 while it isn't known
+    property real fill: known ? share : 0
     // Whether to read the share out under the ring's centre, as Power or Regen and its percent
     property bool showsReadout: false
     // The share as the ring shows it, in the readout's whole percent, whose sign picks its word, so the number moves
     // with the fill and current jittering around 0 reads Power 0 %
-    readonly property int percent: Math.round(share * 100)
+    readonly property int percent: Math.round(fill * 100)
 
     // The ring's 270° from bottom left over the top to bottom right, so its middle is the tick
     component Arc: ShapePath {
@@ -32,7 +36,7 @@ Item {
     }
 
     // Telemetry steps the share several times a second; splicing each change into the last keeps the fill moving smoothly
-    Behavior on share {
+    Behavior on fill {
         SmoothedAnimation {
             velocity: -1
             duration: Theme.quickDuration
@@ -51,9 +55,9 @@ Item {
         }
         // The same arc trimmed to run from its middle to the share's end, so the fill needs no path of its own
         Arc {
-            strokeColor: gauge.share < 0 ? Theme.regen : Theme.ink
-            trim.start: Math.min(0.5, 0.5 + gauge.share / 2)
-            trim.end: Math.max(0.5, 0.5 + gauge.share / 2)
+            strokeColor: gauge.fill < 0 ? Theme.regen : Theme.ink
+            trim.start: Math.min(0.5, 0.5 + gauge.fill / 2)
+            trim.end: Math.max(0.5, 0.5 + gauge.fill / 2)
         }
     }
 
@@ -63,8 +67,8 @@ Item {
         y: 222
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: (gauge.percent < 0 ? "Regen " : "Power ") + Math.abs(gauge.percent) + " %"
-        color: Theme.ink
+        text: gauge.known ? (gauge.percent < 0 ? "Regen " : "Power ") + Math.abs(gauge.percent) + " %" : Car.text(gauge.share)
+        color: gauge.known ? Theme.ink : Theme.dim
         font: Theme.bodyRegular
     }
 

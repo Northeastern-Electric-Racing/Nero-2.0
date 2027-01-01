@@ -13,7 +13,7 @@ Rectangle {
 
         Lamp {
             text: "TC"
-            tone: SpeedController.tractionControl ? Theme.ok : Theme.dim
+            tone: Car.tractionControl ? Theme.ok : Theme.dim
         }
     }
 
@@ -21,7 +21,7 @@ Rectangle {
     TwoWayGauge {
         x: 150
         y: 102
-        share: SpeedController.powerShare
+        share: Car.powerShare
         showsReadout: true
 
         // Speed's baseline where the mock's sits in the ring
@@ -29,7 +29,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 147
-            value: SpeedController.currentSpeed
+            value: Car.speed
             unit: "mph"
         }
     }
@@ -40,24 +40,19 @@ Rectangle {
         y: 98
         spacing: 19
 
-        PackTempBar {
-            value: SpeedController.packTemp
-        }
-        MotorTempBar {
-            value: SpeedController.motorTemp
-        }
+        PackTempBar {}
+        MotorTempBar {}
         // Nero picks this scale and limit, since the car publishes none
         TickBar {
             label: "Controller"
-            value: SpeedController.inverterTemp
-            text: Math.round(value) + "°"
+            value: Car.inverterTemp
+            unit: "°"
             from: 0
             to: 90
-            limit: Limits.controllerTemp
+            limit: Car.inverterTempLimit
+            level: Car.inverterTempLevel
         }
-        TorqueBar {
-            value: SpeedController.torqueLimit
-        }
+        TorqueBar {}
     }
 
     // The run's reference values, centred along the bottom edge
@@ -68,22 +63,22 @@ Rectangle {
 
         ValueSlot {
             label: "Top"
-            value: SpeedController.maxSpeed
+            value: Car.topSpeed
             unit: "mph"
         }
         ValueSlot {
             label: "Max"
-            value: Math.round(SpeedController.maxCurrent)
+            value: Car.maxDraw
             unit: "A"
         }
         ValueSlot {
             label: "Regen limit"
-            value: Math.round(SpeedController.regen)
+            value: Car.regenLimit
             unit: "A"
         }
         ValueSlot {
             label: "DCL"
-            value: Math.round(SpeedController.currentDischarge)
+            value: Car.dischargeLimit
             unit: "A"
         }
     }

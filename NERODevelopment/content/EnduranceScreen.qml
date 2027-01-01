@@ -7,6 +7,9 @@ import NERO
 Rectangle {
     id: endurance
 
+    // A lamp's colour at each Car.Level: missing, fine and past its limit
+    readonly property list<color> tones: [Theme.dim, Theme.ok, Theme.warn]
+
     anchors.fill: parent
     color: Theme.background
 
@@ -27,7 +30,7 @@ Rectangle {
     TwoWayGauge {
         x: 150
         y: 102
-        share: EnduranceController.powerShare
+        share: Car.powerShare
         showsReadout: true
 
         // Speed's baseline where the mock's sits in the ring
@@ -35,7 +38,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: parent.top
             anchors.baselineOffset: 147
-            value: EnduranceController.speed
+            value: Car.speed
             unit: "mph"
         }
     }
@@ -52,30 +55,29 @@ Rectangle {
     TorqueBar {
         x: 506
         y: 277
-        value: EnduranceController.torqueLimit
     }
 
-    // Along the bottom edge as the mock spaces them, each amber past the limit its bar shows on Pit and Performance
+    // Along the bottom edge as the mock spaces them, each amber while its reading warns, as its bar is on Pit and Performance, and dim until it's heard
     Row {
         x: 40
         y: 415
         spacing: 25
 
         Lamp {
-            text: "Motor " + EnduranceController.motorTemp + "°"
-            tone: EnduranceController.motorTemp > Limits.motorTemp ? Theme.warn : Theme.ok
+            text: "Motor " + Car.text(Car.motorTemp, "°")
+            tone: endurance.tones[Car.motorTempLevel]
         }
         Lamp {
-            text: "Pack " + EnduranceController.packTemp + "°"
-            tone: EnduranceController.packTemp > Limits.packTemp ? Theme.warn : Theme.ok
+            text: "Pack " + Car.text(Car.packTemp, "°")
+            tone: endurance.tones[Car.packTempLevel]
         }
         Lamp {
-            text: "Controller " + EnduranceController.inverterTemp + "°"
-            tone: EnduranceController.inverterTemp > Limits.controllerTemp ? Theme.warn : Theme.ok
+            text: "Controller " + Car.text(Car.inverterTemp, "°")
+            tone: endurance.tones[Car.inverterTempLevel]
         }
         Lamp {
-            text: "LV " + EnduranceController.lowVoltage.toFixed(1) + " V"
-            tone: EnduranceController.lowVoltage < Limits.lowVoltage ? Theme.warn : Theme.ok
+            text: "LV " + Car.text(Car.lowVoltage, " V", 1)
+            tone: endurance.tones[Car.lowVoltageLevel]
         }
     }
 }

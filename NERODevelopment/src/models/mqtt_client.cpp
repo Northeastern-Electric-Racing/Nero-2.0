@@ -1,112 +1,49 @@
+#include "telemetry.h"
+#include "transport.h"
 
-#include "mqtt_client.h"
-
-#include <QJsonDocument>
+#include <QDateTime>
+#include <QDebug>
+#include <QProtobufSerializer>
 #include <QTimer>
-#include <QtCore/QDateTime>
 #include <QtMqtt/QMqttClient>
-#include <chrono>
 #include <serverdata.qpb.h>
 
-MqttClient::MqttClient(QObject *parent, int port, QList<QString> topics,
-                       QString hostname)
-    : QObject(parent) {
-  m_client = new QMqttClient();
-  m_port = port;
-  m_topics = topics;
-  m_hostname = hostname;
+// Connects Telemetry to the broker, localhost:1883 unless HOST and CLIENT1_PORT
+// say otherwise
+void startTransport(Telemetry *telemetry) {
+  QMqttClient *client = new QMqttClient(telemetry);
+  client->setHostname(qEnvironmentVariable("HOST", "localhost"));
+  const int port = qEnvironmentVariableIntValue("CLIENT1_PORT");
+  client->setPort(port ? port : 1883);
 
-  connect(m_client, &QMqttClient::stateChanged, this,
-          &MqttClient::updateLogStateChange);
-
-  connect(m_client, &QMqttClient::disconnected, this,
-          &MqttClient::brokerDisconnected);
-
-  connect(m_client, &QMqttClient::messageReceived, this,
-          &MqttClient::receiveMessage);
-
-  connect(m_client, &QMqttClient::connected, this,
-          &MqttClient::brokerConnected);
-
-  setClientPort(m_port);
-  m_client->setHostname(m_hostname);
-  updateLogStateChange();
-}
-
-MqttClient::~MqttClient() {
-  if (m_sub != nullptr) {
-    delete m_sub;
-  }
-}
-
-void MqttClient::connectToHost() { m_client->connectToHost(); }
-
-void MqttClient::updateLogStateChange() {
-  const QString content =
-      QDateTime::currentDateTime().toString() + QLatin1String(": State Change");
-  qDebug() << content << " " << m_client->state();
-}
-
-void MqttClient::brokerDisconnected() {
-  qDebug("Disconnected");
-
-  QTimer::singleShot(5000, this,
-                     &MqttClient::connectToHost); // 5000 ms = 5 seconds
-}
-
-void MqttClient::setClientPort(int p) { m_client->setPort(p); }
-
-void MqttClient::subscribe() {
-  for (const auto &topic : this->m_topics) {
-    QMqttSubscription *subscription = m_client->subscribe(topic, QoS);
-    if (!subscription) {
-      qDebug("Could not subscribe. Is there a valid connection?");
-    } else {
-      m_sub = subscription;
-      connect(m_sub, &QMqttSubscription::messageReceived, this,
-              &MqttClient::updateMessage);
-    }
-  }
-}
-
-void MqttClient::brokerConnected() {
-  qDebug("connected");
-  this->subscribe();
-}
-
-void MqttClient::receiveMessage(const QByteArray &message,
-                                const QMqttTopicName &topic) {
-  serverdata::v2::ServerData serverData;
-
-  bool success = m_serializer.deserialize(&serverData, message);
-
-  if (success) {
-    emit emitServerData(serverData, topic.name());
-  } else {
-    qDebug() << "Failed to decode server message";
-  }
-}
-
-void MqttClient::updateMessage(const QMqttMessage &msg) {
-  const QString debug = QDateTime::currentDateTime().toString() +
-                        QLatin1String(" Received Topic: ") +
-                        msg.topic().name() + QLatin1String(" Message: ") +
-                        msg.payload() + QLatin1Char('\n');
-  // qDebug() << debug;
-}
-
-void MqttClient::sendMessage(const QString topic, const float value) {
-  serverdata::v2::ServerData serverData;
-  serverData.setUnit("");
-  serverData.setValues({value});
-
-  auto now = std::chrono::system_clock::now();
-  auto microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
-                          now.time_since_epoch())
-                          .count();
-  QtProtobuf::uint64 timeUs = static_cast<QtProtobuf::uint64>(microseconds);
-
-  serverData.setTimeUs(timeUs);
-  QByteArray data = serverData.serialize(&this->m_serializer);
-  m_client->publish("NERO/" + topic, data);
+  // Subscribes to what the objects registered, again after each reconnect
+  QObject::connect(client, &QMqttClient::connected, client,
+                   [client, telemetry] {
+                     for (const QString &key : telemetry->keys())
+                       client->subscribe(key);
+                   });
+  // Hands each message to Telemetry, once however many keys it matches
+  QObject::connect(
+      client, &QMqttClient::messageReceived, telemetry,
+      [telemetry](const QByteArray &payload, const QMqttTopicName &topic) {
+        telemetry->receive(topic.name(), payload);
+      });
+  // Logs each connection state, and retries 5 s after the broker goes away
+  QObject::connect(
+      client, &QMqttClient::stateChanged, client,
+      [](QMqttClient::ClientState state) { qDebug() << "MQTT" << state; });
+  QObject::connect(client, &QMqttClient::disconnected, client, [client] {
+    QTimer::singleShot(5000, client, [client] { client->connectToHost(); });
+  });
+  // What Nero sends goes out as ServerData, stamped now, under NERO/
+  QObject::connect(telemetry, &Telemetry::sent, client,
+                   [client](const QString &topic, float value) {
+                     serverdata::v2::ServerData data;
+                     data.setValues({value});
+                     data.setTimeUs(QDateTime::currentMSecsSinceEpoch() * 1000);
+                     QProtobufSerializer serializer;
+                     client->publish("NERO/" + topic,
+                                     data.serialize(&serializer));
+                   });
+  client->connectToHost();
 }

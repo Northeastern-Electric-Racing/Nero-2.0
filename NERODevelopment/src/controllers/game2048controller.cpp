@@ -3,8 +3,8 @@
 
 static const QString kHighScoreKey = "scores/2048";
 
-Game2048Controller::Game2048Controller(Model *model, QObject *parent)
-    : ButtonController{model, parent} {
+Game2048Controller::Game2048Controller(QObject *parent)
+    : ButtonController{parent} {
   m_bestScore = HighScores::load(kHighScoreKey);
 }
 

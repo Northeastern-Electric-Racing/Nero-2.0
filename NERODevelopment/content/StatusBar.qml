@@ -13,8 +13,9 @@ Item {
 
     readonly property int criticalCount: HeaderController.criticalCount
     readonly property int warningCount: HeaderController.warningCount
-    readonly property bool chargeKnown: HeaderController.stateOfChargeKnown
-    readonly property int charge: HeaderController.stateOfCharge
+    readonly property real charge: Car.stateOfCharge
+    // NaN, which equals nothing, until the BMS first sends it
+    readonly property bool chargeKnown: charge === charge
     // The mock's "Low" battery turns amber; 20% is where a run should end
     readonly property bool chargeLow: chargeKnown && charge <= 20
     // The functional state names the drive pages too, since entering Pit, Reverse, Performance or Endurance is a
@@ -183,7 +184,7 @@ Item {
 
                 Text {
                     id: chargeValue
-                    text: bar.chargeKnown ? bar.charge : "– –"
+                    text: Car.text(bar.charge)
                     color: !bar.chargeKnown ? Theme.dim : bar.chargeLow ? Theme.warn : Theme.ink
                     font: Theme.titleLight
                 }

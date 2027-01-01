@@ -1,6 +1,7 @@
 #ifndef SNAKECONTROLLER_H
 #define SNAKECONTROLLER_H
 
+#include "../models/telemetry.h"
 #include "buttoncontroller.h"
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
@@ -19,7 +20,7 @@ class SnakeController : public ButtonController {
   Q_PROPERTY(int bestScore READ bestScore NOTIFY bestScoreChanged FINAL)
 
 public:
-  explicit SnakeController(Model *model, QObject *parent = nullptr);
+  explicit SnakeController(Telemetry *telemetry, QObject *parent = nullptr);
   bool didStart() const;
   int direction() const;
   bool gameOver() const;
@@ -44,6 +45,7 @@ signals:
   void bestScoreChanged();
 
 private:
+  Telemetry *m_telemetry;
   bool isSameOrOppositeDirection(int newDirection);
   bool m_didStart = false;
   int m_direction = 1;

@@ -14,7 +14,7 @@ class FlappyBirdController : public ButtonController {
       bool didJump READ didJump WRITE setDidJump NOTIFY didJumpChanged FINAL)
   Q_PROPERTY(int bestScore READ bestScore NOTIFY bestScoreChanged FINAL)
 public:
-  explicit FlappyBirdController(Model *model, QObject *parent = nullptr);
+  explicit FlappyBirdController(QObject *parent = nullptr);
 
   bool didJump() const;
   int bestScore() const;
