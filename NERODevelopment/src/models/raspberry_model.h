@@ -63,8 +63,6 @@ public:
   std::optional<float> getSegment2Temp() override;
   std::optional<float> getSegment3Temp() override;
   std::optional<float> getSegment4Temp() override;
-  QList<QString> getCriticalFaults() override;
-  QList<QString> getNonCriticalFaults() override;
   std::optional<float> getLowVoltage() override;
 
   void sendMessage(const QString topic, const float value) override;

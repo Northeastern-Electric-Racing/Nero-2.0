@@ -11,8 +11,8 @@ import NERO
 Item {
     id: bar
 
-    readonly property int criticalCount: HeaderController.criticalFaults.length
-    readonly property int warningCount: HeaderController.nonCriticalFaults.length
+    readonly property int criticalCount: HeaderController.criticalCount
+    readonly property int warningCount: HeaderController.warningCount
     readonly property bool chargeKnown: HeaderController.stateOfChargeKnown
     readonly property int charge: HeaderController.stateOfCharge
     // The mock's "Low" battery turns amber; 20% is where a run should end

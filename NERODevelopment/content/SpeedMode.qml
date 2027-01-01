@@ -8,13 +8,6 @@ Rectangle {
     anchors.fill: parent
     color: Theme.background
 
-    Connections {
-        target: Buttons
-        function onPressed(button) {
-            SpeedController.press(button);
-        }
-    }
-
     StatusBar {
         width: parent.width
 

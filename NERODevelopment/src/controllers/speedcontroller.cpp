@@ -1,7 +1,7 @@
 #include "speedcontroller.h"
 
 SpeedController::SpeedController(Model *model, QObject *parent)
-    : ButtonController{model, parent} {
+    : QObject{parent}, m_model(model) {
   connect(m_model, &Model::onCurrentDataChange, this, &SpeedController::update);
 }
 
@@ -86,10 +86,6 @@ void SpeedController::setTorqueLimit(int percent) {
     m_torqueLimit = percent;
     emit torqueLimitChanged(percent);
   }
-}
-
-void SpeedController::rightButtonPressed() {
-  emit toggleFaultAlertsRequested();
 }
 
 void SpeedController::update() {

@@ -2,7 +2,6 @@
 #define HOMECONTROLLER_H
 
 #include "../models/model.h"
-#include "buttoncontroller.h"
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
@@ -10,7 +9,7 @@
  * @brief The HomeController class
  * Controller for the home screen, aka pit and reverse.
  */
-class HomeController : public ButtonController {
+class HomeController : public QObject {
   Q_OBJECT
   QML_ELEMENT
   QML_SINGLETON
@@ -46,7 +45,6 @@ signals:
   void motorTempChanged(float);
   void lowVoltageChanged(float);
   void powerShareChanged(float);
-  void toggleFaultAlertsRequested();
 
 public slots:
   void setSpeed(int);
@@ -56,11 +54,11 @@ public slots:
   void setMotorTemp(float);
   void currentDataDidChange();
   void setLowVoltage(float);
-  void rightButtonPressed() override;
 
 private:
   void setPowerShare(float);
 
+  Model *m_model;
   int m_speed;
   bool m_status;
   bool m_direction;

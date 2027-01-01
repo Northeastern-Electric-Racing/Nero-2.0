@@ -48,6 +48,8 @@ Item {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: doomView.enabled
         function onPressed(button) {
             DoomController.press(button);
         }

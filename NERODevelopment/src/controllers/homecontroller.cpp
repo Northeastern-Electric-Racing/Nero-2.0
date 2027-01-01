@@ -1,7 +1,7 @@
 #include "homecontroller.h"
 
 HomeController::HomeController(Model *model, QObject *parent)
-    : ButtonController{model, parent}, m_speed(0), m_status(false),
+    : QObject{parent}, m_model(model), m_speed(0), m_status(false),
       m_direction(true), m_packTemp(0.0), m_motorTemp(0.0) {
   connect(m_model, &Model::onCurrentDataChange, this,
           &HomeController::currentDataDidChange);
@@ -69,8 +69,6 @@ void HomeController::setPowerShare(float share) {
     emit powerShareChanged(share);
   }
 }
-
-void HomeController::rightButtonPressed() { emit toggleFaultAlertsRequested(); }
 
 void HomeController::currentDataDidChange() {
   setPackTemp(m_model->getPackTemp().value_or(0));

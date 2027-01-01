@@ -2,11 +2,10 @@
 #define SPEEDCONTROLLER_H
 
 #include "../models/model.h"
-#include "buttoncontroller.h"
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
-class SpeedController : public ButtonController {
+class SpeedController : public QObject {
   Q_OBJECT
   QML_ELEMENT
   QML_SINGLETON
@@ -60,7 +59,6 @@ signals:
   void powerShareChanged(float);
   void inverterTempChanged(float);
   void torqueLimitChanged(int);
-  void toggleFaultAlertsRequested();
 
 public slots:
   void setTractionControl(bool);
@@ -72,8 +70,6 @@ public slots:
   void setCurrentDischarge(float);
   void setRegen(float);
 
-  void rightButtonPressed() override;
-
   void update();
 
 private:
@@ -81,6 +77,7 @@ private:
   void setInverterTemp(float);
   void setTorqueLimit(int);
 
+  Model *m_model;
   bool m_tractionControl = false;
   float m_packTemp = 0;
   float m_motorTemp = 0;

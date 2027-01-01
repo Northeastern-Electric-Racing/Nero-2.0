@@ -67,6 +67,9 @@
 #define VCUFAULT                                                               \
   "VCU/Faults/#" // '1' indicates that the fault is active, '0' indicates that
                  // the fault is inactive.
+// A fault topic from the BMS or the VCU, its second group the severity; the
+// BMS's BMS/Faults/Critically_Faulted, a summary rather than a fault, misses
+#define FAULTTOPICPATTERN R"(^(BMS|VCU)/Faults/(Critical|Non-Critical)/)"
 #define HOMEBUTTON                                                             \
   "VCU/CarState/home_mode" // '1' indicates that VCU is in home mode. '0'
                            // indicates that VCU is not in home mode.

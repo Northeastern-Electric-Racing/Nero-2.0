@@ -5,11 +5,15 @@ import NERO
 // The page slot 4 opens: speed in a ring that fills with power or regen and reads it out, the lap timer and torque
 // limit beside it, and the temperatures and LV as lamps along the bottom, under the status bar
 Rectangle {
+    id: endurance
+
     anchors.fill: parent
     color: Theme.background
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: endurance.enabled
         function onPressed(button) {
             EnduranceController.press(button);
         }

@@ -15,25 +15,68 @@ Item {
     // One row per VCU nero_index (Cerberus-2.0 nero_menu_t). A page opens full screen, entries expand
     // in the carousel's place, and quit closes NERO.
     readonly property var pages: [
-        { index: 0, title: "Off", page: "OffScreen2.qml" },
-        { index: 1, title: "Pit", page: "Pit.qml" },
-        { index: 2, title: "Reverse", page: "Pit.qml" },
-        { index: 3, title: "Performance", page: "SpeedMode.qml" },
-        { index: 4, title: "Endurance", page: "EnduranceScreen.qml" },
-        { index: 5, title: "Games", page: "Games.qml" },
         {
-            index: 6, title: "Themes", entries: [
-                { title: "LIGHT", theme: "light" },
-                { title: "DARK", theme: "dark" }
+            index: 0,
+            title: "Off",
+            page: "OffScreen2.qml"
+        },
+        {
+            index: 1,
+            title: "Pit",
+            page: "Pit.qml",
+            drive: true
+        },
+        {
+            index: 2,
+            title: "Reverse",
+            page: "Pit.qml",
+            drive: true
+        },
+        {
+            index: 3,
+            title: "Performance",
+            page: "SpeedMode.qml",
+            drive: true
+        },
+        {
+            index: 4,
+            title: "Endurance",
+            page: "EnduranceScreen.qml",
+            drive: true
+        },
+        {
+            index: 5,
+            title: "Games",
+            page: "Games.qml"
+        },
+        {
+            index: 6,
+            title: "Themes",
+            entries: [
+                {
+                    title: "LIGHT",
+                    theme: "light"
+                },
+                {
+                    title: "DARK",
+                    theme: "dark"
+                }
             ]
         },
-        { index: 7, title: "Exit", quit: true }
+        {
+            index: 7,
+            title: "Exit",
+            quit: true
+        }
     ]
     readonly property var current: pages.find(p => p.index === Vcu.navIndex)
 
     readonly property string openPage: Vcu.homeMenu ? "" : current?.page ?? ""
     readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined
     readonly property bool showingPage: openPage !== ""
+    // On a drive page a critical fault is announced on a banner, and Right, which these pages have no use for, opens
+    // the Faults popup
+    readonly property bool onDrivePage: !Vcu.homeMenu && current?.drive === true
     // The driver closed the refusal card; a new attempt or another reason brings it back
     property bool refusalClosed
 
@@ -53,17 +96,6 @@ Item {
             [Qt.Key_Enter]: Buttons.Enter
         })
 
-    // Shows the active faults for 3 s, unless there are none or Right turned alerts off
-    function refreshFaultDialog(): void {
-        faultDialog.close();
-        autoCloseTimer.stop();
-        const count = HeaderController.criticalFaults.length + HeaderController.nonCriticalFaults.length;
-        if (!HeaderController.faultAlertsEnabled || count === 0)
-            return;
-        faultDialog.open();
-        autoCloseTimer.restart();
-    }
-
     Connections {
         target: Vcu
         function onOpened() {
@@ -73,16 +105,40 @@ Item {
         function onStateRejectionChanged() {
             navigation.refusalClosed = false;
         }
+        // Back on the menu, a fault still on the banner opens in full
+        function onHomeMenuChanged() {
+            if (Vcu.homeMenu && banner.visible)
+                faults.show(banner.topic);
+            banner.topic = "";
+        }
     }
 
-    // On the menu, where the VCU does nothing with Esc, it closes the refusal card; Enter there is a new attempt
+    Connections {
+        target: HeaderController
+        function onCriticalFaultRaised(topic) {
+            if (navigation.onDrivePage && !faults.visible)
+                banner.show(topic);
+            else
+                faults.show(topic);
+        }
+    }
+
+    // The Faults popup takes every button while it shows. Otherwise, on the menu, where the VCU does nothing with
+    // Esc, it closes the refusal card, or with no card opens the Faults popup; Enter there is a new attempt. Until the
+    // VCU has a button for the faults, Right opens them on a drive page
     Connections {
         target: Buttons
         function onPressed(button) {
-            if (button === Buttons.Enter)
+            if (faults.visible) {
+                faults.press(button);
+            } else if (button === Buttons.Enter) {
                 navigation.refusalClosed = false;
-            else if (button === Buttons.Esc && refusal.visible)
+            } else if (button === Buttons.Esc && refusal.visible) {
                 navigation.refusalClosed = true;
+            } else if (navigation.onDrivePage ? button === Buttons.Right : Vcu.homeMenu && button === Buttons.Esc) {
+                faults.show(banner.topic);
+                banner.topic = "";
+            }
         }
     }
 
@@ -199,12 +255,19 @@ Item {
                 key: "ENTER"
                 action: "Open"
             }
+            KeyHint {
+                visible: HeaderController.faults.length > 0
+                key: "ESC"
+                action: "Faults"
+            }
         }
     }
 
     // A slot with entries, Themes, lists them where the carousel was
     Loader {
         anchors.centerIn: parent
+        // Takes no wheel buttons while the Faults popup covers it
+        enabled: !faults.visible
         active: navigation.expanded
         sourceComponent: MenuList {
             entries: navigation.current?.entries ?? []
@@ -258,34 +321,20 @@ Item {
 
     Loader {
         anchors.fill: parent
+        // Takes no wheel buttons while the Faults popup covers it
+        enabled: !faults.visible
         active: navigation.openPage !== ""
         source: active ? "/qt/qml/content/" + navigation.openPage : ""
     }
 
-    // Any change in the active faults or the alerts toggle pops the dialog afresh
-    Connections {
-        target: HeaderController
-        function onCriticalFaultsChanged() {
-            navigation.refreshFaultDialog();
-        }
-        function onNonCriticalFaultsChanged() {
-            navigation.refreshFaultDialog();
-        }
-        function onFaultAlertsEnabledChanged() {
-            navigation.refreshFaultDialog();
-        }
+    FaultBanner {
+        id: banner
     }
 
-    Timer {
-        id: autoCloseTimer
-        interval: 3000
-        onTriggered: faultDialog.close()
-    }
+    // Over everything, whatever page is open
+    FaultsPopup {
+        id: faults
 
-    FaultDialog {
-        id: faultDialog
-        dimension: 300
-        criticalList: HeaderController.criticalFaults
-        nonCriticalList: HeaderController.nonCriticalFaults
+        anchors.fill: parent
     }
 }

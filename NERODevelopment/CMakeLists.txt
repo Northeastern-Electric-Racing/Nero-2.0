@@ -72,6 +72,7 @@ set_source_files_properties(${DOOM_SOURCES} PROPERTIES COMPILE_FLAGS "-w")
 # Consolidate all sources in one place
 set(PROJECT_SOURCES
     # Headers - Constants
+    src/constants/fault_names.h
     src/constants/fault_statuses.h
     src/constants/vcu_state_labels.h
 

@@ -189,6 +189,8 @@ Item {
 
     Connections {
         target: Buttons
+        // Off while something covers the page, such as the Faults popup
+        enabled: flappyBird.enabled
         function onPressed(button) {
             FlappyBirdController.press(button);
             if (button === Buttons.Enter)

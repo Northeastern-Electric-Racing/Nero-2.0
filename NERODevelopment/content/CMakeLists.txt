@@ -39,7 +39,6 @@ qt6_add_qml_module(content
         LabeledComponent.qml
         SubMenuIcon.qml
         DoomView.qml
-        FaultDialog.qml
         MenuList.qml
         KeyHint.qml
         RefusalCard.qml
@@ -54,6 +53,8 @@ qt6_add_qml_module(content
         TorqueBar.qml
         LapTimer.qml
         Games.qml
+        FaultBanner.qml
+        FaultsPopup.qml
 )
 
 # Images and fonts use BIG_RESOURCES so rcc writes them straight into an object file
