@@ -5,12 +5,16 @@
 #include "../models/model.h"
 #include <QObject>
 #include <QTimer>
+#include <QtQml/qqmlregistration.h>
 
 /**
  * @brief Read-only mirror of the VCU's state. The VCU owns navigation.
  */
 class Vcu : public QObject {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(int navIndex READ navIndex NOTIFY navIndexChanged)
   Q_PROPERTY(bool homeMenu READ homeMenu NOTIFY homeMenuChanged)
   Q_PROPERTY(bool tsOn READ tsOn NOTIFY tsOnChanged)

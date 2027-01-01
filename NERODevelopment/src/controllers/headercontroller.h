@@ -3,6 +3,7 @@
 
 #include "../models/model.h"
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 /**
  * @brief The HeaderController class
@@ -10,6 +11,9 @@
  */
 class HeaderController : public QObject {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(QList<QString> criticalFaults READ criticalFaults WRITE
                  setCriticalFaults NOTIFY criticalFaultsChanged FINAL)
   Q_PROPERTY(QList<QString> nonCriticalFaults READ nonCriticalFaults WRITE

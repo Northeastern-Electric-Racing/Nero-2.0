@@ -4,6 +4,7 @@
 #include "../models/model.h"
 #include "buttoncontroller.h"
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 /**
  * @brief The HomeController class
@@ -11,6 +12,9 @@
  */
 class HomeController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(int speed READ speed WRITE setSpeed NOTIFY speedChanged FINAL)
   Q_PROPERTY(bool status READ status WRITE setStatus NOTIFY statusChanged FINAL)
   Q_PROPERTY(bool direction READ direction WRITE setDirection NOTIFY

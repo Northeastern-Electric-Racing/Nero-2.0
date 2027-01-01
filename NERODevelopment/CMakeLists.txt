@@ -19,7 +19,7 @@ endif()
 # Find Qt6 first before version checks
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Network Protobuf)
 
-qt_standard_project_setup(REQUIRES 6.8)
+qt_standard_project_setup(REQUIRES 6.12)
 
 # ============================================================
 # DOOM Integration — doomgeneric engine

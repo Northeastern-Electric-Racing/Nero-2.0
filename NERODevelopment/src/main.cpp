@@ -18,7 +18,6 @@
 #include "models/raspberry_model.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 
 int main(int argc, char *argv[]) {
   set_qt_environment();
@@ -58,22 +57,28 @@ int main(int argc, char *argv[]) {
   // engine can resolve "image://doom/..." when DoomView.qml is loaded.
   engine.addImageProvider("doom", doomController.createImageProvider());
 
-  engine.rootContext()->setContextProperty("homeController", &homeController);
-  engine.rootContext()->setContextProperty("headerController",
-                                           &headerController);
-  engine.rootContext()->setContextProperty("offViewController",
-                                           &offViewController);
-  engine.rootContext()->setContextProperty("vcu", &vcu);
-  engine.rootContext()->setContextProperty("buttons", &buttons);
-  engine.rootContext()->setContextProperty("flappyBirdController",
-                                           &flappyBirdController);
-  engine.rootContext()->setContextProperty("snakeController", &snakeController);
-  engine.rootContext()->setContextProperty("doomController", &doomController);
-  engine.rootContext()->setContextProperty("game2048Controller",
-                                           &game2048Controller);
-  engine.rootContext()->setContextProperty("enduranceController",
-                                           &enduranceController);
-  engine.rootContext()->setContextProperty("speedController", &speedController);
+  // Give QML each controller as a typed singleton of the Main module, so
+  // qmllint and qmlcachegen check its use, before loadFromModule reads one
+  engine.setExternalSingletonInstance("Main", "Vcu", &vcu);
+  engine.setExternalSingletonInstance("Main", "Buttons", &buttons);
+  engine.setExternalSingletonInstance("Main", "HeaderController",
+                                      &headerController);
+  engine.setExternalSingletonInstance("Main", "HomeController",
+                                      &homeController);
+  engine.setExternalSingletonInstance("Main", "OffViewController",
+                                      &offViewController);
+  engine.setExternalSingletonInstance("Main", "SpeedController",
+                                      &speedController);
+  engine.setExternalSingletonInstance("Main", "EnduranceController",
+                                      &enduranceController);
+  engine.setExternalSingletonInstance("Main", "FlappyBirdController",
+                                      &flappyBirdController);
+  engine.setExternalSingletonInstance("Main", "SnakeController",
+                                      &snakeController);
+  engine.setExternalSingletonInstance("Main", "Game2048Controller",
+                                      &game2048Controller);
+  engine.setExternalSingletonInstance("Main", "DoomController",
+                                      &doomController);
 
   QObject::connect(&homeController, &HomeController::toggleFaultAlertsRequested,
                    &headerController, &HeaderController::toggleFaultAlerts);

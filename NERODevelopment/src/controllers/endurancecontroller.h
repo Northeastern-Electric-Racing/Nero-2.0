@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
+#include <QtQml/qqmlregistration.h>
 
 /**
  * @brief The EnduranceController class
@@ -12,6 +13,9 @@
  */
 class EnduranceController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(int currentMaxTorque READ currentMaxTorque WRITE
                  setCurrentMaxTorque NOTIFY currentMaxTorqueChanged FINAL)
   Q_PROPERTY(

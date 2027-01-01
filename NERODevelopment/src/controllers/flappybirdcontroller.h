@@ -3,9 +3,13 @@
 
 #include "buttoncontroller.h"
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 class FlappyBirdController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(
       bool didJump READ didJump WRITE setDidJump NOTIFY didJumpChanged FINAL)
   Q_PROPERTY(int bestScore READ bestScore NOTIFY bestScoreChanged FINAL)

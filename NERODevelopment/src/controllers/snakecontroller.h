@@ -3,9 +3,13 @@
 
 #include "buttoncontroller.h"
 #include <QObject>
+#include <QtQml/qqmlregistration.h>
 
 class SnakeController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(bool didStart READ didStart WRITE setDidStart NOTIFY
                  didStartChanged FINAL)
   Q_PROPERTY(int direction READ direction WRITE setDirection NOTIFY

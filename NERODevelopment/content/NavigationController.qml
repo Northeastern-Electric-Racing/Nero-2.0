@@ -40,11 +40,11 @@ Item {
         },
         { index: 7, title: "EXIT", icon: "exit.png", quit: true }
     ]
-    readonly property var current: pages.find(p => p.index === vcu.navIndex)
+    readonly property var current: pages.find(p => p.index === Vcu.navIndex)
 
     property string entryPage: ""
-    readonly property string openPage: vcu.homeMenu || current === undefined ? "" : (current.page ?? entryPage)
-    readonly property bool expanded: !vcu.homeMenu && current?.entries !== undefined && entryPage === ""
+    readonly property string openPage: Vcu.homeMenu || current === undefined ? "" : (current.page ?? entryPage)
+    readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined && entryPage === ""
     readonly property bool showingPage: openPage !== ""
 
     readonly property var keyButtons: ({
@@ -59,15 +59,15 @@ Item {
 
     // Deferred so the list isn't destroyed inside its own handler; skipped if the VCU moved meanwhile
     function openLater(page: string) {
-        const index = vcu.navIndex;
+        const index = Vcu.navIndex;
         Qt.callLater(() => {
-            if (vcu.navIndex === index && !vcu.homeMenu)
+            if (Vcu.navIndex === index && !Vcu.homeMenu)
                 entryPage = page;
         });
     }
 
     Connections {
-        target: vcu
+        target: Vcu
         function onNavIndexChanged() {
             navigation.entryPage = "";
         }
@@ -83,7 +83,7 @@ Item {
     Keys.onPressed: event => {
         const button = keyButtons[event.key];
         if (button !== undefined && !event.isAutoRepeat)
-            buttons.press(button);
+            Buttons.press(button);
     }
 
     HeaderView {
@@ -95,8 +95,8 @@ Item {
         id: tsmsIndicator
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: parent.height * 0.1
-        text: vcu.tsOn ? "TSMS - ON" : "TSMS - OFF"
-        color: vcu.tsOn ? Theme.goodStatus : Theme.criticalStatus
+        text: Vcu.tsOn ? "TSMS - ON" : "TSMS - OFF"
+        color: Vcu.tsOn ? Theme.goodStatus : Theme.criticalStatus
     }
 
     VcuStateComponent {
@@ -111,7 +111,7 @@ Item {
         }
         visible: !navigation.showingPage
         // An index firmware has but this table doesn't yet keeps the menu up
-        notice: navigation.current === undefined ? "NO PAGE " + vcu.navIndex : ""
+        notice: navigation.current === undefined ? "NO PAGE " + Vcu.navIndex : ""
     }
 
     ColumnLayout {
@@ -146,14 +146,14 @@ Item {
                     Item {
                         id: tile
                         required property var modelData
-                        readonly property bool open: navigation.expanded && vcu.navIndex === modelData.index
+                        readonly property bool open: navigation.expanded && Vcu.navIndex === modelData.index
                         Layout.preferredWidth: navigation.boxSize
                         Layout.preferredHeight: navigation.boxSize
 
                         HomeIcon {
                             anchors.fill: parent
                             visible: !tile.open
-                            highlighted: vcu.navIndex === tile.modelData.index
+                            highlighted: Vcu.navIndex === tile.modelData.index
                             text: tile.modelData.title
                             source: "/qt/qml/content/images/" + tile.modelData.icon
                         }

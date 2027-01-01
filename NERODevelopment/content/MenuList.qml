@@ -25,7 +25,7 @@ Column {
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
             const step = {
                 [Buttons.UpRegen]: -1,

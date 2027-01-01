@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import NERO
+import Main
 
 Rectangle {
     id: offScreen
@@ -11,7 +12,7 @@ Rectangle {
     visible: true
     color: Theme.background
 
-    property variant attributeStatusMap: offViewController.attributeStatus
+    property variant attributeStatusMap: OffViewController.attributeStatus
 
     property int shutdownEfuseStatus: attributeStatusMap["VCU/eFuses/Shutdown"]
     property int bmsStatus: attributeStatusMap["VCU/Shutdown/BMS_GPIO"]
@@ -25,13 +26,13 @@ Rectangle {
     property int hvdConnectorStatus: attributeStatusMap["VCU/Shutdown/HV_C_GPIO"]
     property int mcEfuseStatus: attributeStatusMap["VCU/eFuses/MC"]
 
-    property double packTemp: offViewController.packTemp
-    property double motorTemp: offViewController.motorTemp
-    property double stateOfCharge: offViewController.stateOfCharge
+    property double packTemp: OffViewController.packTemp
+    property double motorTemp: OffViewController.motorTemp
+    property double stateOfCharge: OffViewController.stateOfCharge
 
-    property int selectedFlowIndex: offViewController.selectedFlowIndex
+    property int selectedFlowIndex: OffViewController.selectedFlowIndex
 
-    property bool didSelect: offViewController.didSelect
+    property bool didSelect: OffViewController.didSelect
 
     property int verticalSpacing: height / 80
     property int borderRadii: 10
@@ -40,15 +41,15 @@ Rectangle {
     property int radialUnitFontSize: valueFontSize / 3
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
-            offViewController.press(button);
+            OffViewController.press(button);
         }
     }
 
     onDidSelectChanged: {
         if (offScreen.didSelect) {
-            descriptionModal.openModal(offViewController.selectedName, offViewController.selectedDescription, offViewController.selectedUrl);
+            descriptionModal.openModal(OffViewController.selectedName, OffViewController.selectedDescription, OffViewController.selectedUrl);
         } else {
             descriptionModal.closeModal();
         }

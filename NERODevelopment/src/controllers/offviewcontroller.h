@@ -8,9 +8,13 @@
 #include <QMap>
 #include <QObject>
 #include <QString>
+#include <QtQml/qqmlregistration.h>
 
 class OffViewController : public ButtonController {
   Q_OBJECT
+  QML_ELEMENT
+  QML_SINGLETON
+  QML_UNCREATABLE("Set by main.cpp")
   Q_PROPERTY(QVariantMap attributeStatus READ attributeStatus NOTIFY
                  attributeStatusChanged)
   Q_PROPERTY(float packTemp READ packTemp WRITE setPackTemp NOTIFY

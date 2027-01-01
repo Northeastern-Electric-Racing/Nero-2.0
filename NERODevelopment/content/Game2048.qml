@@ -1,4 +1,5 @@
 import QtQuick
+import Main
 
 Rectangle {
     id: game2048
@@ -7,7 +8,7 @@ Rectangle {
 
     property var board: []
     property int score: 0
-    property int bestScore: game2048Controller.bestScore
+    property int bestScore: Game2048Controller.bestScore
     property bool hasWon: false
     property bool animating: false
     property var slotMap: ({})
@@ -248,7 +249,7 @@ Rectangle {
 
         slotMap = newSlotMap;
         score += totalMergeScore;
-        game2048Controller.saveScore(score);
+        Game2048Controller.saveScore(score);
 
         animTimer.toRelease = toRelease;
         animTimer.start();
@@ -289,18 +290,18 @@ Rectangle {
                 slotMap[i] = slot;
             }
         }
-        game2048Controller.setScore(0);
-        game2048Controller.setGameOver(false);
+        Game2048Controller.setScore(0);
+        Game2048Controller.setGameOver(false);
     }
 
     function restoreGame() {
         clearAllSlots();
-        var saved = game2048Controller.savedBoard();
+        var saved = Game2048Controller.savedBoard();
         board = [];
         for (var i = 0; i < 16; i++)
             board.push(saved[i]);
-        score = game2048Controller.score;
-        hasWon = game2048Controller.savedHasWon();
+        score = Game2048Controller.score;
+        hasWon = Game2048Controller.savedHasWon();
         showWin = false;
         animating = false;
         animTimer.stop();
@@ -313,14 +314,14 @@ Rectangle {
     }
 
     Component.onCompleted: {
-        if (game2048Controller.hasSavedGame())
+        if (Game2048Controller.hasSavedGame())
             restoreGame();
         else
             startGame();
     }
 
     Component.onDestruction: {
-        game2048Controller.saveState(board, hasWon);
+        Game2048Controller.saveState(board, hasWon);
     }
 
     property bool showWin: false
@@ -352,22 +353,22 @@ Rectangle {
                 }
             }
 
-            game2048Controller.setScore(score);
+            Game2048Controller.setScore(score);
 
             if (!hasWon) {
                 for (var i = 0; i < 16; i++) {
                     if (board[i] === 2048) {
                         hasWon = true;
                         showWin = true;
-                        game2048Controller.setGameOver(true);
+                        Game2048Controller.setGameOver(true);
                         break;
                     }
                 }
             }
 
             if (!canMove()) {
-                game2048Controller.setGameOver(true);
-                game2048Controller.saveScore(score);
+                Game2048Controller.setGameOver(true);
+                Game2048Controller.saveScore(score);
             }
 
             animating = false;
@@ -558,7 +559,7 @@ Rectangle {
     Rectangle {
         anchors.fill: container
         color: Qt.rgba(0.93, 0.89, 0.85, 0.5)
-        visible: game2048Controller.gameOver && score > 0
+        visible: Game2048Controller.gameOver && score > 0
         z: 10
 
         Text {
@@ -598,18 +599,18 @@ Rectangle {
 
     function dismissWin() {
         showWin = false;
-        game2048Controller.setGameOver(false);
+        Game2048Controller.setGameOver(false);
     }
 
     Connections {
-        target: buttons
+        target: Buttons
         function onPressed(button) {
-            game2048Controller.press(button);
+            Game2048Controller.press(button);
         }
     }
 
     Connections {
-        target: game2048Controller
+        target: Game2048Controller
         function onMoveMade(direction) {
             handleMove(direction);
         }
