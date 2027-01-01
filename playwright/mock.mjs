@@ -1,11 +1,5 @@
 import mqtt from "mqtt";
-
-// Calypso doesn't simulate these, so they are always injected
-const GAP_FILL = {
-  "BMS/Pack/Voltage": [470],
-  "BMS/Status/Balancing": [0],
-  "VCU/CarState/state_rejection_error": [0],
-};
+import { GAP_FILL } from "../dev-config/gap-fill.mjs";
 
 // The native app's stand-in VCU topics; each page uses its own under its prefix instead
 const VCU_TOPICS = [

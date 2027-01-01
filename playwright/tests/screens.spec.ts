@@ -30,9 +30,13 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
   home: { steps: [select(PAGE.PERFORMANCE)] },
   // Left at OFF wraps to EXIT, like the firmware
   "home-wrap": { steps: [[LEFT]] },
+  // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
+  // look: 23 mph in D, HV SOC 57%, LV 24V
   "pit-drive": { steps: [open(PAGE.PIT_DRIVE)], tolerance: LIVE_DATA },
+  // look: TSMS and traction control ON, 23 mph, regen 35A
   performance: { steps: [open(PAGE.PERFORMANCE)], tolerance: LIVE_DATA },
+  // look: TSMS ON, 23 mph, HV SOC 57%, torque limit 80%, regen 35A
   endurance: { steps: [open(PAGE.ENDURANCE)], tolerance: LIVE_DATA },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
   // Firmware sends a bitmask; 12 is shutdown open and brakes not engaged

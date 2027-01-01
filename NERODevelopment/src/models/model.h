@@ -32,8 +32,6 @@ public:
   virtual std::optional<float> getCurrent() = 0;
   virtual std::optional<float> getDCCurrent() = 0;
   virtual std::optional<float> getMaxDCCurrentTarget() = 0;
-  virtual std::optional<float> getBalancingCells() = 0;
-  virtual std::optional<float> getPackVoltage() = 0;
   virtual std::optional<float> getMaxCellTemp() = 0;
   virtual std::optional<float> getMaxCellTempChipNumber() = 0;
   virtual std::optional<float> getMaxCellTempCellNumber() = 0;

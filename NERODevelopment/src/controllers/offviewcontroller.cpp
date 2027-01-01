@@ -51,13 +51,23 @@ void OffViewController::update() {
           attributeName,
           static_cast<int>(this->mapFloatToAttributeStatus(*value)));
     } else {
-      setAttributeStatus(attributeName,
-                         static_cast<int>(AttributeStatus::GOOD));
+      // A step with no status yet shows OFF, since GOOD would hide missing data
+      setAttributeStatus(attributeName, static_cast<int>(AttributeStatus::OFF));
     }
   }
-  setPackTemp(*m_model->getPackTemp());
-  setMotorTemp(*m_model->getMotorTemp());
-  setStateOfCharge(*m_model->getStateOfCharge());
+  // Skip values that haven't arrived yet, since reading one aborts Debug builds
+  std::optional<float> packTemp = m_model->getPackTemp();
+  std::optional<float> motorTemp = m_model->getMotorTemp();
+  std::optional<float> stateOfCharge = m_model->getStateOfCharge();
+  if (packTemp) {
+    setPackTemp(*packTemp);
+  }
+  if (motorTemp) {
+    setMotorTemp(*motorTemp);
+  }
+  if (stateOfCharge) {
+    setStateOfCharge(*stateOfCharge);
+  }
 }
 
 AttributeStatus OffViewController::mapFloatToAttributeStatus(float value) {

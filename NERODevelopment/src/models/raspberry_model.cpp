@@ -49,8 +49,6 @@ void RaspberryModel::connectToMQTT() {
       MOTORTEMP,
       STATEOFCHARGE,
       CURRENT,
-      BALANCINGCELLS,
-      PACKVOLTAGE,
       MAXCELLTEMP,
       MAXCELLTEMPCHIP,
       MAXCELLTEMPCELL,
@@ -175,8 +173,10 @@ std::optional<float> RaspberryModel::getMaxRegenCapacity() {
   return v ? std::optional<float>(std::round(*v)) : std::nullopt;
 }
 
+// The BMS sends a ratio, and pages show a whole percent
 std::optional<float> RaspberryModel::getStateOfCharge() {
-  return this->getById(STATEOFCHARGE);
+  std::optional<float> soc = this->getById(STATEOFCHARGE);
+  return soc ? std::optional<float>(std::round(*soc * 100)) : std::nullopt;
 }
 
 std::optional<float> RaspberryModel::getCurrent() {
@@ -263,10 +263,6 @@ std::optional<float> RaspberryModel::getCellDelta() {
                     : std::nullopt;
 }
 
-std::optional<float> RaspberryModel::getPackVoltage() {
-  return this->getById(PACKVOLTAGE);
-}
-
 std::optional<float> RaspberryModel::getBmsState() {
   return this->getById(BMSSTATE);
 }
@@ -303,10 +299,6 @@ std::optional<float> RaspberryModel::getGForceZ() {
   return this->getById(GFORCE, 2);
 }
 
-std::optional<float> RaspberryModel::getBalancingCells() {
-  return this->getById(BALANCINGCELLS);
-}
-
 std::optional<float> RaspberryModel::getSegment1Temp() {
   return this->getById(SEGMENTTEMP1);
 }
@@ -331,8 +323,11 @@ std::optional<float> RaspberryModel::getFanPower() {
   return this->getById(FANPOWER);
 }
 
+// The VCU sends a ratio, and pages show a whole percent
 std::optional<float> RaspberryModel::getTorquePower() {
-  return this->getById(TORQUEPOWER);
+  std::optional<float> torque = this->getById(TORQUEPOWER);
+  return torque ? std::optional<float>(std::round(*torque * 100))
+                : std::nullopt;
 }
 
 std::optional<float> RaspberryModel::getRegenPower() {
