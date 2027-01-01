@@ -204,7 +204,7 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   "critical-fault": { steps: [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }] },
   // On a drive page it is a banner instead, so the gauges stay in view
   // look: the Performance page with a red chip with 1, and under the status bar a red strip: a white dot, Cell voltage
-  // high · Pull off and stop, and RIGHT Details at its right
+  // high · Pull off and stop, and ▶ Details at its right
   "fault-banner": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }], tolerance: LIVE_DATA },
   // look: critical-fault's popup
   "fault-banner-right": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [RIGHT]] },

@@ -4,13 +4,14 @@ import QtQuick
 import QtQuick.Shapes
 import NERO
 
-// One wheel button and what it does here: its key cap, a word or the ◀ ▶ arrows, then the action
+// One wheel button and what it does here: its key cap, a word, the ◀ ▶ arrows or ▶ alone, then the action
 Row {
     id: hint
 
-    // "ENTER", "ESC", or "arrows" for the ◀ ▶ pair
+    // "ENTER", "ESC", "arrows" for the ◀ ▶ pair, or "right" for ▶
     required property string key
     required property string action
+    readonly property bool drawn: key === "arrows" || key === "right"
     // The key's colour and the action's, for a hint on a coloured strip
     property color ink: Theme.ink
     property color dim: Theme.dim
@@ -19,7 +20,7 @@ Row {
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        width: (hint.key === "arrows" ? arrows.width : word.width) + 16
+        width: (hint.drawn ? arrows.width : word.width) + 16
         height: Math.max(30, word.height)
         radius: Theme.chipRadius
         color: "transparent"
@@ -29,7 +30,7 @@ Row {
         Text {
             id: word
             anchors.centerIn: parent
-            visible: hint.key !== "arrows"
+            visible: !hint.drawn
             text: hint.key
             color: hint.ink
             font: Theme.label
@@ -39,11 +40,11 @@ Row {
         Row {
             id: arrows
             anchors.centerIn: parent
-            visible: hint.key === "arrows"
+            visible: hint.drawn
             spacing: 4
 
             Repeater {
-                model: ["M1 7L8.5 1.80385V12.1962L1 7Z", "M11 7L3.5 12.1962L3.5 1.80385L11 7Z"]
+                model: ["M1 7L8.5 1.80385V12.1962L1 7Z", "M11 7L3.5 12.1962L3.5 1.80385L11 7Z"].slice(hint.key === "right" ? 1 : 0)
 
                 Shape {
                     id: arrow

@@ -45,7 +45,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 24
         anchors.verticalCenter: parent.verticalCenter
-        key: "RIGHT"
+        key: "right"
         action: "Details"
         ink: Theme.critInk
         dim: Theme.critInk
