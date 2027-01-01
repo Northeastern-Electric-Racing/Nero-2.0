@@ -19,5 +19,4 @@ qt6_add_qml_module(NERO
 		EventListSimulator.qml
 	DEPENDENCIES
 	    QtQuick
-	    RESOURCES qmldir
 )

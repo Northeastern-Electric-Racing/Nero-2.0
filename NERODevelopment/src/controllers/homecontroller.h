@@ -64,7 +64,7 @@ private:
   bool m_direction;
   float m_packTemp;
   float m_motorTemp;
-  float m_lowVoltage;
+  float m_lowVoltage = 0;
   float m_powerShare = 0;
 };
 

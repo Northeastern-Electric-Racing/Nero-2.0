@@ -1,8 +1,0 @@
-Module NERO
-singleton Constants 1.0 Constants.qml
-singleton Theme 1.0 Theme.qml
-singleton Limits 1.0 Limits.qml
-EventListSimulator 1.0 EventListSimulator.qml
-EventListModel 1.0 EventListModel.qml
-DirectoryFontLoader 1.0 DirectoryFontLoader.qml
-

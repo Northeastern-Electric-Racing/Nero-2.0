@@ -137,6 +137,14 @@ Then, change the option from Build Enviornment to System Enviornment.
 
 Finally, save and run it.
 
+### Test (Dev)
+
+`tst_main` (`NERODevelopment/tests/tst_main.cpp`, Qt Test) builds the C++ objects and hands them messages with no app, broker or window. It builds with the app wherever Qt Test is installed. After a build:
+
+```bash
+ctest --test-dir NERODevelopment/build --output-on-failure
+```
+
 ### Playwright (Dev)
 
 Automated QA and Claude drive a dev-only WebAssembly build; the car and desktop builds are unchanged. Tests and the view run the fake car (Mock data, above) inside the page, with no Docker, and tests stop the page's clock, so every screenshot must match its baseline exactly. Each case presses wheel buttons through the stand-in VCU and holds the topics it tests at its own values. Cases live in `playwright/tests/screens.spec.ts`, each with a `// look:` note saying what its screen should show.

@@ -130,35 +130,31 @@ set(PROJECT_SOURCES
     # Implementation - Utils
     src/utils/server_data.cpp
     src/utils/descriptioninfo.cpp
-    src/utils/wasm_bridge.cpp
-
-    # Main
-    src/main.cpp
-
-    # rss
-    application.qrc
 )
 
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOMOC ON)
 
-# Create executable with all sources + DOOM engine
-qt_add_executable(NEROApp ${PROJECT_SOURCES} ${DOOM_SOURCES})
+# The C++ objects and the DOOM engine go in a static library named after their QML module, Main, so
+# the pages can depend on it and a test can link it without the app
+qt_add_library(Main STATIC ${PROJECT_SOURCES} ${DOOM_SOURCES})
+qt_add_executable(NEROApp src/main.cpp src/utils/wasm_bridge.cpp application.qrc)
+target_link_libraries(NEROApp PRIVATE Main Mainplugin)
 
 # Add doomgeneric headers to include path
-target_include_directories(NEROApp PRIVATE ${DOOMGENERIC_DIR})
+target_include_directories(Main PRIVATE ${DOOMGENERIC_DIR})
 
 # QML type registration includes QML_ELEMENT headers by file name
-target_include_directories(NEROApp PRIVATE src/controllers)
+target_include_directories(Main PUBLIC src/controllers)
 
 # Add protobuf
-qt_add_protobuf(NEROApp
+qt_add_protobuf(Main
     PROTO_FILES
     src/proto/serverdata/serverdata.proto
 )
 
 # Link libraries
-target_link_libraries(NEROApp PRIVATE
+target_link_libraries(Main PUBLIC
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
@@ -172,8 +168,8 @@ if(EMSCRIPTEN)
     configure_file(../playwright/index.html index.html COPYONLY)
 else()
     find_package(Qt6 REQUIRED COMPONENTS Mqtt)
-    target_sources(NEROApp PRIVATE src/models/mqtt_client.h src/models/mqtt_client.cpp)
-    target_link_libraries(NEROApp PRIVATE Qt6::Mqtt)
+    target_sources(Main PRIVATE src/models/mqtt_client.h src/models/mqtt_client.cpp)
+    target_link_libraries(Main PUBLIC Qt6::Mqtt)
 endif()
 
 set(CMAKE_OBJECT_PATH_MAX 500)
@@ -185,18 +181,22 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/doom/DOOM1.WAD)
     message(STATUS "DOOM: WAD file copied to build directory")
 endif()
 
+# One import root for every QML module, so qmlcachegen resolves a page's import of another module
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+
 # include the qml config
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlmodules)
 include(${CMAKE_CURRENT_SOURCE_DIR}/qmlcomponents)
 include(${CMAKE_CURRENT_SOURCE_DIR}/insight)
 
-# Skip builds without hot reload, like the car's and WASM's, since their qmlcachegen also reads NEROApp's qrc list
-if(TARGET NEROApp_qmlpreview)
-    # Add the content and NERO pages to hot reload, which maps only NEROApp's own QML as NEROApp is a QML module
-    foreach(module IN ITEMS content NERO)
-        get_target_property(module_qrc_files ${module} _qt_generated_qrc_files)
-        set_property(TARGET NEROApp APPEND PROPERTY _qt_generated_qrc_files ${module_qrc_files})
-    endforeach()
+# tst_main feeds the Main library's objects with no app, broker or window; it builds wherever
+# Qt Test is installed, which a car image may leave out
+find_package(Qt6 QUIET OPTIONAL_COMPONENTS Test)
+if(TARGET Qt6::Test AND NOT EMSCRIPTEN)
+    enable_testing()
+    qt_add_executable(tst_main tests/tst_main.cpp)
+    target_link_libraries(tst_main PRIVATE Main Qt6::Test)
+    add_test(NAME tst_main COMMAND tst_main)
 endif()
 
 # Installation

@@ -151,7 +151,7 @@ void OffViewController::enterButtonPressed() {
 }
 
 void OffViewController::downButtonPressed() {
-  if (this->m_selectedFlowIndex + 1 <= this->m_attributeStatus.count()) {
+  if (this->m_selectedFlowIndex + 1 < this->m_attributeStatus.count()) {
     this->setSelectedFlowIndex(this->m_selectedFlowIndex + 1);
   }
 }
@@ -171,7 +171,7 @@ void OffViewController::leftButtonPressed() {
 
 void OffViewController::rightButtonPressed() {
   int half = this->m_attributeStatus.count() / 2;
-  if (this->m_selectedFlowIndex + half <= this->m_attributeStatus.count()) {
+  if (this->m_selectedFlowIndex + half < this->m_attributeStatus.count()) {
     this->setSelectedFlowIndex(this->m_selectedFlowIndex + half);
   }
 }
