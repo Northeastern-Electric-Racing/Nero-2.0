@@ -97,6 +97,9 @@ QtObject {
 
     // The corner radius of the mock's chips and key caps
     readonly property int chipRadius: 10
+    // A menu tile's corner radius, and the ink outline round the chosen one
+    readonly property real tileRadius: 22.4
+    readonly property real tileOutline: 4.2
 
     // The new look's motion: what slides or grows in eases out over enterDuration, and a colour change takes quickDuration
     readonly property int enterDuration: 220

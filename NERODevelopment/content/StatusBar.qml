@@ -6,8 +6,8 @@ import QtQuick.Shapes
 import Main
 import NERO
 
-// The bar across the top of the home menu and the new look's pages: the VCU's state, active faults, TS, any lamps
-// the page adds and the state of charge
+// The bar across the top of the home menu and the new look's pages: the VCU's state or the page's name, active
+// faults, TS, any lamps the page adds and the state of charge
 Item {
     id: bar
 
@@ -17,6 +17,10 @@ Item {
     readonly property int charge: HeaderController.stateOfCharge
     // The mock's "Low" battery turns amber; 20% is where a run should end
     readonly property bool chargeLow: chargeKnown && charge <= 20
+    // The functional state names the drive pages too, since entering Pit, Reverse, Performance or Endurance is a
+    // state change. A page the VCU has no state for, such as Games, names itself, but never over No VCU, Invalid
+    // or Faulted, which the driver must still see there
+    property string title
     // Lamps a page adds after TS, such as Performance's TC
     default property alias lamps: pageLamps.data
 
@@ -60,10 +64,9 @@ Item {
         anchors.rightMargin: 24
         spacing: 24
 
-        // The functional state names the open page too, since entering Pit, Reverse, Performance or Endurance is a state change
         Row {
             Text {
-                text: Vcu.functionalStateLabel
+                text: bar.title && !Vcu.abnormal ? bar.title : Vcu.functionalStateLabel
                 color: Theme.dim
                 font: Theme.label
             }

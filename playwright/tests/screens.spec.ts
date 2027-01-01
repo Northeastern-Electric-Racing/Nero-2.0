@@ -3,13 +3,17 @@ import { connectMock } from "../mock.mjs";
 
 // Top-level menu slots, and wheel button ids from readme "Button Layout"
 const PAGE = { OFF: 0, PIT: 1, REVERSE: 2, PERFORMANCE: 3, ENDURANCE: 4, GAMES: 5, THEMES: 6, EXIT: 7 };
-const [ESC, LEFT, UP, DOWN, ENTER, RIGHT] = [0, 1, 3, 4, 5, 6];
+const [ESC, LEFT, DOWN, ENTER, RIGHT] = [0, 1, 4, 5, 6];
 
 // A step presses wheel buttons through the page's stand-in VCU, or injects topics no VCU sends
 type Step = number[] | Record<string, number[]>;
 
-const test = base.extend<{ mock: Awaited<ReturnType<typeof connectMock>> }>({
-  mock: async ({ page }, use) => {
+const test = base.extend<{ kept: Record<string, string>; mock: Awaited<ReturnType<typeof connectMock>> }>({
+  // Settings kept from an earlier run, set before NERO starts. Qt for WASM keeps QSettings in localStorage,
+  // each under qt-v0-<organization>-<application>-<key>
+  kept: [{}, { option: true }],
+  mock: async ({ page, kept }, use) => {
+    await page.addInitScript((kept) => Object.entries(kept).forEach(([key, value]) => localStorage.setItem(key, value)), kept);
     await page.goto("/index.html");
     await page.waitForFunction(() => (window as any).nero);
     const mock = await connectMock(page);
@@ -26,7 +30,7 @@ const open = (page: number) => [...select(page), ENTER];
 const MENU = 0.01;
 const LIVE_DATA = 0.12;
 
-const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
+const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<string, string> }> = {
   // look: Performance large between Reverse and Endurance, 4 / 8; Ready, a green TS and 57% along the top
   home: { steps: [select(PAGE.PERFORMANCE)] },
   // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
@@ -198,15 +202,27 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
     steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }],
     tolerance: LIVE_DATA,
   },
+  // look: Games top left, 1 / 4 top right; Flappy Bird, Snake, 2048 and Doom as icon tiles, Flappy Bird's outlined;
+  // Flappy Bird under them over Best – –; ◀ ▶ Choose, ENTER Play and ESC Back along the bottom
   games: { steps: [open(PAGE.GAMES)] },
+  // look: LIGHT and DARK listed under Ready, DARK highlighted
   "themes-next": { steps: [open(PAGE.THEMES), [RIGHT]] },
-  // One Down moves exactly one entry, to SNAKE
-  "games-down": { steps: [open(PAGE.GAMES), [DOWN]] },
-  // From the first entry, Up and Left wrap to the last, DOOM
-  "games-up": { steps: [open(PAGE.GAMES), [UP]] },
-  "games-left": { steps: [open(PAGE.GAMES), [LEFT]] },
-  // Leaving a game and reopening GAMES shows the list, not the game
+  // One Right moves exactly one tile, as the mock shows, to a game with a best kept from an earlier drive
+  // look: 2 / 4; Snake's tile outlined; Snake over Best 54
+  "games-right": { kept: { "qt-v0-NER-NERO-scores/snake": "54" }, steps: [open(PAGE.GAMES), [RIGHT]] },
+  // From the first tile, Left wraps to the last; Down, a regen button, chooses nothing
+  // look: 4 / 4; Doom's crosshair tile outlined; Doom with no best line under it
+  "games-left": { steps: [open(PAGE.GAMES), [DOWN, LEFT]] },
+  // The page names itself only over Ready, so a fault the VCU enters still shows
+  // look: Faulted top left in place of Games, the page otherwise as on games
+  "games-faulted": { steps: [open(PAGE.GAMES), { "VCU/CarState/functional_state": [5] }] },
+  // look: the Snake game in place of the page
+  "games-play": { steps: [open(PAGE.GAMES), [RIGHT, ENTER]] },
+  // Leaving a game and reopening Games shows the tiles from the first, not the game
+  // look: as games
   "game-cleared": { steps: [open(PAGE.GAMES), [ENTER, ESC, ENTER]] },
+  // look: the light palette: the icons and Flappy Bird's outline in dark ink on white, Games 1 / 4 as on games
+  "games-light": { steps: [open(PAGE.THEMES), [ENTER, ESC, LEFT, ENTER]] },
   // look: the light palette: Themes between Games and Exit in dark ink on white, 7 / 8, under a light status bar
   "themes-light": { steps: [open(PAGE.THEMES), [ENTER, ESC]] },
   // look: the card in the light palette: a pale red-edged card on white, Can't enter Performance and its two steps
@@ -228,11 +244,14 @@ const cases: Record<string, { steps: Step[]; tolerance?: number }> = {
 const run = (mock: Awaited<ReturnType<typeof connectMock>>, steps: Step[]) =>
   steps.reduce((done, step) => done.then(() => (Array.isArray(step) ? mock.press(...step) : mock.inject(step))), Promise.resolve());
 
-for (const [name, { steps, tolerance = MENU }] of Object.entries(cases)) {
-  test(name, async ({ page, mock }) => {
-    await run(mock, steps);
-    await mock.freeze();
-    await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: tolerance });
+for (const [name, { steps, tolerance = MENU, kept = {} }] of Object.entries(cases)) {
+  test.describe(() => {
+    test.use({ kept });
+    test(name, async ({ page, mock }) => {
+      await run(mock, steps);
+      await mock.freeze();
+      await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: tolerance });
+    });
   });
 }
 

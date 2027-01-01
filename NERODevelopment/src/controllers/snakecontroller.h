@@ -16,12 +16,14 @@ class SnakeController : public ButtonController {
                  directionChanged FINAL)
   Q_PROPERTY(bool gameOver READ gameOver WRITE setGameOver NOTIFY
                  gameOverChanged FINAL)
+  Q_PROPERTY(int bestScore READ bestScore NOTIFY bestScoreChanged FINAL)
 
 public:
   explicit SnakeController(Model *model, QObject *parent = nullptr);
   bool didStart() const;
   int direction() const;
   bool gameOver() const;
+  int bestScore() const;
 
 public slots:
   void enterButtonPressed() override;
@@ -39,12 +41,14 @@ signals:
   void didStartChanged();
   void directionChanged();
   void gameOverChanged();
+  void bestScoreChanged();
 
 private:
   bool isSameOrOppositeDirection(int newDirection);
   bool m_didStart = false;
   int m_direction = 1;
   bool m_gameOver = true;
+  int m_bestScore = 0;
 };
 
 #endif // SNAKECONTROLLER_H

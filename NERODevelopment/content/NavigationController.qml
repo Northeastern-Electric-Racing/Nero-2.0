@@ -20,14 +20,7 @@ Item {
         { index: 2, title: "Reverse", page: "Pit.qml" },
         { index: 3, title: "Performance", page: "SpeedMode.qml" },
         { index: 4, title: "Endurance", page: "EnduranceScreen.qml" },
-        {
-            index: 5, title: "Games", entries: [
-                { title: "FLAPPY BIRD", page: "FlappyBird.qml" },
-                { title: "SNAKE", page: "Snake.qml" },
-                { title: "2048", page: "Game2048.qml" },
-                { title: "DOOM", page: "DoomView.qml" }
-            ]
-        },
+        { index: 5, title: "Games", page: "Games.qml" },
         {
             index: 6, title: "Themes", entries: [
                 { title: "LIGHT", theme: "light" },
@@ -38,9 +31,8 @@ Item {
     ]
     readonly property var current: pages.find(p => p.index === Vcu.navIndex)
 
-    property string entryPage: ""
-    readonly property string openPage: Vcu.homeMenu || current === undefined ? "" : (current.page ?? entryPage)
-    readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined && entryPage === ""
+    readonly property string openPage: Vcu.homeMenu ? "" : current?.page ?? ""
+    readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined
     readonly property bool showingPage: openPage !== ""
     // The driver closed the refusal card; a new attempt or another reason brings it back
     property bool refusalClosed
@@ -61,15 +53,6 @@ Item {
             [Qt.Key_Enter]: Buttons.Enter
         })
 
-    // Deferred so the list isn't destroyed inside its own handler; skipped if the VCU moved meanwhile
-    function openLater(page: string) {
-        const index = Vcu.navIndex;
-        Qt.callLater(() => {
-            if (Vcu.navIndex === index && !Vcu.homeMenu)
-                entryPage = page;
-        });
-    }
-
     // Shows the active faults for 3 s, unless there are none or Right turned alerts off
     function refreshFaultDialog(): void {
         faultDialog.close();
@@ -83,12 +66,6 @@ Item {
 
     Connections {
         target: Vcu
-        function onNavIndexChanged() {
-            navigation.entryPage = "";
-        }
-        function onHomeMenuChanged() {
-            navigation.entryPage = "";
-        }
         function onOpened() {
             if (navigation.current?.quit)
                 Qt.quit();
@@ -225,13 +202,13 @@ Item {
         }
     }
 
-    // A slot with entries lists them where the carousel was, until one is chosen
+    // A slot with entries, Themes, lists them where the carousel was
     Loader {
         anchors.centerIn: parent
         active: navigation.expanded
         sourceComponent: MenuList {
             entries: navigation.current?.entries ?? []
-            onChosen: entry => entry.page ? navigation.openLater(entry.page) : Theme.setTheme(entry.theme)
+            onChosen: entry => Theme.setTheme(entry.theme)
         }
     }
 
