@@ -4,7 +4,6 @@
 #ifdef __EMSCRIPTEN__
 #include "../models/raspberry_model.h"
 #include <QCoreApplication>
-#include <QProtobufSerializer>
 #include <emscripten/bind.h>
 
 static RaspberryModel *model() {
@@ -18,19 +17,6 @@ static void publish(const std::string &topic, const emscripten::val &values) {
   model()->receiveServerData(data, QString::fromStdString(topic));
 }
 
-static void publishPayload(const std::string &topic,
-                           const emscripten::val &bytes) {
-  const std::vector<uint8_t> payload =
-      emscripten::vecFromJSArray<uint8_t>(bytes);
-  serverdata::v2::ServerData data;
-  QProtobufSerializer serializer;
-  if (serializer.deserialize(
-          &data, QByteArray(reinterpret_cast<const char *>(payload.data()),
-                            static_cast<qsizetype>(payload.size())))) {
-    model()->receiveServerData(data, QString::fromStdString(topic));
-  }
-}
-
 void RaspberryModel::connectToMQTT() {}
 
 void RaspberryModel::sendMessage(const QString topic, const float value) {
@@ -39,8 +25,5 @@ void RaspberryModel::sendMessage(const QString topic, const float value) {
     send(topic.toStdString(), value);
 }
 
-EMSCRIPTEN_BINDINGS(wasm_bridge) {
-  emscripten::function("publish", &publish);
-  emscripten::function("publishPayload", &publishPayload);
-}
+EMSCRIPTEN_BINDINGS(wasm_bridge) { emscripten::function("publish", &publish); }
 #endif

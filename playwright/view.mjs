@@ -1,9 +1,6 @@
 import { chromium } from "@playwright/test";
-import { execSync } from "node:child_process";
 import { createServer } from "http-server";
 import { connectMock } from "./mock.mjs";
-
-execSync("docker compose -f ../compose.nero-dev.yml up -d", { stdio: "inherit" });
 
 const server = createServer({ root: "../NERODevelopment/build-wasm", cache: -1 });
 await new Promise((resolve) => server.listen(0, "localhost", resolve));

@@ -36,6 +36,18 @@ docker compose -f compose.nero-dev.yml up -d
 docker compose -f compose.nero-dev.yml down
 ```
 
+### Mock data
+
+The fake car is `dev-config/stand-in.mjs`: the stand-in VCU's navigation rules and a value for everything a page shows. The Docker mock runs it on the broker and resends it all every 200 ms, driving a one-minute lap so speed, current and the temperatures move. Calypso's simulator runs beside it for every other topic, with the fake car's topics turned off, since a topic has one sender. The Playwright tests run the same file inside the page with fixed values, so they need no Docker.
+
+Hold any topic at a value, such as a fault, while the mock is up (`-m 0` clears a fault):
+
+```bash
+docker compose -f compose.nero-dev.yml exec siren-dev mosquitto_pub -i set -t set/BMS/Faults/Critical/Cell_Voltage_High -m 1
+```
+
+The value stays until the mock restarts, and a held value stops the lap for that topic.
+
 ### Troubleshooting
 
 Make sure you don't have any env vars set if running locally.
@@ -127,9 +139,9 @@ Finally, save and run it.
 
 ### Playwright (Dev)
 
-Automated QA and Claude drive a dev-only WebAssembly build; the car and desktop builds are unchanged. Tests and the view start the Docker mock (`compose.nero-dev.yml`) and feed its data into the app. Each test presses wheel buttons through its own stand-in VCU in the Docker mock (`dev-config/dev-vcu.mjs`) and injects only what neither the mock nor the VCU sends, such as a fault, through `window.nero.publish(topic, values)`. Cases live in `playwright/tests/screens.spec.ts`, one line each.
+Automated QA and Claude drive a dev-only WebAssembly build; the car and desktop builds are unchanged. Tests and the view run the fake car (Mock data, above) inside the page, with no Docker, and tests stop the page's clock, so every screenshot must match its baseline exactly. Each case presses wheel buttons through the stand-in VCU and holds the topics it tests at its own values. Cases live in `playwright/tests/screens.spec.ts`, each with a `// look:` note saying what its screen should show.
 
-The setup script installs Playwright and the Emscripten the Qt WebAssembly kit was built with, and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the WebAssembly (single-threaded) kit of the Qt version the build scripts name, Node 20+, Docker, and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
+The setup script installs Playwright and the Emscripten the Qt WebAssembly kit was built with, and does the first build (`build-scripts/compile-qt-wasm.sh` or `.bat`). It needs the WebAssembly (single-threaded) kit of the Qt version the build scripts name, Node 20+ and Google Chrome, plus Python 3 on Windows. Then, from `playwright/`:
 
 ```bash
 npm test         # rebuild, compare against the baselines

@@ -5,7 +5,7 @@ import { connectMock } from "../mock.mjs";
 const PAGE = { OFF: 0, PIT: 1, REVERSE: 2, PERFORMANCE: 3, ENDURANCE: 4, GAMES: 5, THEMES: 6, EXIT: 7 };
 const [ESC, LEFT, DOWN, ENTER, RIGHT] = [0, 1, 4, 5, 6];
 
-// A step presses wheel buttons through the page's stand-in VCU, or injects topics no VCU sends
+// A step presses wheel buttons through the page's stand-in VCU, or holds topics at the values it tests
 type Step = number[] | Record<string, number[]>;
 
 const test = base.extend<{ kept: Record<string, string>; mock: Awaited<ReturnType<typeof connectMock>> }>({
@@ -14,23 +14,28 @@ const test = base.extend<{ kept: Record<string, string>; mock: Awaited<ReturnTyp
   kept: [{}, { option: true }],
   mock: async ({ page, kept }, use) => {
     await page.addInitScript((kept) => Object.entries(kept).forEach(([key, value]) => localStorage.setItem(key, value)), kept);
+    await page.clock.install();
+    // Qt's WASM animation driver starts each animation at document.timeline.currentTime, which the fake clock
+    // leaves real, so give the timeline the fake time too
+    await page.addInitScript(() => Object.defineProperty(document.timeline, "currentTime", { get: () => performance.now() }));
     await page.goto("/index.html");
-    await page.waitForFunction(() => (window as any).nero);
-    const mock = await connectMock(page);
-    await use(mock);
-    await mock.close();
+    await use(await start(page));
   },
 });
+
+// Once NERO is up, stop the page's clock and start the fake car in it, so only runFor moves time
+const start = async (page: Page, index = 0, home = true) => {
+  await page.waitForFunction(() => (window as any).nero);
+  // A second ahead, since a busy page can take over 100 ms to get to it, and a time already past is refused
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  return connectMock(page, index, home);
+};
 
 // Every page starts on the menu at OFF, like the VCU after power-up
 const select = (page: number) => Array(page).fill(RIGHT);
 const open = (page: number) => [...select(page), ENTER];
 
-// Live data moves menus by under 0.5% and data pages by up to ~9%; distinct screens differ by 6%+
-const MENU = 0.01;
-const LIVE_DATA = 0.12;
-
-const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<string, string> }> = {
+const cases: Record<string, { steps: Step[]; kept?: Record<string, string> }> = {
   // look: Performance large between Reverse and Endurance, 4 / 8; Ready, a green TS and 57% along the top
   home: { steps: [select(PAGE.PERFORMANCE)] },
   // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
@@ -46,7 +51,7 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
     steps: [{ "BMS/Faults/Non-Critical/Segment_Comms_fault": [1], "VCU/Faults/Non-Critical/IMU_GYRO_FAULT": [1] }, [ESC]],
   },
   // look: every shutdown step GOOD, charge state 57%
-  off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
+  off: { steps: [open(PAGE.OFF)] },
   // The Pit page's readings, as the mock's: the current is 2/3 of the discharge limit
   // look: Pit top left; 3 mph in a ring filled white from its top tick to 3 o'clock; D lit and R grey;
   // Motor 62° and Pack 41° with 8 of 16 ticks filled and the 13th amber, LV 24.6 V with 10 filled and the 6th amber
@@ -110,13 +115,11 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
       },
       open(PAGE.PERFORMANCE),
     ],
-    tolerance: LIVE_DATA,
   },
-  // The Endurance page's readings, as the mock's: regenerating at 2/5 of CCL, after two quick Enters time a lap
+  // The Endurance page's readings, as the mock's: regenerating at 2/5 of CCL, after two Enters 100 ms apart time a lap
   // look: Endurance top left, then a green TS; 42 mph in a ring filled green from its top tick back to 10 o'clock over
-  // Regen 40 %; the running lap under a few seconds over Last and Best, both 0:00.0 for a lap under a tenth, Best in
-  // green; Torque 80 % with 12 filled ticks; green lamps along the bottom for Motor 62°, Pack 52°, Controller 48° and
-  // LV 24.6 V
+  // Regen 40 %; the running lap at 0:00.5 over Last and Best, both 0:00.1, Best in green; Torque 80 % with 12 filled
+  // ticks; green lamps along the bottom for Motor 62°, Pack 52°, Controller 48° and LV 24.6 V
   endurance: {
     steps: [
       {
@@ -128,9 +131,9 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
         "DTI/Temps/Controller_Temperature": [48],
       },
       open(PAGE.ENDURANCE),
-      [ENTER, ENTER],
+      [ENTER],
+      [ENTER],
     ],
-    tolerance: LIVE_DATA,
   },
   // A hot pack and a low LV battery in light mode, before a lap is timed
   // look: the light palette; a ring filled from its top tick to 3 o'clock over Power 67 %; the running lap at 0:00.0
@@ -148,7 +151,6 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
       open(PAGE.THEMES),
       [ENTER, ESC, LEFT, LEFT, ENTER],
     ],
-    tolerance: LIVE_DATA,
   },
   // Regenerating at 2/3 of CCL with traction control off, in light mode
   // look: the light palette; a green ring from the top tick back to 9 o'clock over Regen 67 %; TS green and TC grey;
@@ -163,7 +165,6 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
       open(PAGE.THEMES),
       [ENTER, ESC, LEFT, LEFT, LEFT, ENTER],
     ],
-    tolerance: LIVE_DATA,
   },
   "back-home": { steps: [open(PAGE.PERFORMANCE), [ESC]] },
   // The VCU sends a bitmask (Cerberus-2.0 u_statemachine.h); 12 is shutdown open (4) and brakes not engaged (8)
@@ -197,7 +198,7 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   },
   // Leaving a drive page with the accelerator pressed (64) is refused, and the page stays
   // look: the Performance page, its name followed by - Release the accelerator in amber
-  "refused-on-page": { steps: [open(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [64] }], tolerance: LIVE_DATA },
+  "refused-on-page": { steps: [open(PAGE.PERFORMANCE), { "VCU/CarState/state_rejection_error": [64] }] },
   // A critical fault opens the Faults popup, at that fault
   // look: Faults, a red chip with 1, 1 / 1; Cell voltage high outlined by a red dot; Critical · BMS · 0:00 in red over
   // Cell voltage high, Pull off and stop, then switch TS off., and the topic broken after its slashes
@@ -205,7 +206,7 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   // On a drive page it is a banner instead, so the gauges stay in view
   // look: the Performance page with a red chip with 1, and under the status bar a red strip: a white dot, Cell voltage
   // high · Pull off and stop, and ▶ Details at its right
-  "fault-banner": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }], tolerance: LIVE_DATA },
+  "fault-banner": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }] },
   // look: critical-fault's popup
   "fault-banner-right": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [RIGHT]] },
   // Back on the menu with the banner still up, as when the VCU faults, the fault opens in full
@@ -291,20 +292,29 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
       { "VCU/CarState/home_mode": [1], "VCU/CarState/nero_index": [PAGE.EXIT] },
       { "VCU/CarState/home_mode": [0], "VCU/CarState/nero_index": [PAGE.OFF] },
     ],
-    tolerance: LIVE_DATA,
   },
 };
 
-const run = (mock: Awaited<ReturnType<typeof connectMock>>, steps: Step[]) =>
-  steps.reduce((done, step) => done.then(() => (Array.isArray(step) ? mock.press(...step) : mock.inject(step))), Promise.resolve());
+// Each step lands at once, then the page gets 100 ms to take it in
+const run = async (page: Page, mock: Awaited<ReturnType<typeof connectMock>>, steps: Step[]) => {
+  for (const step of steps) {
+    await (Array.isArray(step) ? mock.press(...step) : mock.inject(step));
+    await page.clock.runFor(100);
+  }
+};
 
-for (const [name, { steps, tolerance = MENU, kept = {} }] of Object.entries(cases)) {
+// Every value on screen is fixed and time only moves here, so any changed pixel fails
+const shows = async (page: Page, name: string) => {
+  await page.clock.runFor(500);
+  await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixels: 0 });
+};
+
+for (const [name, { steps, kept = {} }] of Object.entries(cases)) {
   test.describe(() => {
     test.use({ kept });
     test(name, async ({ page, mock }) => {
-      await run(mock, steps);
-      await mock.freeze();
-      await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: tolerance });
+      await run(page, mock, steps);
+      await shows(page, name);
     });
   });
 }
@@ -312,19 +322,17 @@ for (const [name, { steps, tolerance = MENU, kept = {} }] of Object.entries(case
 // A fault's age counts up each second from when NERO saw it go active
 // look: as critical-fault, but Critical · BMS · 0:02
 test("faults-aged", async ({ page, mock }) => {
-  await run(mock, [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
-  await page.waitForTimeout(2000);
-  await mock.freeze();
-  await expect(page).toHaveScreenshot("faults-aged.png", { maxDiffPixelRatio: MENU });
+  await run(page, mock, [select(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
+  await page.clock.runFor(2000);
+  await shows(page, "faults-aged");
 });
 
 // The banner leaves after ten seconds, and the chip stays
 // look: the Performance page with a red chip with 1 and no strip
 test("fault-banner-gone", async ({ page, mock }) => {
-  await run(mock, [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
-  await page.waitForTimeout(10000);
-  await mock.freeze();
-  await expect(page).toHaveScreenshot("fault-banner-gone.png", { maxDiffPixelRatio: LIVE_DATA });
+  await run(page, mock, [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }]);
+  await page.clock.runFor(10000);
+  await shows(page, "fault-banner-gone");
 });
 
 // NERO has quit once its window is gone and the page renders like an empty one
@@ -337,42 +345,44 @@ const closed = async (page: Page) => {
 
 test("exit", async ({ page, mock }) => {
   await mock.press(...open(PAGE.EXIT));
+  await page.clock.resume();
   await expect.poll(() => closed(page)).toBe(true);
 });
 
 // A NERO started while the VCU already sits on EXIT stays up until the VCU opens EXIT again
 test("exit-at-startup", async ({ page, mock }) => {
   await mock.press(...open(PAGE.EXIT));
+  // NERO starts and quits on real time
+  await page.clock.resume();
   await page.reload();
-  await page.waitForFunction(() => (window as any).nero);
-  await mock.freeze();
-  await expect(page).toHaveScreenshot("exit-at-startup.png", { maxDiffPixelRatio: MENU });
+  const restarted = await start(page, PAGE.EXIT, false);
+  await shows(page, "exit-at-startup");
   expect(await closed(page)).toBe(false);
-  await mock.press(ESC, ENTER);
+  await restarted.press(ESC, ENTER);
+  await page.clock.resume();
   await expect.poll(() => closed(page)).toBe(true);
 });
 
 // The state label falls back to No VCU once car state stops
 test("vcu-lost", async ({ page, mock }) => {
-  await mock.press(...select(PAGE.PERFORMANCE));
-  await mock.freeze();
-  await expect(page).toHaveScreenshot("home.png", { maxDiffPixelRatio: MENU });
-  mock.vcuLost();
-  await page.waitForTimeout(1500);
-  await mock.freeze();
-  await expect(page).toHaveScreenshot("vcu-lost.png", { maxDiffPixelRatio: MENU });
+  await run(page, mock, [select(PAGE.PERFORMANCE)]);
+  await shows(page, "home");
+  await mock.vcuLost();
+  await page.clock.runFor(1000);
+  await shows(page, "vcu-lost");
 });
 
 // Games animate on their own, so check Flappy Bird opens and its game loop runs
 test("flappy-bird", async ({ page, mock }) => {
-  await mock.press(...open(PAGE.GAMES));
+  await run(page, mock, [open(PAGE.GAMES)]);
+  await page.clock.runFor(500);
   const list = await page.screenshot();
   await mock.press(ENTER);
-  await page.waitForTimeout(1000);
+  await page.clock.runFor(1000);
   expect((await page.screenshot()).equals(list)).toBe(false);
   // It waits for Enter, then runs its game loop
   await mock.press(ENTER);
-  const start = await page.screenshot();
-  await page.waitForTimeout(200);
-  expect((await page.screenshot()).equals(start)).toBe(false);
+  const started = await page.screenshot();
+  await page.clock.runFor(200);
+  expect((await page.screenshot()).equals(started)).toBe(false);
 });

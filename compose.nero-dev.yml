@@ -26,6 +26,9 @@ services:
       - "VCU/CarState/(nero_index|home_mode|functional_state|not_in_reverse)"
       - "--disable-topic"
       - "Wheel/Buttons/.*"
+      # The fake car sends the current, its limits and the temperatures, since a topic has one sender
+      - "--disable-topic"
+      - "DTI/Power/DC_Current|DTI/Temps/(Motor|Controller)_Temperature|BMS/Commands/Max_DC_(Brake_)?Current_Target|BMS/Status/Temp_Average"
 
   dev-vcu:
     container_name: nero-dev-vcu
@@ -36,6 +39,6 @@ services:
       - MQTT_URL=mqtt://siren-dev:1883
     volumes:
       - ./dev-config/dev-vcu.mjs:/app/dev-vcu.mjs:ro
-      - ./dev-config/gap-fill.mjs:/app/gap-fill.mjs:ro
+      - ./dev-config/stand-in.mjs:/app/stand-in.mjs:ro
     working_dir: /app
     command: sh -c "npm install --silent --no-save mqtt@5 && node dev-vcu.mjs"
