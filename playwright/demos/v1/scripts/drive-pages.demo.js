@@ -45,11 +45,13 @@ module.exports = {
       },
     },
     {
-      name: "Faults popup",
-      caption: "A critical fault opens the popup over the page, with what to do about it.",
+      name: "Fault banner and popup",
+      caption: "A critical fault on a drive page shows as a banner over the gauges; Right opens the Faults popup.",
       run: async (h) => {
         await lib.set(h, { "BMS/Faults/Critical/Pack_too_hot": 1 });
-        await h.dwell(5000);
+        await h.dwell(3000);
+        await lib.press(h, "RIGHT");
+        await h.dwell(4000);
       },
     },
     {
@@ -58,7 +60,7 @@ module.exports = {
       run: async (h) => {
         await lib.set(h, { "BMS/Faults/Critical/Pack_too_hot": 0 });
         await lib.press(h, "ESC", "ESC", "LEFT");
-        await lib.set(h, { "VCU/CarState/state_rejection_error": 24 });
+        await lib.set(h, { "VCU/CarState/state_rejection_error": 12 });
         await h.dwell(5000);
       },
     },
