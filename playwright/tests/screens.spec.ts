@@ -36,9 +36,14 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   // look: Left at Off wraps to Exit, like the firmware: Exit between Themes and Off, 8 / 8
   "home-wrap": { steps: [[LEFT]] },
   // Warnings count in the status bar without opening the Faults popup
-  // look: the menu at Off, with an amber chip with 2 left of TS and no popup
+  // look: the menu at Off, with an amber chip with 2 left of TS, no popup, and ESC Faults after ENTER Open
   "home-faults": {
     steps: [{ "BMS/Faults/Non-Critical/Segment_Comms_fault": [1], "VCU/Faults/Non-Critical/IMU_GYRO_FAULT": [1] }],
+  },
+  // On the menu, where the VCU does nothing with Esc, it opens the popup at the first fault
+  // look: Faults, an amber chip with 2, 1 / 2; IMU gyro outlined over Segment comms, each with an amber triangle
+  "home-faults-esc": {
+    steps: [{ "BMS/Faults/Non-Critical/Segment_Comms_fault": [1], "VCU/Faults/Non-Critical/IMU_GYRO_FAULT": [1] }, [ESC]],
   },
   // look: every shutdown step GOOD, charge state 57%
   off: { steps: [open(PAGE.OFF)], tolerance: LIVE_DATA },
@@ -232,8 +237,8 @@ const cases: Record<string, { steps: Step[]; tolerance?: number; kept?: Record<s
   "faults-right": {
     steps: [open(PAGE.PIT), { "VCU/Faults/Non-Critical/ONBOARD_ACCEL_SHORT_CIRCUIT_FAULT": [1] }, [RIGHT]],
   },
-  // Esc closes the popup; the VCU takes it home too
-  // look: the menu at Performance as on home, with a red chip with 1 left of TS
+  // Esc closes the popup; on a drive page the VCU takes it home too
+  // look: the menu at Performance as on home, with a red chip with 1 left of TS and ESC Faults after ENTER Open
   "faults-closed": { steps: [open(PAGE.PERFORMANCE), { "BMS/Faults/Critical/Cell_Voltage_High": [1] }, [ESC]] },
   // The page under the popup takes no wheel buttons: Enter on Themes, at LIGHT, changes nothing
   // look: critical-fault's popup, still in the dark palette

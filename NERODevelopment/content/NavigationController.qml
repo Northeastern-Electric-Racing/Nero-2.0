@@ -13,7 +13,7 @@ Item {
     width: 800
 
     // One row per VCU nero_index (Cerberus-2.0 nero_menu_t). A page opens full screen, entries expand
-    // in the carousel's place, and quit closes NERO. Drive pages have no use for Right, so it opens the faults there.
+    // in the carousel's place, and quit closes NERO.
     readonly property var pages: [
         {
             index: 0,
@@ -74,6 +74,8 @@ Item {
     readonly property string openPage: Vcu.homeMenu ? "" : current?.page ?? ""
     readonly property bool expanded: !Vcu.homeMenu && current?.entries !== undefined
     readonly property bool showingPage: openPage !== ""
+    // On a drive page Right, which these pages have no use for, opens the Faults popup
+    readonly property bool onDrivePage: !Vcu.homeMenu && current?.drive === true
     // The driver closed the refusal card; a new attempt or another reason brings it back
     property bool refusalClosed
 
@@ -104,14 +106,28 @@ Item {
         }
     }
 
-    // On the menu, where the VCU does nothing with Esc, it closes the refusal card; Enter there is a new attempt
+    Connections {
+        target: HeaderController
+        function onCriticalFaultRaised(topic) {
+            faults.show(topic);
+        }
+    }
+
+    // The Faults popup takes every button while it shows. Otherwise, on the menu, where the VCU does nothing with
+    // Esc, it closes the refusal card, or with no card opens the Faults popup; Enter there is a new attempt. Until the
+    // VCU has a button for the faults, Right opens them on a drive page
     Connections {
         target: Buttons
         function onPressed(button) {
-            if (button === Buttons.Enter)
+            if (faults.visible) {
+                faults.press(button);
+            } else if (button === Buttons.Enter) {
                 navigation.refusalClosed = false;
-            else if (button === Buttons.Esc && refusal.visible)
+            } else if (button === Buttons.Esc && refusal.visible) {
                 navigation.refusalClosed = true;
+            } else if (navigation.onDrivePage ? button === Buttons.Right : Vcu.homeMenu && button === Buttons.Esc) {
+                faults.show("");
+            }
         }
     }
 
@@ -228,6 +244,11 @@ Item {
                 key: "ENTER"
                 action: "Open"
             }
+            KeyHint {
+                visible: HeaderController.faults.length > 0
+                key: "ESC"
+                action: "Faults"
+            }
         }
     }
 
@@ -295,11 +316,10 @@ Item {
         source: active ? "/qt/qml/content/" + navigation.openPage : ""
     }
 
-    // Over everything, so a new critical fault shows whatever page is open
+    // Over everything, whatever page is open
     FaultsPopup {
         id: faults
 
         anchors.fill: parent
-        opensOnRight: !Vcu.homeMenu && navigation.current?.drive === true
     }
 }

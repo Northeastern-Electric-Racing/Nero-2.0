@@ -6,14 +6,12 @@ import Main
 import NERO
 
 // The active faults over whatever is open, short names on the left, critical first and newest first, and the chosen
-// one's severity, board, age, advice and topic on the right. A new critical fault opens it at that fault, and until
-// the VCU has a button for it, so does Right on a drive page, at the first
+// one's severity, board, age, advice and topic on the right. NavigationController opens it and hands it the wheel
+// buttons while it shows
 Item {
     id: popup
 
     readonly property list<fault> faults: HeaderController.faults
-    // True on a drive page, which has no use of its own for Right
-    property bool opensOnRight
     // The chosen fault, kept by topic so one arriving or clearing above it doesn't move the choice
     property string chosenTopic
     readonly property int chosen: Math.max(0, faults.findIndex(fault => fault.topic === chosenTopic))
@@ -24,8 +22,11 @@ Item {
     readonly property int rowPitch: 59
     readonly property int rowsShown: 5
 
+    // Opens at a fault, or at the first when given none; stays shut with no fault to show
     function show(topic: string): void {
-        chosenTopic = topic;
+        if (faults.length === 0)
+            return;
+        chosenTopic = topic || faults[0].topic;
         now = Date.now();
         if (visible)
             return;
@@ -52,31 +53,16 @@ Item {
             chosenTopic = faults[0].topic;
     }
 
-    Connections {
-        target: HeaderController
-        function onCriticalFaultRaised(topic) {
-            popup.show(topic);
-        }
-    }
-
     // Left and Right move through the faults, wrapping as everywhere else, and Esc closes it
-    Connections {
-        target: Buttons
-        function onPressed(button) {
-            if (!popup.visible) {
-                if (button === Buttons.Right && popup.opensOnRight && popup.faults.length > 0)
-                    popup.show(popup.faults[0].topic);
-                return;
-            }
-            const step = {
-                [Buttons.Left]: -1,
-                [Buttons.Right]: 1
-            }[button];
-            if (step !== undefined)
-                popup.chosenTopic = popup.faults[(popup.chosen + step + popup.faults.length) % popup.faults.length].topic;
-            else if (button === Buttons.Esc)
-                popup.visible = false;
-        }
+    function press(button: int): void {
+        const step = {
+            [Buttons.Left]: -1,
+            [Buttons.Right]: 1
+        }[button];
+        if (step !== undefined)
+            chosenTopic = faults[(chosen + step + faults.length) % faults.length].topic;
+        else if (button === Buttons.Esc)
+            visible = false;
     }
 
     ParallelAnimation {
